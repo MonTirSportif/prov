@@ -1,0 +1,39 @@
+/* MonTirSportif – site Prov : calendrier, stands, formulaire (en complément de site.css) */
+.cal-tools{display:flex;flex-wrap:wrap;gap:.6rem .9rem;align-items:flex-end;margin:.4rem 0 .8rem;padding:.8rem .9rem;background:var(--card,#fff);border:1px solid var(--line,#d5dbe3);border-radius:14px}
+.cal-tools label{display:flex;flex-direction:column;gap:.2rem;font-size:.82rem;color:var(--mut,#5a6676);font-weight:600}
+.cal-tools label.ck{flex-direction:row;align-items:center;gap:.4rem;font-weight:500;color:var(--txt,#1b2430);padding-bottom:.45rem}
+.cal-tools input[type=search],.cal-tools select,.annonce input:not([type=checkbox]),.annonce select,.annonce textarea{font:inherit;font-size:.95rem;color:var(--txt,#1b2430);padding:.45rem .65rem;border:1px solid var(--line,#d5dbe3);border-radius:10px;background:#fff;min-width:0}
+.cal-tools input[type=search]{min-width:14rem}
+.cal-count{font-size:.88rem;color:var(--mut,#5a6676);margin:.2rem 0 .6rem}
+.cal-month{font-size:1rem;text-transform:capitalize;margin:1.2rem 0 .5rem;padding-bottom:.25rem;border-bottom:2px solid var(--acc)}
+.cal-list .match{display:flex;gap:.9rem;align-items:flex-start;margin:0 0 .6rem}
+.match .m-date{flex:none;width:3.6rem;text-align:center;border-radius:12px;background:var(--acc);color:#fff;padding:.35rem 0;line-height:1.1}
+.match .m-date b{display:block;font-size:1.5rem}.match .m-date span{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+.match .m-body{flex:1;min-width:0}.match h3{margin:0 0 .2rem;font-size:1.05rem}
+.match p{margin:.15rem 0}.match .m-when{font-weight:600}.match .m-org,.match .m-note{font-size:.9rem;color:var(--mut,#5a6676)}
+.m-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.35rem!important}
+.disc{font-size:.78rem;padding:.08rem .5rem;border-radius:99px;background:var(--bg2,#f4f6f8);border:1px solid var(--line,#d5dbe3)}
+.lim{font-size:.78rem;padding:.08rem .5rem;border-radius:99px;background:#fff4d6;color:#7a5200}.lim.over{background:#eee;color:#666}
+.m-acts{margin-top:.45rem!important;display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center}
+.m-acts a{font-weight:600}
+.m-acts .ics{font:inherit;font-size:.85rem;font-weight:600;color:var(--acc);background:none;border:1px solid var(--acc);border-radius:99px;padding:.2rem .7rem;cursor:pointer}
+.m-acts .ics:hover{background:var(--acc);color:#fff}
+.niv{display:inline-block;vertical-align:middle;font-size:.7rem;font-weight:700;padding:.08rem .45rem;border-radius:99px;letter-spacing:.02em}
+.niv-amical{background:#e3f3e6;color:#21672f}.niv-open{background:#efe7f7;color:#5d3a85}.niv-dep{background:#e2ecf8;color:#1f5591}.niv-reg{background:#fde6e3;color:#a8291f}.niv-ann{background:#1b2430;color:#fff}
+.match.annule h3,.match.annule .m-when{text-decoration:line-through;opacity:.7}
+.match.passe{opacity:.65}.match.passe .m-date{background:#8a94a3}
+.cal-legend{line-height:2.1}
+.cal-empty{border-style:dashed}
+.stands{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.7rem}.stands .card h3{margin:0 0 .25rem;font-size:1rem}.stands .card p{margin:.15rem 0}
+.annonce{display:grid;gap:.75rem;max-width:44rem}
+.annonce label{display:flex;flex-direction:column;gap:.25rem;font-size:.88rem;font-weight:600}
+.annonce label.ck{flex-direction:row;align-items:center;font-weight:500}
+.annonce .row2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.annonce fieldset{border:1px solid var(--line,#d5dbe3);border-radius:12px;padding:.6rem .8rem .8rem;margin:0}.annonce legend{font-weight:700;font-size:.88rem;padding:0 .3rem}
+.ck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.3rem .8rem;margin-bottom:.6rem}
+.annonce .err{border-color:#c62828!important;box-shadow:0 0 0 2px #fbd5d2}
+.annonce button.dop-btn{border:0;cursor:pointer;font:inherit;font-weight:600}
+.cklist{display:grid;gap:.35rem;max-width:40rem}.cklist label.ck{display:flex;gap:.5rem;align-items:center;padding:.45rem .7rem;background:var(--card,#fff);border:1px solid var(--line,#d5dbe3);border-radius:10px}
+ul.plan{line-height:1.9}ul.plan span{color:var(--mut,#5a6676);font-size:.9rem}
+@media(max-width:600px){.annonce .row2{grid-template-columns:1fr}.cal-tools input[type=search]{min-width:0;width:100%}.cal-tools label{flex:1 1 45%}}
+@media print{.cal-tools,.m-acts .ics,.annonce button{display:none!important}.match{break-inside:avoid}.match .m-date{border:1px solid #333;color:#000;background:none}}
