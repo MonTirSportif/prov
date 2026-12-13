@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-13-stab';
+var VERSION = 'mts-prov-2026-12-13-stab2';
 var PRECACHE = [
   "./",
   "index.html",
@@ -14,7 +14,7 @@ var PRECACHE = [
   "a-propos.html",
   "plan-du-site.html",
   "offline.html",
-  "css/site.css?v=20261213stab",
+  "css/site.css?v=20261213stab2",
   "css/prov.css?v=20261212",
   "fonts/barlow-condensed-latin-600-normal.woff2",
   "fonts/barlow-condensed-latin-700-normal.woff2",
