@@ -24,6 +24,8 @@
     's-inscrire.html': ['S’inscrire à un match', 'index.html'],
     'le-jour-du-match.html': ['Le jour du match', 'index.html'],
     'stands.html': ['Les stands organisateurs', 'index.html'],
+    'matchs-en-provence.html': ['Le projet Matchs en Provence', 'index.html'],
+    'classements.html': ['Les classements de Provence', 'matchs-en-provence.html'],
     'annoncer-un-match.html': ['Annoncer un match', 'index.html'],
     'questions-frequentes.html': ['Questions fréquentes', 'index.html'],
     'c-est-nouveau.html': ["C'est nouveau", 'index.html'],

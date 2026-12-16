@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-13-stab2-qcm-favoris';
+var VERSION = 'mts-prov-2026-12-13-stab2-qcm-favoris-mep';
 var PRECACHE = [
   "./",
   "index.html",
@@ -8,6 +8,8 @@ var PRECACHE = [
   "s-inscrire.html",
   "le-jour-du-match.html",
   "stands.html",
+  "matchs-en-provence.html",
+  "classements.html",
   "annoncer-un-match.html",
   "questions-frequentes.html",
   "c-est-nouveau.html",
