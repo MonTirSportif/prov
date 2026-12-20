@@ -1,9 +1,15 @@
 /* MonTirSportif – site Prov : classements par assiduité (par tireur et par club).
-   Lit window.MTS_PARTICIPATIONS (js/participations.js).
+   Lit les participants dans window.MTS_MATCHS (js/matchs.js, champ tireurs).
    Un match compte une seule fois pour un tireur, même s’il a tiré dans deux armes.
    Pour un club : une participation = un tireur qui a pris part à un match sous ce club. */
 (function () {
-  var ROWS = window.MTS_PARTICIPATIONS || [];
+  // Une ligne par tireur, par arme et par match, à partir de la table des matchs
+  var ROWS = [];
+  (window.MTS_MATCHS || []).forEach(function (m) {
+    (m.tireurs || []).forEach(function (t) {
+      ROWS.push({ match: m.titre, date: m.date, fin: m.fin || '', nom: t[0], prenom: t[1], club: t[2], arme: t[3] });
+    });
+  });
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); }
@@ -11,23 +17,20 @@
   function fdate(s) { return new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); }
   function period(m) { return m.fin && m.fin !== m.date ? 'du ' + fdate(m.date) + ' au ' + fdate(m.fin) : fdate(m.date); }
   // Clé d’un club : lettres seulement, sans « de » ni « du » (T.S.A = T S A ; C.T. DE PERTUIS = C.T.Pertuis)
-  // Alias : « Salon » désigne le C.T. Salonais
-  var ALIAS = { salon: 'ctsalonais' };
-  function clubKey(c) {
-    var k = norm(c).split(/[^a-z]+/).filter(function (w) { return w && w !== 'de' && w !== 'du'; }).join('');
-    return ALIAS[k] || k;
-  }
+  // Un club = son nom tel qu’il figure dans la table des matchs (noms de la table des partenaires)
+  function clubKey(c) { return norm(c); }
 
   // Sites des clubs partenaires (page Matchs en Provence), par clé de club
-  var SITES = {
-    tsa: 'https://www.tsa-apt.com/',
-    ctpertuis: 'https://clubtirpertuis.fr/',
-    ctpn: 'https://www.ctpn-marseille.com/',
-    ctsalonais: 'https://www.clubdetirsalonais.fr/',
-    etpa: 'https://etpaubagne.org/',
-    sat: 'https://www.satavignon.fr/',
-    vst: 'https://vitrolles-sport-tir.org/'
-  };
+  var SITES = {};
+  [
+    ['Tir Sportif Aptésien', 'https://www.tsa-apt.com/'],
+    ['Club de Tir de Pertuis', 'https://clubtirpertuis.fr/'],
+    ['Club de Tir Provence NEMROD', 'https://www.ctpn-marseille.com/'],
+    ['Club de tir Salonais', 'https://www.clubdetirsalonais.fr/'],
+    ['École de Tir du Pays d’Aubagne', 'https://etpaubagne.org/'],
+    ['Société Avignonnaise de Tir', 'https://www.satavignon.fr/'],
+    ['Vitrolles Sport Tir', 'https://vitrolles-sport-tir.org/']
+  ].forEach(function (x) { SITES[clubKey(x[0])] = x[1]; });
 
   /* ---- Par tireur ---- */
   var box = document.getElementById('assiduite-list');
