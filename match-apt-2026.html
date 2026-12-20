@@ -50,6 +50,8 @@
     table.apt{min-width:560px;font-size:.8rem}
     table.apt th,table.apt td{padding:.4rem .3rem}
     table.apt th:first-child,table.apt td:first-child{width:1.6rem;padding-left:.2rem;padding-right:.2rem;text-align:center;font-size:.7rem}
+    table.apt td.club{font-size:.65rem}
+    table.apt td.arme{font-size:.65rem;text-align:center;width:1.2rem;padding-left:.2rem;padding-right:.2rem}
   }
 </style>
 <link rel="stylesheet" href="https://pistol.montirsportif.com/css/mts-commun.css">
@@ -126,7 +128,7 @@
       group.forEach(function (r, i) {
         var s = r.series.map(function (v) { return v === null ? '–' : fmt(v); });
         while (s.length < 6) s.push('–');
-        out += '<tr class="' + (i < 3 ? 'podium' : '') + '"><td>' + (i + 1) + '</td><td>' + nameOf(r) + '</td><td>' + r.club + '</td><td>' + r.arme + '</td>' +
+        out += '<tr class="' + (i < 3 ? 'podium' : '') + '"><td>' + (i + 1) + '</td><td>' + nameOf(r) + '</td><td class="club">' + r.club + '</td><td class="arme">' + (r.arme === 'Carabine' ? 'C' : 'P') + '</td>' +
           s.map(function (v) { return '<td>' + v + '</td>'; }).join('') + '<td class="tot">' + fmt(r.total) + '</td></tr>';
       });
       out += '</tbody></table></div>';
