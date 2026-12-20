@@ -34,12 +34,11 @@
   .apt-tabs button[aria-pressed="true"]{background:var(--rouge);color:#fff}
   .apt-table-wrap{overflow-x:auto;border:1px solid var(--line,#d5dbe3);border-radius:12px}
   table.apt{width:100%;border-collapse:collapse;font-size:.92rem;min-width:620px}
-  table.apt th,table.apt td{padding:.45rem .55rem;text-align:right;border-bottom:1px solid var(--line,#e3e7ec)}
-  table.apt th{background:var(--rouge);color:#fff;font-weight:600;position:sticky;top:0}
+  table.apt th,table.apt td{padding:.45rem .55rem;text-align:right;border-bottom:1px solid #999;color:#000;background:#fff}
+  table.apt th{background:#fff;color:#000;font-weight:700;position:sticky;top:0;border-bottom:2px solid #000}
   table.apt th:nth-child(-n+4),table.apt td:nth-child(-n+4){text-align:left}
-  table.apt tr:nth-child(even) td{background:#fafbfc}
-  table.apt tr.podium td{background:var(--jaune-doux)}
-  table.apt td.tot{font-weight:700;color:var(--rouge)}
+    table.apt tr.podium td{font-weight:700}
+  table.apt td.tot{font-weight:700;color:#000}
   .apt-cat{margin:1.4rem 0 .3rem;font-size:1.05rem;color:var(--brun);border-bottom:3px solid var(--jaune);display:inline-block;padding-bottom:.15rem}
   .apt-note{font-size:.88rem;color:var(--mut,#5a6676)}
   .apt-hero a{display:inline-block;line-height:0}
@@ -49,7 +48,7 @@
     .apt-tabs button{font-size:.85rem;padding:.3rem .7rem}
     .apt-table-wrap{overflow-x:visible;border:0}
     table.apt{min-width:0;font-size:1rem}
-    table.apt th,table.apt td{padding:.5rem .35rem;border-bottom:1px solid var(--line,#e3e7ec)}
+    table.apt th,table.apt td{padding:.5rem .35rem;border-bottom:1px solid #999}
     table.apt th:nth-child(3),table.apt td:nth-child(3),
     table.apt th:nth-child(4),table.apt td:nth-child(4),
     table.apt th:nth-child(5),table.apt td:nth-child(5),
