@@ -58,19 +58,43 @@
       return b.n - a.n || a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr');
     });
 
-    if (!list.length) {
-      box.innerHTML = '<p class="tip">Le classement se remplira au fil des matchs.</p>';
-      if (cnt) cnt.textContent = '';
-    } else {
+    var kpiBox = document.getElementById('kpis');
+    var fNom = document.getElementById('f-nom');
+    var fReset = document.getElementById('f-reset');
+    var nb = document.getElementById('nb');
+
+    if (kpiBox && list.length) {
+      var top = list[0], matchKeys = {};
+      ROWS.forEach(function (r) { matchKeys[r.date + '|' + r.match] = true; });
+      kpiBox.innerHTML =
+        '<div class="apt-kpi"><b>' + list.length + '</b><span>tireur' + (list.length > 1 ? 's' : '') + ' classé' + (list.length > 1 ? 's' : '') + '</span></div>' +
+        '<div class="apt-kpi j"><b>' + Object.keys(matchKeys).length + '</b><span>matchs de Provence</span></div>' +
+        '<div class="apt-kpi"><b>' + top.n + '</b><span>matchs au plus assidu · ' + esc(nameOf(top)) + '</span></div>';
+    }
+
+    function renderTireurs() {
+      var q = fNom ? norm(fNom.value) : '';
+      var rows = list.filter(function (t) { return !q || norm(t.nom + ' ' + t.prenom).indexOf(q) >= 0; });
+      if (!list.length) {
+        box.innerHTML = '<p class="tip">Le classement se remplira au fil des matchs.</p>';
+        if (cnt) cnt.textContent = '';
+        return;
+      }
       if (cnt) cnt.textContent = list.length + ' tireur' + (list.length > 1 ? 's' : '') + ' classé' + (list.length > 1 ? 's' : '');
-      var h = '<div class="ass-wrap"><table class="ass"><thead><tr>' +
+      if (nb) nb.textContent = rows.length + ' tireur' + (rows.length > 1 ? 's' : '') + ' affiché' + (rows.length > 1 ? 's' : '');
+      if (!rows.length) {
+        box.innerHTML = '<p class="apt-note">Aucun tireur ne correspond à cette recherche.</p>';
+        return;
+      }
+      var h = '<div class="apt-table-wrap"><table class="apt"><thead><tr>' +
         '<th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th><th scope="col">Matchs</th><th scope="col">Liste des matchs</th>' +
         '</tr></thead><tbody>';
       var rank = 0, prev = null;
       list.forEach(function (t, i) {
         if (t.n !== prev) { rank = i + 1; prev = t.n; }
+        if (rows.indexOf(t) < 0) return;
         h += '<tr><td>' + rank + '</td><td>' + esc(nameOf(t)) + '</td><td>' + esc(t.club) + '</td>' +
-          '<td class="ass-n">' + t.n + '</td><td><ul class="ass-list">' +
+          '<td class="tot"><b>' + t.n + '</b></td><td><ul class="ass-list">' +
           t.matchs.map(function (m) {
             return '<li>' + esc(m.match) + ' – ' + esc(period(m)) +
               (m.armes.length ? ' <span class="ass-armes">(' + esc(m.armes.join(', ')) + ')</span>' : '') + '</li>';
@@ -80,6 +104,10 @@
       h += '</tbody></table></div>';
       box.innerHTML = h;
     }
+
+    if (fNom) fNom.addEventListener('input', renderTireurs);
+    if (fReset) fReset.addEventListener('click', function () { if (fNom) fNom.value = ''; renderTireurs(); });
+    renderTireurs();
   }
 
   /* ---- Par club ---- */
@@ -111,7 +139,7 @@
     if (!cl.length) {
       clubBox.innerHTML = '<p class="tip">Le classement par club se remplira au fil des matchs.</p>';
     } else {
-      var hc = '<div class="ass-wrap"><table class="ass"><thead><tr>' +
+      var hc = '<div class="apt-table-wrap"><table class="apt"><thead><tr>' +
         '<th scope="col">Rang</th><th scope="col">Club</th><th scope="col">Tireurs</th><th scope="col">Participations</th>' +
         '</tr></thead><tbody>';
       var rk = 0, pv = null;

@@ -33,12 +33,34 @@
 <link rel="stylesheet" href="css/site.css?v=20261213stab2">
 <link rel="stylesheet" href="css/prov.css?v=20261212">
 <style>
-  .ass-wrap{overflow-x:auto;border:1px solid var(--line,#d5dbe3);border-radius:12px;margin:1rem 0}
-  table.ass{width:100%;border-collapse:collapse;font-size:.95rem;min-width:560px}
-  table.ass th,table.ass td{padding:.5rem .6rem;text-align:left;vertical-align:top;border-bottom:1px solid #999}
-  table.ass th{position:sticky;top:0;background:Canvas;color:CanvasText;border-bottom:2px solid CanvasText;font-weight:600}
-  table.ass td:first-child{width:3rem;text-align:center}
-  table.ass .ass-n{font-size:1.15rem;font-weight:700;text-align:center}
+  .apt-fil{font-size:.875rem;margin:.4rem 0 0}
+  .apt-fil a{color:var(--rouge,#c8102e)}
+  .apt-hero{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;margin:.6rem 0 1rem}
+  .apt-hero img{width:120px;height:auto;background:#fff;border-radius:12px;padding:.4rem}
+  .apt-hero h1{margin:.1rem 0}
+  .apt-sub{color:var(--mut,#5a6676);margin:.2rem 0}
+  .apt-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.6rem;margin:1rem 0}
+  .apt-kpi{background:var(--card,#fff);border:1px solid var(--line,#d5dbe3);border-left:6px solid var(--rouge,#c8102e);border-radius:12px;padding:.7rem .9rem}
+  .apt-kpi.j{border-left-color:var(--jaune,#ffe36e)}
+  .apt-kpi b{display:block;font-size:1.5rem;color:var(--rouge,#c8102e)}
+  .apt-kpi span{font-size:.88rem;color:var(--mut,#5a6676)}
+  .apt-table-wrap{overflow-x:auto;border:1px solid var(--line,#d5dbe3);border-radius:12px;margin:.6rem 0 1rem}
+  table.apt{width:100%;border-collapse:collapse;font-size:.92rem;min-width:620px}
+  table.apt th,table.apt td{padding:.45rem .55rem;text-align:left;vertical-align:top;border-bottom:1px solid #999;color:CanvasText}
+  table.apt th{background:Canvas;color:CanvasText;font-weight:600;position:sticky;top:0;border-bottom:2px solid CanvasText}
+  table.apt td:first-child{width:2.5rem;text-align:center}
+  table.apt td.tot{font-size:1.1rem;text-align:center}
+  table.apt .ass-n{font-size:1.15rem;font-weight:700;text-align:center}
+  .apt-recherche{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem;margin:1rem 0;padding:1rem;border:1px solid var(--line,#d5dbe3);border-radius:12px}
+  .apt-champ{display:flex;flex-direction:column;gap:.3rem}
+  .apt-champ label{font-weight:600}
+  .apt-champ input{font:inherit;min-height:44px;padding:.4rem .6rem;border:1px solid #767676;border-radius:8px;background:Field;color:FieldText;width:100%;box-sizing:border-box}
+  .apt-actions{display:flex;align-items:flex-end}
+  .apt-btn-sec{font:inherit;min-height:44px;padding:.4rem 1rem;border:2px solid var(--rouge,#c8102e);background:transparent;color:var(--rouge,#c8102e);border-radius:8px;cursor:pointer;font-weight:600}
+  .apt-note{font-size:.88rem;color:var(--mut,#5a6676)}
+  .apt-recherche .apt-note{grid-column:1/-1;margin:0}
+  a:focus-visible,button:focus-visible{outline:3px solid #1a1a1a;outline-offset:2px}
+  @media print{.apt-recherche,.apt-btn-sec{display:none}}
   .ass-list{margin:0;padding-left:1.1rem}
   .ass-list li{margin:.15rem 0}
   .ass-armes{color:var(--mut,#5a6676);font-size:.88rem}
@@ -52,7 +74,11 @@
   .ass-dlg-x{font:inherit;font-size:1.4rem;line-height:1;background:none;border:0;color:inherit;cursor:pointer;padding:0 .2rem}
   .ass-dlg-list{margin:.7rem 0 0;padding-left:1.2rem;max-height:60vh;overflow:auto}
   .ass-dlg-list li{margin:.2rem 0}
-  @media (max-width:600px){table.ass{font-size:.875rem}table.ass th,table.ass td{padding:.4rem .3rem}}
+  @media (max-width:600px){
+    .apt-hero img{width:90px}
+    table.apt{min-width:560px;font-size:.875rem}
+    table.apt th,table.apt td{padding:.4rem .3rem}
+  }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MonTirSportif – Prov", "item": "https://prov.montirsportif.com/"}, {"@type": "ListItem", "position": 2, "name": "Classement par assiduité", "item": "https://prov.montirsportif.com/assiduite.html"}]}</script>
 <link rel="stylesheet" href="https://pistol.montirsportif.com/css/mts-commun.css">
@@ -62,15 +88,28 @@
 <header><div class="bar"><a class="logo" href="index.html" aria-label="MonTirSportif Prov — accueil"><img src="img/logo.webp" alt="MonTirSportif" width="700" height="449"></a>
 <nav id="nav"><a href="index.html" style="--navc:#c8102e">Accueil</a><a href="match-apt-2026.html" style="--navc:#c8102e">Résultats APT</a><a href="classements.html" class="on" aria-current="page" style="--navc:#c8102e">Classements</a><a href="assiduite.html" style="--navc:#c8102e">Assiduité</a><a href="matchs-en-provence.html" style="--navc:#c8102e">Matchs en Provence</a><a href="a-propos.html" style="--navc:#c8102e">À propos</a></nav><button type="button" class="srch-btn" id="srch-btn" aria-label="Rechercher dans le site" title="Rechercher (touche /)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Rechercher</span></button></div></header>
 <main class="view on" id="assiduite" style="--acc:#c8102e">
-<div class="theme-head"><a class="back" href="classements.html">← Retour aux classements</a><div class="kicker">Classements</div><h1>Classement par assiduité</h1>
-<p class="maj" style="font-size:.85rem;color:var(--mut,#5a6676);margin:.2rem 0 .6rem"><time datetime="2026-12-20">Mis à jour le 20 décembre 2026</time></p>
-<p class="lead">Le nombre de matchs de Provence auxquels chaque tireur a participé, et le classement des clubs.</p>
+<nav class="apt-fil" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a> › <a href="classements.html">Classements</a> › <span aria-current="page">Classement par assiduité</span></nav>
+<div class="apt-hero">
+  <img src="img/picto-prov.png" alt="" width="120" height="120">
+  <div>
+    <div class="kicker">Classements</div>
+    <h1>Classement par assiduité</h1>
+    <p class="apt-sub">Le nombre de matchs de Provence auxquels chaque tireur a participé, et le classement des clubs.</p>
+    <p class="maj" style="font-size:.85rem;color:var(--mut,#5a6676);margin:.2rem 0 .6rem"><time datetime="2026-12-20">Mis à jour le 20 décembre 2026</time></p>
+  </div>
+</div>
+<div class="apt-kpis" id="kpis"></div>
 <nav class="somm" aria-label="Sommaire"><p class="somm-t">Sommaire</p><ul><li><a href="#as-principe">Le principe</a></li><li><a href="#as-classement">Par tireur</a><span> — Nombre de matchs et liste des matchs</span></li><li><a href="#as-clubs">Par club</a><span> — Tireurs et participations par club</span></li></ul></nav></div>
 
 <section id="as-principe" class="first"><div class="kicker">Principe</div><h2>Comment lire ce classement</h2>
 <p>Les tireurs sont classés par <b>nombre de matchs</b> disputés. Un match compte une seule fois pour un tireur, même s’il a tiré à la carabine et au pistolet lors du même match.</p></section>
 
 <section id="as-classement"><div class="kicker">Classement</div><h2>Les tireurs par assiduité</h2>
+<form class="apt-recherche" id="form" role="search" aria-label="Rechercher un tireur" onsubmit="return false">
+  <div class="apt-champ"><label for="f-nom">Nom ou prénom</label><input id="f-nom" type="search" autocomplete="off"></div>
+  <div class="apt-actions"><button type="button" id="f-reset" class="apt-btn-sec">Réinitialiser</button></div>
+  <p id="nb" class="apt-note" aria-live="polite"></p>
+</form>
 <p id="assiduite-count" class="ass-note"></p>
 <div id="assiduite-list"><noscript><p class="tip">Le classement nécessite JavaScript.</p></noscript></div>
 </section>
