@@ -11,7 +11,12 @@
   function fdate(s) { return new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); }
   function period(m) { return m.fin && m.fin !== m.date ? 'du ' + fdate(m.date) + ' au ' + fdate(m.fin) : fdate(m.date); }
   // Clé d’un club : lettres seulement, sans « de » ni « du » (T.S.A = T S A ; C.T. DE PERTUIS = C.T.Pertuis)
-  function clubKey(c) { return norm(c).split(/[^a-z]+/).filter(function (w) { return w && w !== 'de' && w !== 'du'; }).join(''); }
+  // Alias : « Salon » désigne le C.T. Salonais
+  var ALIAS = { salon: 'ctsalonais' };
+  function clubKey(c) {
+    var k = norm(c).split(/[^a-z]+/).filter(function (w) { return w && w !== 'de' && w !== 'du'; }).join('');
+    return ALIAS[k] || k;
+  }
 
   // Sites des clubs partenaires (page Matchs en Provence), par clé de club
   var SITES = {

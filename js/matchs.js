@@ -34,5 +34,14 @@
    // },
 */
 window.MTS_MATCHS = [
-
+  {
+    date: "2026-10-24", fin: "2026-10-25",
+    titre: "Tournois APT 2026",
+    organisateur: "Tir Sportif Aptésien (TSA)",
+    lieu: "", ville: "Apt", dep: "84",
+    niveau: "open",
+    disciplines: ["Carabine 10 m", "Pistolet 10 m"],
+    mandat: "", inscription: "", limite: "",
+    note: "Résultats complets sur la page Résultats APT 2026."
+  }
 ];
