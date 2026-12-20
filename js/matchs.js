@@ -96,13 +96,13 @@ window.MTS_MATCHS = [
     ]
   },
   {
-    date: "2026-10",
+    date: "2026-10-10", fin: "2026-10-11",
     titre: "Challenge Pertuisien 2026",
     organisateur: "Club de Tir de Pertuis",
     lieu: "", ville: "Pertuis", dep: "84",
     disciplines: ["Carabine 10 m", "Pistolet 10 m"],
     mandat: "", inscription: "", limite: "",
-    note: "Date exacte à compléter (octobre 2026). Résultats sur la page Challenge Pertuisien 2026.",
+    note: "Résultats sur la page Challenge Pertuisien 2026.",
     // Participants : [nom, prénom, club, arme]
     tireurs: [
     ["MOURET", "Tristan", "AVD", "Carabine"],
