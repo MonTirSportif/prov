@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Résultats des tournois APT 2026 – Prov – MonTirSportif</title>
-<meta name="description" content="Résultats des tournois APT des 24 et 25 octobre 2026 : carabine et pistolet, classement par catégorie et graphique des scores.">
+<meta name="description" content="Résultats des tournois APT des 24 et 25 octobre 2026 : carabine et pistolet, classement par catégorie.">
 <link rel="canonical" href="https://prov.montirsportif.com/match-apt-2026.html">
 <link rel="icon" type="image/png" href="img/picto-prov.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -32,7 +32,6 @@
   .apt-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.8rem 0}
   .apt-tabs button{font:inherit;font-weight:600;border:1px solid var(--rouge);background:#fff;color:var(--rouge);border-radius:99px;padding:.35rem .9rem;cursor:pointer}
   .apt-tabs button[aria-pressed="true"]{background:var(--rouge);color:#fff}
-  .apt-chart{position:relative;height:auto;background:var(--jaune-doux);border:1px solid #f1d66b;border-radius:14px;padding:.8rem;margin:.6rem 0 1.2rem}
   .apt-table-wrap{overflow-x:auto;border:1px solid var(--line,#d5dbe3);border-radius:12px}
   table.apt{width:100%;border-collapse:collapse;font-size:.92rem;min-width:620px}
   table.apt th,table.apt td{padding:.45rem .55rem;text-align:right;border-bottom:1px solid var(--line,#e3e7ec)}
@@ -43,7 +42,24 @@
   table.apt td.tot{font-weight:700;color:var(--rouge)}
   .apt-cat{margin:1.4rem 0 .3rem;font-size:1.05rem;color:var(--brun);border-bottom:3px solid var(--jaune);display:inline-block;padding-bottom:.15rem}
   .apt-note{font-size:.88rem;color:var(--mut,#5a6676)}
-  @media print{.apt-tabs,.apt-chart{display:none}}
+  .apt-hero a{display:inline-block;line-height:0}
+  @media print{.apt-tabs{display:none}}
+  @media (max-width:600px){
+    .apt-hero img{width:130px}
+    .apt-tabs button{font-size:.85rem;padding:.3rem .7rem}
+    .apt-table-wrap{overflow-x:visible;border:0}
+    table.apt{min-width:0;font-size:1rem}
+    table.apt th,table.apt td{padding:.5rem .35rem;border-bottom:1px solid var(--line,#e3e7ec)}
+    table.apt th:nth-child(3),table.apt td:nth-child(3),
+    table.apt th:nth-child(4),table.apt td:nth-child(4),
+    table.apt th:nth-child(5),table.apt td:nth-child(5),
+    table.apt th:nth-child(6),table.apt td:nth-child(6),
+    table.apt th:nth-child(7),table.apt td:nth-child(7),
+    table.apt th:nth-child(8),table.apt td:nth-child(8),
+    table.apt th:nth-child(9),table.apt td:nth-child(9),
+    table.apt th:nth-child(10),table.apt td:nth-child(10){display:none}
+    table.apt td.tot{font-size:1.1rem}
+  }
 </style>
 <link rel="stylesheet" href="https://pistol.montirsportif.com/css/mts-commun.css">
 </head>
@@ -55,7 +71,7 @@
 
 <main class="view on" id="resultats" style="--acc:#c8102e">
 <div class="apt-hero">
-  <img src="img/apt-logo.png" alt="Tir Sportif Aptésien (TSA)" width="180" height="70">
+  <a href="https://www.tsa-apt.com/" target="_blank" rel="noopener"><img src="img/apt-logo.png" alt="Tir Sportif Aptésien (TSA)" width="180" height="70"></a>
   <div>
     <div class="kicker">Tournois APT</div>
     <h1>Résultats des tournois APT 2026</h1>
@@ -71,9 +87,6 @@
   <button type="button" data-arme="Pistolet" aria-pressed="false">Pistolet 10 m</button>
 </div>
 
-<h2>Le graphique des totaux</h2>
-<div class="apt-chart"><canvas id="chart" aria-label="Graphique des totaux par tireur" role="img"></canvas></div>
-
 <h2 id="classement">Le classement par catégorie</h2>
 <p class="apt-note">Classement par total, catégorie par catégorie. Les trois premiers de chaque catégorie sont surlignés.</p>
 <div id="tables"></div>
@@ -87,14 +100,13 @@
 <div id="mts-footer-commun"><p class="foot-links"><a href="https://pistol.montirsportif.com/mentions-legales.html">Mentions légales</a> · <a href="https://pistol.montirsportif.com/confidentialite.html">Confidentialité et cookies</a></p></div>
 <script src="https://pistol.montirsportif.com/js/footer-commun.js" defer></script>
 </footer>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="js/nav.js?v=20261213stabq14" defer></script>
 <script>
 (function () {
   var ROWS = [{"arme": "Carabine", "nom": "MESTRE", "prenom": "Julia", "club": "T S A", "cat": "PF", "series": [71.3, 63.7, 83.3, 62.2, null, null], "total": 280.5}, {"arme": "Carabine", "nom": "CHADEFAUD", "prenom": "Justine", "club": "T S A", "cat": "CF", "series": [98.0, 100.5, 101.2, 101.6, 102.4, 99.4], "total": 603.1}, {"arme": "Carabine", "nom": "REYNIER", "prenom": "COLYNE", "club": "T S A", "cat": "CF", "series": [95.7, 100.1, 95.1, 96.4, 101.2, 99.2], "total": 587.7}, {"arme": "Carabine", "nom": "BIDOTTI", "prenom": "Stéphanie", "club": "C.T. DE PERTUIS", "cat": "D2", "series": [99.8, 94.3, 96.0, 97.3, 104.3, 98.7], "total": 590.4}, {"arme": "Carabine", "nom": "MOURET", "prenom": "Tristan", "club": "ASSOCIATIR", "cat": "MG", "series": [94.8, 96.4, 93.1, 90.2, null, null], "total": 374.5}, {"arme": "Carabine", "nom": "CHLEBOWSKI", "prenom": "Louka", "club": "T S A", "cat": "MG", "series": [86.5, 80.8, 80.8, 83.5, null, null], "total": 331.6}, {"arme": "Carabine", "nom": "RENUCCI", "prenom": "Raphaël", "club": "C.T.Pertuis", "cat": "MG", "series": [77.6, 80.5, 81.4, 80.2, null, null], "total": 319.7}, {"arme": "Carabine", "nom": "RAVOIRE", "prenom": "Léon", "club": "T S A", "cat": "JG", "series": [87.4, 85.9, 74.8, 78.2, 73.5, 84.0], "total": 483.8}, {"arme": "Carabine", "nom": "DOL", "prenom": "Benoit", "club": "C.T. DE PERTUIS", "cat": "S2", "series": [93.4, 92.4, 92.3, 95.0, 94.0, 93.5], "total": 560.6}, {"arme": "Carabine", "nom": "HEYERE", "prenom": "Bruno", "club": "C.T. SALONAIS", "cat": "S3", "series": [95.4, 94.9, 96.8, 97.2, 100.7, 96.1], "total": 581.1}, {"arme": "Carabine", "nom": "PHILIBERT", "prenom": "pierre-jean", "club": "ASSOCIATIR", "cat": "S3", "series": [93.9, 97.2, 93.4, 90.9, 91.9, 93.7], "total": 561.0}, {"arme": "Carabine", "nom": "BOURDET", "prenom": "JEAN CLAUDE", "club": "T S A", "cat": "S3", "series": [87.6, 92.6, 91.1, 94.0, 91.5, 88.6], "total": 545.4}, {"arme": "Pistolet", "nom": "HUTTLER", "prenom": "Lily", "club": "EPTA", "cat": "PF", "series": [77.0, 83.0, 84.0, 79.0, null, null], "total": 323.0}, {"arme": "Pistolet", "nom": "LIAN", "prenom": "Noémie", "club": "C.T. DE PERTUIS", "cat": "MF", "series": [85.0, 86.0, 84.0, 86.0, 81.0, 77.0], "total": 499.0}, {"arme": "Pistolet", "nom": "LIAN", "prenom": "Eloïse", "club": "C.T. DE PERTUIS", "cat": "CF", "series": [91.0, 89.0, 89.0, 92.0, 91.0, 83.0], "total": 535.0}, {"arme": "Pistolet", "nom": "DEGEORGES", "prenom": "Faustine", "club": "CTPN", "cat": "CF", "series": [89.0, 78.0, 92.0, 80.0, 85.0, 75.0], "total": 499.0}, {"arme": "Pistolet", "nom": "LOSSON", "prenom": "Lea", "club": "V.S.T.", "cat": "CF", "series": [74.0, 74.0, 87.0, 83.0, 82.0, 83.0], "total": 483.0}, {"arme": "Pistolet", "nom": "LOSSON", "prenom": "Justine", "club": "V.S.T.", "cat": "CF", "series": [75.0, 64.0, 82.0, 75.0, 44.0, 66.0], "total": 406.0}, {"arme": "Pistolet", "nom": "GASTAUD", "prenom": "Christal", "club": "ETPA", "cat": "D1", "series": [90.0, 89.0, 94.0, 85.0, 82.0, 91.0], "total": 531.0}, {"arme": "Pistolet", "nom": "D'ALBA", "prenom": "Julie", "club": "V.S.T.", "cat": "D1", "series": [89.0, 89.0, 84.0, 82.0, 84.0, 89.0], "total": 517.0}, {"arme": "Pistolet", "nom": "VALLI", "prenom": "Larissa", "club": "C.T. DU CASTELLAS", "cat": "D2", "series": [94.0, 92.0, 88.0, 90.0, 85.0, 90.0], "total": 539.0}, {"arme": "Pistolet", "nom": "VIELZEUF", "prenom": "NATHALIE", "club": "CLUB CIBLE ORANGE", "cat": "D2", "series": [85.0, 83.0, 89.0, 89.0, 89.0, 89.0], "total": 524.0}, {"arme": "Pistolet", "nom": "BADAIRE", "prenom": "Elena", "club": "C.T.P.N.", "cat": "D2", "series": [83.0, 88.0, 85.0, 89.0, 85.0, 91.0], "total": 521.0}, {"arme": "Pistolet", "nom": "SCHIRRU", "prenom": "Sylvie", "club": "T S A", "cat": "D3", "series": [91.0, 86.0, 83.0, 84.0, null, null], "total": 344.0}, {"arme": "Pistolet", "nom": "STEINER", "prenom": "Violette", "club": "V.S.T.", "cat": "D3", "series": [84.0, 89.0, 87.0, 79.0, null, null], "total": 339.0}, {"arme": "Pistolet", "nom": "ALFARA", "prenom": "Sylvette", "club": "S.A.T.", "cat": "D3", "series": [83.0, 82.0, 78.0, 79.0, null, null], "total": 322.0}, {"arme": "Pistolet", "nom": "DEGEORGES", "prenom": "Thomas", "club": "CTPN", "cat": "JG", "series": [92.0, 91.0, 94.0, 94.0, 90.0, 93.0], "total": 554.0}, {"arme": "Pistolet", "nom": "HUGONNIER-NAHON", "prenom": "Mahé", "club": "C.T. DE PERTUIS", "cat": "JG", "series": [74.0, 87.0, 78.0, 86.0, 87.0, 90.0], "total": 502.0}, {"arme": "Pistolet", "nom": "FONTES", "prenom": "Cédric", "club": "Salon", "cat": "S1", "series": [92.0, 88.0, 90.0, 94.0, 93.0, 92.0], "total": 549.0}, {"arme": "Pistolet", "nom": "MOUNIER", "prenom": "Samuel", "club": "ASSOCIATIR", "cat": "S1", "series": [93.0, 93.0, 92.0, 90.0, 88.0, 90.0], "total": 546.0}, {"arme": "Pistolet", "nom": "DURAND", "prenom": "Ludovic", "club": "C.T. DE PERTUIS", "cat": "S1", "series": [89.0, 86.0, 90.0, 83.0, 87.0, 91.0], "total": 526.0}, {"arme": "Pistolet", "nom": "MESTRE", "prenom": "Guillaume", "club": "Monteux", "cat": "S1", "series": [85.0, 91.0, 89.0, 91.0, 83.0, 86.0], "total": 525.0}, {"arme": "Pistolet", "nom": "DZIAK", "prenom": "MARTIN", "club": "SAT", "cat": "S2", "series": [95.0, 93.0, 93.0, 92.0, 93.0, 89.0], "total": 555.0}, {"arme": "Pistolet", "nom": "COUTELLE", "prenom": "JULIEN", "club": "S.A.T.", "cat": "S2", "series": [88.0, 90.0, 91.0, 89.0, 88.0, 96.0], "total": 542.0}, {"arme": "Pistolet", "nom": "DIMINO", "prenom": "Jean Philippe", "club": "C.T. DE PERTUIS", "cat": "S2", "series": [89.0, 85.0, 92.0, 94.0, 95.0, 85.0], "total": 540.0}, {"arme": "Pistolet", "nom": "BIDOTTI", "prenom": "JEROME", "club": "C.T. DE PERTUIS", "cat": "S2", "series": [94.0, 88.0, 85.0, 88.0, 87.0, 88.0], "total": 530.0}, {"arme": "Pistolet", "nom": "FIANDESIO", "prenom": "Lionel", "club": "C.T. SALONAIS", "cat": "S2", "series": [80.0, 89.0, 75.0, 86.0, 80.0, 82.0], "total": 492.0}, {"arme": "Pistolet", "nom": "GALLARDO", "prenom": "Thomas", "club": "T.S.A", "cat": "S2", "series": [79.0, 82.0, 83.0, 82.0, 82.0, 82.0], "total": 490.0}, {"arme": "Pistolet", "nom": "REUTER", "prenom": "David", "club": "T S A", "cat": "S2", "series": [81.0, 86.0, 79.0, 78.0, 81.0, 83.0], "total": 488.0}, {"arme": "Pistolet", "nom": "LEVASSEUR", "prenom": "Gilles", "club": "E.T.P.A.", "cat": "S2", "series": [80.0, 69.0, 83.0, 76.0, 81.0, 79.0], "total": 468.0}, {"arme": "Pistolet", "nom": "ESTÈVE", "prenom": "Philippe", "club": "S.A.T.", "cat": "S2", "series": [74.0, 81.0, 81.0, 71.0, 82.0, 78.0], "total": 467.0}, {"arme": "Pistolet", "nom": "DUVERGER", "prenom": "Christian", "club": "S.A.T.", "cat": "S3", "series": [87.0, 90.0, 89.0, 91.0, 90.0, 90.0], "total": 537.0}, {"arme": "Pistolet", "nom": "PHILIBERT", "prenom": "pierre-jean", "club": "ASSOCIATIR", "cat": "S3", "series": [91.0, 88.0, 91.0, 86.0, 89.0, 89.0], "total": 534.0}, {"arme": "Pistolet", "nom": "CARAVIA", "prenom": "Jean Pierre", "club": "V.S.T.", "cat": "S3", "series": [78.0, 84.0, 91.0, 84.0, 89.0, 93.0], "total": 519.0}, {"arme": "Pistolet", "nom": "BERNEX", "prenom": "Jean-Yves", "club": "A.S.T. PEYPIN", "cat": "S3", "series": [89.0, 84.0, 83.0, 88.0, 87.0, 83.0], "total": 514.0}, {"arme": "Pistolet", "nom": "ALFARA", "prenom": "Louis", "club": "S.A.T.", "cat": "S3", "series": [82.0, 85.0, 86.0, 83.0, 87.0, 90.0], "total": 513.0}, {"arme": "Pistolet", "nom": "FERRARI", "prenom": "Romain", "club": "T S A", "cat": "S3", "series": [86.0, 84.0, 83.0, 87.0, 81.0, 88.0], "total": 509.0}, {"arme": "Pistolet", "nom": "REYNARD", "prenom": "Jean", "club": "T.S.A", "cat": "S3", "series": [75.0, 79.0, 80.0, 79.0, 87.0, 90.0], "total": 490.0}];
   var ORDER = ['PF','MF','CF','JF','D1','D2','D3','MG','JG','S1','S2','S3','Autre'];
   var LABEL = {PF:'Poussines',MF:'Minimes filles',CF:'Cadettes',JF:'Juniors filles',MG:'Minimes garçons',JG:'Juniors garçons',D1:'Dames 1',D2:'Dames 2',D3:'Dames 3',S1:'Seniors 1',S2:'Seniors 2',S3:'Seniors 3'};
-  var chart = null, current = 'Tous';
+  var current = 'Tous';
 
   function fmt(n) { return n.toFixed(1).replace('.', ','); }
   function nameOf(r) { return r.nom + ' ' + (r.prenom.charAt(0).toUpperCase() + r.prenom.slice(1).toLowerCase()); }
@@ -110,27 +122,6 @@
       '<div class="apt-kpi"><b>' + p.length + '</b><span>en pistolet</span></div>' +
       (bc ? '<div class="apt-kpi j"><b>' + fmt(bc.total) + '</b><span>meilleur score carabine · ' + nameOf(bc) + '</span></div>' : '') +
       (bp ? '<div class="apt-kpi"><b>' + fmt(bp.total) + '</b><span>meilleur score pistolet · ' + nameOf(bp) + '</span></div>' : '');
-  }
-
-  function drawChart(arme) {
-    var rows = list(arme).slice().sort(function (a, b) { return b.total - a.total; }).slice(0, 25);
-    var ctx = document.getElementById('chart');
-    if (chart) chart.destroy();
-    chart = new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: rows.map(nameOf),
-        datasets: [{ label: 'Total', data: rows.map(function (r) { return r.total; }),
-          backgroundColor: rows.map(function (r) { return r.arme === 'Carabine' ? '#ffe36e' : '#c8102e'; }),
-          borderColor: '#5a3f00', borderWidth: 1 }]
-      },
-      options: {
-        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return ' ' + fmt(c.parsed.x) + ' pts'; } } } },
-        scales: { x: { beginAtZero: false, title: { display: true, text: 'Total (points)' } } }
-      }
-    });
-    ctx.parentNode.style.height = Math.max(260, rows.length * 26 + 60) + 'px';
   }
 
   function tables(arme) {
@@ -156,11 +147,11 @@
     b.addEventListener('click', function () {
       current = b.getAttribute('data-arme');
       document.querySelectorAll('.apt-tabs button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      drawChart(current); tables(current);
+      tables(current);
     });
   });
 
-  kpis(); drawChart(current); tables(current);
+  kpis(); tables(current);
 })();
 </script>
 </body>
