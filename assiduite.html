@@ -43,6 +43,15 @@
   .ass-list li{margin:.15rem 0}
   .ass-armes{color:var(--mut,#5a6676);font-size:.88rem}
   .ass-note{font-size:.9rem;color:var(--mut,#5a6676)}
+  .ass-tir-btn{font:inherit;font-weight:700;background:none;color:inherit;border:1px solid currentColor;border-radius:8px;padding:.1rem .6rem;cursor:pointer}
+  .ass-tir-btn:hover,.ass-tir-btn:focus-visible{background:var(--acc,#c8102e);color:#fff;border-color:transparent}
+  dialog.ass-dlg{max-width:min(92vw,420px);width:100%;border:1px solid var(--line,#d5dbe3);border-radius:12px;padding:1rem 1.2rem;background:Canvas;color:CanvasText}
+  dialog.ass-dlg::backdrop{background:rgba(0,0,0,.45)}
+  .ass-dlg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+  .ass-dlg-head h3{margin:0;font-size:1.05rem}
+  .ass-dlg-x{font:inherit;font-size:1.4rem;line-height:1;background:none;border:0;color:inherit;cursor:pointer;padding:0 .2rem}
+  .ass-dlg-list{margin:.7rem 0 0;padding-left:1.2rem;max-height:60vh;overflow:auto}
+  .ass-dlg-list li{margin:.2rem 0}
   @media (max-width:600px){table.ass{font-size:.875rem}table.ass th,table.ass td{padding:.4rem .3rem}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MonTirSportif – Prov", "item": "https://prov.montirsportif.com/"}, {"@type": "ListItem", "position": 2, "name": "Classement par assiduité", "item": "https://prov.montirsportif.com/assiduite.html"}]}</script>
@@ -86,6 +95,6 @@
 <script src="js/search.js?v=20261212arbq14" data-base=""></script>
 <script src="js/listen.js"></script>
 <script src="js/matchs.js?v=20261220c"></script>
-<script src="js/assiduite.js?v=20261220c"></script>
+<script src="js/assiduite.js?v=20261220d"></script>
 </body>
 </html>

@@ -89,7 +89,7 @@
       var c = clubs[k] || (clubs[k] = { names: {}, tireurs: {}, parts: 0 });
       c.names[r.club] = (c.names[r.club] || 0) + 1;
       var tk = norm(r.nom + ' ' + r.prenom);
-      c.tireurs[tk] = true;
+      c.tireurs[tk] = { nom: r.nom, prenom: r.prenom };
       var pk = tk + '|' + r.date + '|' + r.match + '|' + k;
       if (!seen[pk]) { seen[pk] = true; c.parts++; }
     });
@@ -97,10 +97,12 @@
     var cl = Object.keys(clubs).map(function (k) {
       var c = clubs[k];
       var name = Object.keys(c.names).sort(function (a, b) { return c.names[b] - c.names[a]; })[0];
-      return { key: k, name: name, tireurs: Object.keys(c.tireurs).length, parts: c.parts };
+      var tireurs = Object.keys(c.tireurs).map(function (tk) { return c.tireurs[tk]; })
+        .sort(function (a, b) { return a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'); });
+      return { key: k, name: name, tireurs: tireurs, parts: c.parts };
     });
     cl.sort(function (a, b) {
-      return b.parts - a.parts || b.tireurs - a.tireurs || a.name.localeCompare(b.name, 'fr');
+      return b.parts - a.parts || b.tireurs.length - a.tireurs.length || a.name.localeCompare(b.name, 'fr');
     });
 
     if (!cl.length) {
@@ -115,11 +117,29 @@
         var nomClub = SITES[c.key]
           ? '<a href="' + esc(SITES[c.key]) + '" target="_blank" rel="noopener">' + esc(c.name) + ' ↗</a>'
           : esc(c.name);
-        hc += '<tr><td>' + rk + '</td><td>' + nomClub + '</td><td class="ass-n">' + c.tireurs + '</td>' +
+        hc += '<tr><td>' + rk + '</td><td>' + nomClub + '</td>' +
+          '<td class="ass-n"><button type="button" class="ass-tir-btn" data-club="' + i + '" aria-haspopup="dialog" title="Voir la liste des tireurs">' + c.tireurs.length + '</button></td>' +
           '<td class="ass-n">' + c.parts + '</td></tr>';
       });
-      hc += '</tbody></table></div>';
+      hc += '</tbody></table></div>' +
+        '<dialog class="ass-dlg" id="ass-dlg" aria-labelledby="ass-dlg-t">' +
+        '<div class="ass-dlg-head"><h3 id="ass-dlg-t"></h3><button type="button" class="ass-dlg-x" aria-label="Fermer">×</button></div>' +
+        '<ul class="ass-dlg-list" id="ass-dlg-l"></ul></dialog>';
       clubBox.innerHTML = hc;
+
+      var dlg = document.getElementById('ass-dlg');
+      var dt = document.getElementById('ass-dlg-t');
+      var dl = document.getElementById('ass-dlg-l');
+      clubBox.addEventListener('click', function (e) {
+        var b = e.target.closest('button.ass-tir-btn');
+        if (!b) return;
+        var c = cl[+b.dataset.club];
+        dt.textContent = c.name + ' – ' + c.tireurs.length + ' tireur' + (c.tireurs.length > 1 ? 's' : '');
+        dl.innerHTML = c.tireurs.map(function (t) { return '<li>' + esc(nameOf(t)) + '</li>'; }).join('');
+        dlg.showModal();
+      });
+      dlg.querySelector('.ass-dlg-x').addEventListener('click', function () { dlg.close(); });
+      dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
     }
   }
 })();
