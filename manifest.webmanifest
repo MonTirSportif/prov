@@ -28,16 +28,8 @@
   ],
   "shortcuts": [
     {
-      "name": "Calendrier",
-      "url": "calendrier.html"
-    },
-    {
-      "name": "Le jour du match",
-      "url": "le-jour-du-match.html"
-    },
-    {
-      "name": "Annoncer un match",
-      "url": "annoncer-un-match.html"
+      "name": "Résultats APT 2026",
+      "url": "match-apt-2026.html"
     }
   ]
 }

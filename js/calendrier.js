@@ -38,7 +38,7 @@
   function ics(m) {
     var uid = m.date + '-' + norm(m.titre).replace(/[^a-z0-9]+/g, '-') + '@prov.montirsportif.com';
     var loc = [m.lieu, m.ville].filter(Boolean).join(', ');
-    var desc = [m.organisateur && 'Organisateur : ' + m.organisateur, (m.disciplines || []).join(', '), m.mandat && 'Mandat : ' + m.mandat, m.inscription && 'Inscription : ' + m.inscription, 'https://prov.montirsportif.com/calendrier.html'].filter(Boolean).join('\n');
+    var desc = [m.organisateur && 'Organisateur : ' + m.organisateur, (m.disciplines || []).join(', '), m.mandat && 'Mandat : ' + m.mandat, m.inscription && 'Inscription : ' + m.inscription, 'https://prov.montirsportif.com/'].filter(Boolean).join('\n');
     function t(s) { return String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n'); }
     var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MonTirSportif//Prov//FR', 'BEGIN:VEVENT', 'UID:' + uid,
       'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''),
@@ -73,7 +73,7 @@
     box.addEventListener('click', function (e) { var b = e.target.closest('button.ics'); if (b) ics(list[+b.dataset.i]); });
   }
 
-  var EMPTY = '<div class="cal-empty card"><p><b>Le calendrier est en cours de préparation.</b> Les premiers matchs arrivent bientôt.</p><p>Vous organisez un match ? <a href="annoncer-un-match.html">Annoncez-le ici →</a></p></div>';
+  var EMPTY = '<div class="cal-empty card"><p><b>Le calendrier est en cours de préparation.</b> Les premiers matchs arrivent bientôt.</p><p>Vous organisez un match ? <a href="mailto:contact@MonTirSportif.fr?subject=Prov%20-%20annoncer%20un%20match">Annoncez-le ici →</a></p></div>';
 
   /* ---- Accueil : les prochains matchs ---- */
   var next = document.getElementById('cal-next');
