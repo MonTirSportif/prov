@@ -25,9 +25,9 @@
   [
     ['Tir Sportif Aptésien', 'https://www.tsa-apt.com/'],
     ['Club de Tir de Pertuis', 'https://clubtirpertuis.fr/'],
-    ['Club de Tir Provence NEMROD', 'https://www.ctpn-marseille.com/'],
+    ['CTPN - CLUB DE TIR PROVENCE NEMROD', 'https://www.ctpn-marseille.com/'],
     ['Club de tir Salonais', 'https://www.clubdetirsalonais.fr/'],
-    ['École de Tir du Pays d’Aubagne', 'https://etpaubagne.org/'],
+    ["ECOLE DE TIR DU PAYS D'AUBAGNE", 'https://etpaubagne.org/'],
     ['Société Avignonnaise de Tir', 'https://www.satavignon.fr/'],
     ['Vitrolles Sport Tir', 'https://vitrolles-sport-tir.org/']
   ].forEach(function (x) { SITES[clubKey(x[0])] = x[1]; });

@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-20-apt-tireurs';
+var VERSION = 'mts-prov-2026-12-20-apt-tireurs-2';
 var PRECACHE = [
   "./",
   "index.html",
