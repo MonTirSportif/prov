@@ -13,6 +13,17 @@
   // Clé d’un club : lettres seulement, sans « de » ni « du » (T.S.A = T S A ; C.T. DE PERTUIS = C.T.Pertuis)
   function clubKey(c) { return norm(c).split(/[^a-z]+/).filter(function (w) { return w && w !== 'de' && w !== 'du'; }).join(''); }
 
+  // Sites des clubs partenaires (page Matchs en Provence), par clé de club
+  var SITES = {
+    tsa: 'https://www.tsa-apt.com/',
+    ctpertuis: 'https://clubtirpertuis.fr/',
+    ctpn: 'https://www.ctpn-marseille.com/',
+    ctsalonais: 'https://www.clubdetirsalonais.fr/',
+    etpa: 'https://etpaubagne.org/',
+    sat: 'https://www.satavignon.fr/',
+    vst: 'https://vitrolles-sport-tir.org/'
+  };
+
   /* ---- Par tireur ---- */
   var box = document.getElementById('assiduite-list');
   var cnt = document.getElementById('assiduite-count');
@@ -78,7 +89,7 @@
     var cl = Object.keys(clubs).map(function (k) {
       var c = clubs[k];
       var name = Object.keys(c.names).sort(function (a, b) { return c.names[b] - c.names[a]; })[0];
-      return { name: name, tireurs: Object.keys(c.tireurs).length, parts: c.parts };
+      return { key: k, name: name, tireurs: Object.keys(c.tireurs).length, parts: c.parts };
     });
     cl.sort(function (a, b) {
       return b.parts - a.parts || b.tireurs - a.tireurs || a.name.localeCompare(b.name, 'fr');
@@ -93,7 +104,10 @@
       var rk = 0, pv = null;
       cl.forEach(function (c, i) {
         if (c.parts !== pv) { rk = i + 1; pv = c.parts; }
-        hc += '<tr><td>' + rk + '</td><td>' + esc(c.name) + '</td><td class="ass-n">' + c.tireurs + '</td>' +
+        var nomClub = SITES[c.key]
+          ? '<a href="' + esc(SITES[c.key]) + '" target="_blank" rel="noopener">' + esc(c.name) + ' ↗</a>'
+          : esc(c.name);
+        hc += '<tr><td>' + rk + '</td><td>' + nomClub + '</td><td class="ass-n">' + c.tireurs + '</td>' +
           '<td class="ass-n">' + c.parts + '</td></tr>';
       });
       hc += '</tbody></table></div>';
