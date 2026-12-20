@@ -22,6 +22,7 @@
     'index.html': ['Accueil', null],
     'matchs-en-provence.html': ['Le projet Matchs en Provence', 'index.html'],
     'classements.html': ['Les classements de Provence', 'matchs-en-provence.html'],
+    'assiduite.html': ['Classement par assiduité', 'classements.html'],
     'c-est-nouveau.html': ["C'est nouveau", 'index.html'],
     'plan-du-site.html': ['Plan du site', 'index.html'],
     'match-apt-2026.html': ['Résultats APT 2026', 'index.html'],
