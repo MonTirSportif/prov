@@ -23,6 +23,9 @@
   .hero{max-width:1100px;margin:auto;padding:4rem 1rem 3rem;display:grid;grid-template-columns:1.3fr 1fr;gap:2rem;align-items:center}
   .hero h1{font-size:clamp(2.6rem,7vw,4.4rem)}
   .hero h1 em{font-style:normal;color:var(--acc)}
+  .hero-title{display:flex;align-items:center;justify-content:space-between;gap:1.2rem;flex-wrap:wrap}
+  .hero-title h1{margin:0;flex:1 1 320px;min-width:0}
+  .hero-logo{display:block;flex:0 1 240px;width:240px;max-width:100%;height:auto;margin:0}
   .lead{font-size:1.15rem;color:var(--mut)}
   .pills{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem}
   .pills a{background:var(--card);border:1px solid var(--line);color:var(--txt);text-decoration:none;padding:.45rem .9rem;border-radius:99px;font-size:.9rem}
