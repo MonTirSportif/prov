@@ -94,7 +94,6 @@
   <div class="apt-champ"><label for="f-arme">Arme</label><select id="f-arme"><option value="Tous">Toutes les armes</option><option value="Carabine">Carabine 10 m</option><option value="Pistolet">Pistolet 10 m</option></select></div>
   <div class="apt-champ"><label for="f-cat">Catégorie</label><select id="f-cat"><option value="Toutes">Toutes les catégories</option></select></div>
   <div class="apt-champ"><label for="f-club">Club</label><select id="f-club"><option value="Tous">Tous les clubs</option></select></div>
-  <div class="apt-champ"><label for="f-min">Total minimum (points)</label><input id="f-min" type="text" inputmode="decimal" placeholder="ex. 500"></div>
   <div class="apt-actions"><button type="button" id="f-reset" class="apt-btn-sec">Réinitialiser</button></div>
   <p id="nb" class="apt-note" aria-live="polite"></p>
 </form>
@@ -133,14 +132,13 @@
       (bp ? '<div class="apt-kpi"><b>' + fmt(bp.total) + '</b><span>meilleur score pistolet · ' + nameOf(bp) + '</span></div>' : '');
   }
 
-  var F = { arme: 'Tous', cat: 'Toutes', club: 'Tous', nom: '', min: '' };
+  var F = { arme: 'Tous', cat: 'Toutes', club: 'Tous', nom: '' };
   function norm(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   function match(r) {
     if (F.arme !== 'Tous' && r.arme !== F.arme) return false;
     if (F.cat !== 'Toutes' && r.cat !== F.cat) return false;
     if (F.club !== 'Tous' && r.club !== F.club) return false;
     if (F.nom && norm(r.nom + ' ' + r.prenom).indexOf(norm(F.nom)) === -1) return false;
-    if (F.min !== '' && !isNaN(parseFloat(F.min.replace(',', '.'))) && r.total < parseFloat(F.min.replace(',', '.'))) return false;
     return true;
   }
 
@@ -186,7 +184,6 @@
     F.cat = fCat.value;
     F.club = fClub.value;
     F.nom = document.getElementById('f-nom').value.trim();
-    F.min = document.getElementById('f-min').value.trim();
   }
   var form = document.getElementById('form');
   form.addEventListener('input', function () { readForm(); tables(); });
