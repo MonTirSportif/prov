@@ -55,7 +55,8 @@
 <main class="view on" id="assiduite" style="--acc:#c8102e">
 <div class="theme-head"><a class="back" href="classements.html">← Retour aux classements</a><div class="kicker">Classements</div><h1>Classement par assiduité</h1>
 <p class="maj" style="font-size:.85rem;color:var(--mut,#5a6676);margin:.2rem 0 .6rem"><time datetime="2026-12-20">Mis à jour le 20 décembre 2026</time></p>
-<p class="lead">Le nombre de matchs de Provence auxquels chaque tireur a participé, avec la liste de ces matchs.</p></div>
+<p class="lead">Le nombre de matchs de Provence auxquels chaque tireur a participé, et le classement des clubs.</p>
+<nav class="somm" aria-label="Sommaire"><p class="somm-t">Sommaire</p><ul><li><a href="#as-principe">Le principe</a></li><li><a href="#as-classement">Par tireur</a><span> — Nombre de matchs et liste des matchs</span></li><li><a href="#as-clubs">Par club</a><span> — Tireurs et participations par club</span></li></ul></nav></div>
 
 <section id="as-principe" class="first"><div class="kicker">Principe</div><h2>Comment lire ce classement</h2>
 <p>Les tireurs sont classés par <b>nombre de matchs</b> disputés. Un match compte une seule fois pour un tireur, même s’il a tiré à la carabine et au pistolet lors du même match.</p></section>
@@ -63,6 +64,11 @@
 <section id="as-classement"><div class="kicker">Classement</div><h2>Les tireurs par assiduité</h2>
 <p id="assiduite-count" class="ass-note"></p>
 <div id="assiduite-list"><noscript><p class="tip">Le classement nécessite JavaScript.</p></noscript></div>
+</section>
+
+<section id="as-clubs"><div class="kicker">Classement par club</div><h2>Les clubs par participations</h2>
+<p class="ass-note">Une participation est un tireur d’un club qui a pris part à un match. Un tireur compte une fois par match, même s’il a tiré dans deux armes.</p>
+<div id="assiduite-clubs"></div>
 </section>
 
 <nav class="nextnav" aria-label="Pages voisines"><a href="classements.html"><small>← Précédent</small><b>Les classements de Provence</b></a></nav>
