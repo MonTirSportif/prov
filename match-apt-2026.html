@@ -30,7 +30,7 @@
   .apt-kpi b{display:block;font-size:1.5rem;color:var(--rouge)}
   .apt-kpi span{font-size:.88rem;color:var(--mut,#5a6676)}
   .apt-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.8rem 0}
-  .apt-tabs button{font:inherit;font-weight:600;border:1px solid var(--rouge);background:#fff;color:var(--rouge);border-radius:99px;padding:.35rem .9rem;cursor:pointer}
+  .apt-tabs button{font:inherit;font-weight:600;border:1px solid var(--rouge);background:#fff;color:var(--rouge);border-radius:99px;padding:.35rem .9rem;min-height:44px;cursor:pointer}
   .apt-tabs button[aria-pressed="true"]{background:var(--rouge);color:#fff}
   .apt-table-wrap{overflow-x:auto;border:1px solid var(--line,#d5dbe3);border-radius:12px}
   table.apt{width:100%;border-collapse:collapse;font-size:.92rem;min-width:620px}
@@ -42,16 +42,20 @@
   .apt-cat{margin:1.4rem 0 .3rem;font-size:1.05rem;color:var(--brun);border-bottom:3px solid var(--jaune);display:inline-block;padding-bottom:.15rem}
   .apt-note{font-size:.88rem;color:var(--mut,#5a6676)}
   .apt-hero a{display:inline-block;line-height:0}
+  .apt-ext{display:block;font-size:.875rem;line-height:1.3;margin-top:.3rem;text-align:center}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .apt-fil{font-size:.875rem;margin:.4rem 0 0}
+  .apt-fil a{color:var(--rouge)}
+  a:focus-visible,button:focus-visible{outline:3px solid #1a1a1a;outline-offset:2px}
   @media print{.apt-tabs{display:none}}
   @media (max-width:600px){
     .apt-hero img{width:130px}
-    .apt-tabs button{font-size:.85rem;padding:.3rem .7rem}
+    .apt-tabs button{font-size:.875rem;padding:.3rem .7rem}
     .apt-table-wrap{overflow-x:auto}
-    table.apt{min-width:560px;font-size:.8rem}
+    table.apt{min-width:560px;font-size:.875rem}
     table.apt th,table.apt td{padding:.4rem .3rem}
-    table.apt th:first-child,table.apt td:first-child{width:1.6rem;padding-left:.2rem;padding-right:.2rem;text-align:center;font-size:.7rem}
-    table.apt td.club{font-size:.65rem}
-    table.apt td.arme{font-size:.65rem;text-align:center;width:1.2rem;padding-left:.2rem;padding-right:.2rem}
+    table.apt th:first-child,table.apt td:first-child{width:1.6rem;padding-left:.2rem;padding-right:.2rem;text-align:center}
+    table.apt td.arme{text-align:center;width:1.2rem;padding-left:.2rem;padding-right:.2rem}
   }
 </style>
 <link rel="stylesheet" href="https://pistol.montirsportif.com/css/mts-commun.css">
@@ -63,12 +67,13 @@
 <button type="button" class="srch-btn" id="srch-btn" aria-label="Rechercher dans le site" title="Rechercher (touche /)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Rechercher</span></button></div></header>
 
 <main class="view on" id="resultats" style="--acc:#7A4FA8">
+<nav class="apt-fil" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a> › <span aria-current="page">Résultats APT 2026</span></nav>
 <div class="apt-hero">
-  <a href="https://www.tsa-apt.com/" target="_blank" rel="noopener"><img src="img/apt-logo.png" alt="Tir Sportif Aptésien (TSA)" width="180" height="70"></a>
+  <a href="https://www.tsa-apt.com/" target="_blank" rel="noopener"><img src="img/apt-logo.png" alt="Tir Sportif Aptésien (TSA)" width="180" height="70"><span class="apt-ext" aria-hidden="true">↗ TSA</span><span class="sr-only"> (site externe, nouvel onglet)</span></a>
   <div>
     <div class="kicker">Tournois APT</div>
     <h1>Résultats des tournois APT 2026</h1>
-    <p class="apt-sub">Les 24 et 25 octobre 2026 · carabine et pistolet 10 m</p>
+    <p class="apt-sub">Les <time datetime="2026-10-24">samedi 24</time> et <time datetime="2026-10-25">dimanche 25 octobre 2026</time> · carabine et pistolet 10&nbsp;m</p>
   </div>
 </div>
 
@@ -76,20 +81,21 @@
 
 <div class="apt-tabs" role="group" aria-label="Choisir l’arme">
   <button type="button" data-arme="Tous" aria-pressed="true">Toutes les armes</button>
-  <button type="button" data-arme="Carabine" aria-pressed="false">Carabine 10 m</button>
-  <button type="button" data-arme="Pistolet" aria-pressed="false">Pistolet 10 m</button>
+  <button type="button" data-arme="Carabine" aria-pressed="false">Carabine 10&nbsp;m</button>
+  <button type="button" data-arme="Pistolet" aria-pressed="false">Pistolet 10&nbsp;m</button>
 </div>
 
 <h2 id="classement">Le classement par catégorie</h2>
-<p class="apt-note">Classement par total, catégorie par catégorie. Les trois premiers de chaque catégorie sont surlignés.</p>
+<p class="apt-note">Classement par total, catégorie par catégorie. Les trois premiers de chaque catégorie sont en tête de leur tableau.</p>
 <div id="tables"></div>
 
-<p class="apt-note">Résultats des tournois APT des 24 et 25 octobre 2026. Les scores sont ceux de la feuille de résultats ; une erreur ? <a href="mailto:contact@MonTirSportif.fr?subject=Prov%20-%20r%C3%A9sultats%20APT%202026">écrivez-nous</a>.</p>
-<p class="print-src" style="margin-top:8mm;font-size:9pt;color:#444">MonTirSportif – https://prov.montirsportif.com/match-apt-2026.html</p>
+<p class="apt-note">Résultats des tournois APT des 24 et 25 octobre 2026. Les scores sont ceux de la feuille de résultats&nbsp;; une erreur&nbsp;? <a href="mailto:contact@MonTirSportif.fr?subject=Prov%20-%20r%C3%A9sultats%20APT%202026">écrivez-nous</a>.</p>
+<p class="apt-note">Mis à jour le <time datetime="2026-12-20">dimanche 20 décembre 2026</time>.</p>
+<p class="print-src" style="margin-top:2rem;font-size:.75rem;color:#444">MonTirSportif – https://prov.montirsportif.com/match-apt-2026.html</p>
 </main>
 
 <footer> <img class="footlogo" src="img/logo.webp" alt="MonTirSportif" width="700" height="449"> <p><b>MonTirSportif</b> — La passion du tir et du partage. Nous écrire : <a href="mailto:contact@MonTirSportif.fr">contact@MonTirSportif.fr</a></p>
-<p class="foot-links"><a href="index.html">Accueil</a> · <a href="a-propos.html">À propos</a> · <a href="https://pistol.montirsportif.com/bensport.html" target="_blank" rel="noopener">bensport</a></p>
+<p class="foot-links"><a href="index.html">Accueil</a> · <a href="a-propos.html">À propos</a> · <a href="https://pistol.montirsportif.com/bensport.html">bensport</a></p>
 <div id="mts-footer-commun"><p class="foot-links"><a href="https://pistol.montirsportif.com/mentions-legales.html">Mentions légales</a> · <a href="https://pistol.montirsportif.com/confidentialite.html">Confidentialité et cookies</a></p></div>
 <script src="https://pistol.montirsportif.com/js/footer-commun.js" defer></script>
 </footer>
