@@ -40,8 +40,9 @@
   table.apt th:nth-child(-n+4),table.apt td:nth-child(-n+4){text-align:left}
     table.apt tr.podium td{font-weight:400}
   table.apt td.tot{font-weight:400;color:CanvasText}
-  .apt-arme{margin:.9rem 0 .3rem;font-size:.95rem;color:inherit}
-  .apt-cat{margin:1.4rem 0 .3rem;font-size:1.05rem;color:var(--brun);border-bottom:3px solid var(--jaune);display:inline-block;padding-bottom:.15rem;color:inherit}
+  .apt-bloc{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1rem;margin:1.2rem 0 .3rem}
+  .apt-arme{margin:0;font-size:.95rem;color:inherit}
+  .apt-cat{margin:0;font-size:1.05rem;color:var(--brun);border-bottom:3px solid var(--jaune);display:inline-block;padding-bottom:.15rem;color:inherit}
   .apt-note{font-size:.88rem;color:var(--mut,#5a6676)}
   .apt-hero a{display:inline-block;line-height:0}
   .apt-recherche{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem;margin:1rem 0;padding:1rem;border:1px solid var(--line,#d5dbe3);border-radius:12px}
@@ -147,12 +148,11 @@
     ORDER.forEach(function (cat) {
       var inCat = ROWS.filter(function (r) { return r.cat === cat && match(r); });
       if (!inCat.length) return;
-      out += '<h3 class="apt-cat">' + (LABEL[cat] || cat) + ' · ' + cat + '</h3>';
       ['Carabine', 'Pistolet'].forEach(function (w) {
         var group = inCat.filter(function (r) { return r.arme === w; }).sort(function (a, b) { return b.total - a.total; });
         if (!group.length) return;
         n += group.length;
-        out += '<h4 class="apt-arme">' + (w === 'Carabine' ? 'Carabine 10 m' : 'Pistolet 10 m') + '</h4><div class="apt-table-wrap"><table class="apt"><thead><tr>' +
+        out += '<div class="apt-bloc"><h3 class="apt-cat">' + (LABEL[cat] || cat) + ' · ' + cat + '</h3><h4 class="apt-arme">' + (w === 'Carabine' ? 'Carabine 10 m' : 'Pistolet 10 m') + '</h4></div><div class="apt-table-wrap"><table class="apt"><thead><tr>' +
           '<th><span class="sr-only">Rang</span></th><th>Tireur</th><th>Club</th><th>S1</th><th>S2</th><th>S3</th><th>S4</th><th>S5</th><th>S6</th><th>Total</th></tr></thead><tbody>';
         group.forEach(function (r, i) {
           var s = r.series.map(function (v) { return v === null ? '–' : fmt(v); });
