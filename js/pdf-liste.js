@@ -186,21 +186,21 @@
     item('Enregistrer le PDF', function () { go(download); });
     item('Partager (e-mail, WhatsApp…)', function () {
       go(function (f) {
-        if (canShareFile(f)) { navigator.share({ files: [f.file], title: f.title, text: f.title }).catch(function () {}); return; }
+        if (canShareFile(f)) { navigator.share({ files: [f.file], title: f.title, text: f.title + '\n' + f.url }).catch(function () {}); return; }
         download(f); say('Le partage direct n’est pas disponible ici : le PDF a été téléchargé, joignez-le à votre message.');
         menu.hidden = false;
       });
     });
     item('Envoyer par e-mail', function () {
       go(function (f) {
-        if (canShareFile(f)) { navigator.share({ files: [f.file], title: f.title, text: f.title }).catch(function () {}); return; }
+        if (canShareFile(f)) { navigator.share({ files: [f.file], title: f.title, text: f.title + '\n' + f.url }).catch(function () {}); return; }
         download(f);
         location.href = 'mailto:?subject=' + encodeURIComponent(f.title) + '&body=' + encodeURIComponent(f.title + '\n' + f.url + '\n\nLe PDF est joint.');
       });
     });
     item('Envoyer par WhatsApp', function () {
       go(function (f) {
-        if (canShareFile(f)) { navigator.share({ files: [f.file], title: f.title, text: f.title }).catch(function () {}); return; }
+        if (canShareFile(f)) { navigator.share({ files: [f.file], title: f.title, text: f.title + '\n' + f.url }).catch(function () {}); return; }
         download(f);
         window.open('https://wa.me/?text=' + encodeURIComponent(f.title + ' ' + f.url + ' (PDF joint)'), '_blank', 'noopener');
       });
