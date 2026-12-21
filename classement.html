@@ -106,7 +106,7 @@
 <p class="lead">Le classement sportif des tireurs sur les matchs de Provence : pour chaque discipline et chaque catégorie, les tireurs sont classés selon le total de leurs scores de la saison.</p>
 <p class="ligue-only">Ce classement ne concerne que les tireurs licenciés dans un club de la <b>Ligue de tir de Provence</b>.</p>
 <div class="apt-kpis" id="kpis"></div>
-<nav class="somm" aria-label="Sommaire"><p class="somm-t">Sommaire</p><ul><li><a href="#cl-principe">Le principe</a><span> — Comment le classement est établi</span></li><li><a href="#cl-classement">Le classement</a><span> — Par arme et par catégorie</span></li><li><a href="match-apt-2026.html">Apt 26</a><span> — Les résultats du tournoi APT</span></li><li><a href="match-pertuis-2026.html">Pertuisien 26</a><span> — Les résultats du Challenge Pertuisien</span></li><li><a href="assiduite.html">Assiduité</a><span> — Le classement par nombre de matchs</span></li></ul></nav>
+<nav class="somm" aria-label="Sommaire"><p class="somm-t">Sommaire</p><ul><li><a href="#cl-principe">Le principe</a><span> — Comment le classement est établi</span></li><li><a href="#cl-finale">La finale</a><span> — Les tireurs éligibles (<span data-finale-min>4</span> matchs ou plus)</span></li><li><a href="#cl-classement">Le classement</a><span> — Par arme et par catégorie</span></li><li><a href="match-apt-2026.html">Apt 26</a><span> — Les résultats du tournoi APT</span></li><li><a href="match-pertuis-2026.html">Pertuisien 26</a><span> — Les résultats du Challenge Pertuisien</span></li><li><a href="assiduite.html">Assiduité</a><span> — Le classement par nombre de matchs</span></li></ul></nav>
 </div></div>
 
 <section id="cl-principe"><div class="kicker">Principe</div><h2>Comment lire ce classement</h2>
@@ -115,7 +115,14 @@
 <li>Le rang se fait sur le <b>total</b> des scores obtenus dans l’ensemble des matchs de Provence de la saison. En cas d’égalité, le meilleur score passe devant.</li>
 <li>Le tableau donne aussi le score de chaque match, la moyenne et le nombre de matchs disputés.</li>
 <li>Les catégories ne tirent pas toutes le même nombre de plombs : les scores ne se comparent qu’à l’intérieur d’une même catégorie.</li>
+<li>Pour être <b>éligible à la finale</b>, il faut avoir disputé au moins <span data-finale-min>4</span> matchs dans une même discipline (voir le classement de la finale).</li>
 </ul></section>
+
+<section id="cl-finale"><div class="kicker">Finale</div><h2>Les tireurs éligibles à la finale</h2>
+<p class="apt-note">Sont éligibles à la finale les tireurs qui ont disputé au moins <b><span data-finale-min>4</span> matchs</b> de Provence dans une même discipline. Ils sont classés entre eux, par discipline et par catégorie, selon le total de leurs scores. Les filtres de recherche ci-dessous s’appliquent aussi à ce classement.</p>
+<p id="finale-nb" class="apt-note" aria-live="polite"></p>
+<div id="finale-tables"><p class="apt-note">Chargement…</p></div>
+</section>
 
 <section id="cl-classement"><div class="kicker">Classement</div><h2>Les tireurs par discipline et par catégorie</h2>
 <form class="apt-recherche" id="form" role="search" aria-label="Rechercher dans le classement" onsubmit="return false">
@@ -141,7 +148,7 @@
 <script src="js/search.js?v=20261221nav" data-base=""></script>
 <script src="js/listen.js"></script>
 <script src="js/mts-ref.js?v=20261221b"></script>
-<script src="js/classement.js?v=20261221u"></script>
+<script src="js/classement.js?v=20261221g"></script>
 <script src="js/pdf-liste.js?v=20261221pdf4"></script>
 </body>
 </html>
