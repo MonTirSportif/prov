@@ -1,15 +1,24 @@
 /* MonTirSportif – site Prov : classements par assiduité (par tireur et par club).
-   Lit les participants dans window.MTS_MATCHS (js/matchs.js, champ tireurs).
+   Lit les participants dans la base (vue resultats_publics) ; date et titre des matchs dans window.MTS_MATCHS (js/matchs.js).
    Un match compte une seule fois pour un tireur, même s’il a tiré dans deux armes.
    Pour un club : une participation = un tireur qui a pris part à un match sous ce club. */
 (function () {
-  // Une ligne par tireur, par arme et par match, à partir de la table des matchs
-  var ROWS = [];
-  (window.MTS_MATCHS || []).forEach(function (m) {
-    (m.tireurs || []).forEach(function (t) {
-      ROWS.push({ match: m.titre, date: m.date, fin: m.fin || '', nom: t[0], prenom: t[1], club: t[2], arme: t[3] });
+  var KEY = 'sb_publishable_K7MWp9iGclMyA-8Yn6VYOg_p5vDq3f7';
+  var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,arme,tournoi';
+
+  /* Une ligne par tireur, par arme et par match : les résultats viennent de la base,
+     la date et le titre du match de js/matchs.js (champ titre = nom du tournoi). */
+  function build(dbRows) {
+    var ROWS = [];
+    dbRows.forEach(function (r) {
+      var m = (window.MTS_MATCHS || []).filter(function (x) { return (x.tournoi || x.titre) === r.tournoi; })[0];
+      if (!m) return;
+      ROWS.push({ match: m.titre, date: m.date, fin: m.fin || '', nom: r.nom, prenom: r.prenom, club: r.club, arme: r.arme });
     });
-  });
+    return ROWS;
+  }
+
+  function run(ROWS) {
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); }
@@ -172,4 +181,12 @@
       dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
     }
   }
+  }
+
+  fetch(URL, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) { run(build(d)); })
+    .catch(function () {
+      var b = document.getElementById('assiduite-list'); if (b) b.innerHTML = '<p class="apt-note">Résultats indisponibles pour le moment.</p>';
+    });
 })();
