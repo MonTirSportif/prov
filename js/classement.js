@@ -8,7 +8,7 @@
   var ORDER = ['PF','MF','CF','JF','D1','D2','D3','BG','MG','JG','S1','S2','S3','SH1','SH2','Autre'];
   var LABEL = {BG:'Benjamins garçons',PF:'Poussines',MF:'Minimes filles',CF:'Cadettes',JF:'Juniors filles',MG:'Minimes garçons',JG:'Juniors garçons',D1:'Dames 1',D2:'Dames 2',D3:'Dames 3',S1:'Seniors 1',S2:'Seniors 2',S3:'Seniors 3',SH1:'Para-tir SH1',SH2:'Para-tir SH2'};
   /* nom court de chaque match (comme dans les menus) */
-  var COURT = { 'Tournois APT 24-25 octobre 2026': 'Apt 26', 'Challenge Pertuisien 2026': 'Pertuisien 26' };
+  var COURT = { 'Tournois APT 24-25 octobre 2026': 'Apt 26', 'Challenge Pertuisien 2026': 'Pertuisien 26', 'Open de Rognac 2026': 'Rognac 26' };
   var box = document.getElementById('tables');
   if (!box) return;
 
