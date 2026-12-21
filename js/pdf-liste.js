@@ -50,7 +50,8 @@
       });
       return { heading: headingFor(t), headers: headers, rows: rows };
     });
-    return { title: title, kpis: kpis, blocks: blocks, url: location.href.split('#')[0], mode: mode };
+    var lo = document.querySelector('.ligue-only');
+    return { title: title, kpis: kpis, blocks: blocks, url: location.href.split('#')[0], mode: mode, ligue: lo ? clean(lo.textContent) : '' };
   }
 
   var SITE = 'https://prov.montirsportif.com/';
@@ -87,6 +88,7 @@
     var lbl = 'prov.montirsportif.com'; doc.textWithLink(lbl, PW - M - doc.getTextWidth(lbl), y + 1, { url: SITE });
     y += 5;
     doc.setTextColor(90, 102, 118); doc.text(data.url, tx, y + 1); y += 5;
+    if (data.ligue) { doc.setFont('helvetica', 'italic'); doc.setFontSize(9.5); doc.setTextColor(27, 36, 48); doc.text(doc.splitTextToSize(data.ligue, W), M, y + 3); y += 6; doc.setFont('helvetica', 'normal'); }
     if (data.kpis.length) { doc.setTextColor(27, 36, 48); doc.setFontSize(9.5); var kl = doc.splitTextToSize(data.kpis.join('   ·   '), W); doc.text(kl, M, y + 3); y += 3 + kl.length * 4.2 + 2; }
 
     data.blocks.forEach(function (b) {
