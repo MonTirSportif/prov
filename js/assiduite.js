@@ -4,7 +4,7 @@
    Pour un club : une participation = un tireur qui a pris part à un match sous ce club. */
 (function () {
   var KEY = 'sb_publishable_K7MWp9iGclMyA-8Yn6VYOg_p5vDq3f7';
-  var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,discipline,tournoi';
+  var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,discipline,tournoi&ligue=eq.PRO&total=gt.0';
 
   /* Une ligne par tireur, par arme et par match : les résultats viennent de la base,
      la date et le titre du match de la table matchs (clé : nom du tournoi). */

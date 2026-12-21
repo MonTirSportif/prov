@@ -4,7 +4,7 @@
    (à égalité : meilleur score). Colonnes : un score par match, total, moyenne, nombre de matchs. */
 (function () {
   var KEY = 'sb_publishable_K7MWp9iGclMyA-8Yn6VYOg_p5vDq3f7';
-  var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,discipline,categorie,tournoi,total';
+  var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,discipline,categorie,tournoi,total&ligue=eq.PRO&total=gt.0';
   var ORDER = [], LABEL = {}, REF = null, MIN_FINALE = 4;  /* MIN_FINALE relu dans la table reglages */  /* remplis depuis la base (js/mts-ref.js) */
   var box = document.getElementById('tables');
   if (!box) return;

@@ -29,7 +29,7 @@
     var k = '<div class="apt-kpi"><b>' + nt + '</b><span>tireur' + (nt > 1 ? 's' : '') + (nt !== ROWS.length ? ' · ' + ROWS.length + ' résultats' : '') + '</span></div>';
     present.forEach(function (d, i) {
       var g = ROWS.filter(function (r) { return r.disc === d; });
-      var best = g.reduce(function (b, r) { return !b || r.total > b.total ? r : b; }, null);
+      var best = g.filter(function (r) { return r.ligue === 'PRO'; }).reduce(function (b, r) { return !b || r.total > b.total ? r : b; }, null);
       k += '<div class="apt-kpi' + (i % 2 ? '' : ' j') + '"><b>' + g.length + '</b><span>en ' + esc(discNom(d).toLowerCase()) + '</span></div>';
       if (best) k += '<div class="apt-kpi' + (i % 2 ? '' : ' j') + '"><b>' + fmt(best.total, aDec(g)) + '</b><span>meilleur score ' + esc(discNom(d).toLowerCase()) + ' · ' + esc(nameOf(best)) + '</span></div>';
     });
@@ -64,7 +64,9 @@
             '<div class="apt-table-wrap"><table class="apt"><thead><tr><th><span class="sr-only">Rang</span></th><th>Tireur</th><th>Club</th>' + th + '<th>Total</th></tr></thead><tbody>';
           group.forEach(function (r, i) {
             var s = ''; for (var j = 0; j < nbs; j++) { var v = r.series[j]; s += '<td>' + (v == null ? '–' : fmt(v, dec)) + '</td>'; }
-            out += '<tr class="' + (i < 3 ? 'podium' : '') + '"><td>' + (i + 1) + '</td><td>' + esc(nameOf(r)) + '</td><td class="club">' + esc(r.club) + '</td>' + s + '<td class="tot">' + fmt(r.total, dec) + '</td></tr>';
+            var nc = !(r.total > 0);  /* 0 point : non classé */
+            var lg = r.ligue !== 'PRO' ? ' <span class="lig-ext" title="Tireur d’une autre ligue : hors classement Provence">' + esc(r.ligue) + '</span>' : '';
+            out += '<tr class="' + (i < 3 && !nc ? 'podium' : '') + (r.ligue !== 'PRO' ? ' hors-lig' : '') + '"><td>' + (nc ? '–' : i + 1) + '</td><td>' + esc(nameOf(r)) + lg + '</td><td class="club">' + esc(r.club) + '</td>' + s + '<td class="tot">' + (nc ? 'NC' : fmt(r.total, dec)) + '</td></tr>';
           });
           out += '</tbody></table></div>';
         });
@@ -82,13 +84,13 @@
 
   Promise.all([
     window.mtsRef(),
-    window.MTS_SB.get('resultats_publics?select=nom,prenom,club,discipline,categorie,serie_1,serie_2,serie_3,serie_4,serie_5,serie_6,serie_7,serie_8,total&tournoi=eq.' + encodeURIComponent(TOURNOI))
+    window.MTS_SB.get('resultats_publics?select=nom,prenom,club,discipline,categorie,serie_1,serie_2,serie_3,serie_4,serie_5,serie_6,serie_7,serie_8,total,ligue&tournoi=eq.' + encodeURIComponent(TOURNOI))
   ]).then(function (r) {
     REF = r[0];
     ROWS = r[1].filter(function (x) { return x.total != null; }).map(function (x) {
       var se = [x.serie_1, x.serie_2, x.serie_3, x.serie_4, x.serie_5, x.serie_6, x.serie_7, x.serie_8].map(function (v) { return v == null ? null : Number(v); });
       while (se.length && se[se.length - 1] == null) se.pop();
-      return { disc: x.discipline, nom: x.nom || '', prenom: x.prenom || '', club: x.club || '', cat: x.categorie || 'Autre', series: se, total: Number(x.total) };
+      return { disc: x.discipline, nom: x.nom || '', prenom: x.prenom || '', club: x.club || '', cat: x.categorie || 'Autre', series: se, total: Number(x.total), ligue: x.ligue || 'PRO' };
     });
     start();
   }).catch(function () { box.innerHTML = '<p class="apt-note">Résultats indisponibles pour le moment.</p>'; });
