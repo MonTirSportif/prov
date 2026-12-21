@@ -196,7 +196,7 @@
   }
 
   var KEY = 'sb_publishable_K7MWp9iGclMyA-8Yn6VYOg_p5vDq3f7';
-  var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,arme,categorie,serie_1,serie_2,serie_3,serie_4,serie_5,serie_6,total';
+  var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,arme,categorie,serie_1,serie_2,serie_3,serie_4,serie_5,serie_6,total&tournoi=eq.' + encodeURIComponent('Tournois APT 24-25 octobre 2026');
   fetch(URL, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) {
