@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-21-finale';
+var VERSION = 'mts-prov-2026-12-21-salon';
 var PRECACHE = [
   "./",
   "index.html",
@@ -9,6 +9,7 @@ var PRECACHE = [
   "a-propos.html",
   "plan-du-site.html",
   "match-apt-2026.html",
+  "match-salon-2026.html",
   "match-sat-2026.html",
   "classement.html",
   "js/mts-ref.js?v=20261221b",
