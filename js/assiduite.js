@@ -95,23 +95,36 @@
         return;
       }
       var h = '<div class="apt-table-wrap"><table class="apt"><thead><tr>' +
-        '<th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th><th scope="col">Matchs</th><th scope="col">Liste des matchs</th>' +
+        '<th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th><th scope="col">Matchs</th>' +
         '</tr></thead><tbody>';
       var rank = 0, prev = null;
       list.forEach(function (t, i) {
         if (t.n !== prev) { rank = i + 1; prev = t.n; }
         if (rows.indexOf(t) < 0) return;
         h += '<tr><td>' + rank + '</td><td>' + esc(nameOf(t)) + '</td><td>' + esc(t.club) + '</td>' +
-          '<td class="tot"><b>' + t.n + '</b></td><td><ul class="ass-list">' +
-          t.matchs.map(function (m) {
-            return '<li>' + esc(m.match) + ' – ' + esc(period(m)) +
-              (m.armes.length ? ' <span class="ass-armes">(' + esc(m.armes.join(', ')) + ')</span>' : '') + '</li>';
-          }).join('') +
-          '</ul></td></tr>';
+          '<td class="ass-n"><button type="button" class="ass-tir-btn ass-match-btn" data-t="' + i + '" aria-haspopup="dialog" title="Voir la liste des matchs">' + t.n + '</button></td></tr>';
       });
       h += '</tbody></table></div>';
       box.innerHTML = h;
     }
+
+    /* fenêtre : liste des matchs d'un tireur, ouverte en touchant son nombre de matchs */
+    var mdlg = document.createElement('dialog');
+    mdlg.className = 'ass-dlg'; mdlg.id = 'ass-mdlg'; mdlg.setAttribute('aria-labelledby', 'ass-mdlg-t');
+    mdlg.innerHTML = '<div class="ass-dlg-head"><h3 id="ass-mdlg-t"></h3><button type="button" class="ass-dlg-x" aria-label="Fermer">×</button></div><ul class="ass-dlg-list ass-list" id="ass-mdlg-l"></ul>';
+    document.body.appendChild(mdlg);
+    box.addEventListener('click', function (e) {
+      var bt = e.target.closest('button.ass-match-btn'); if (!bt) return;
+      var t = list[+bt.dataset.t];
+      document.getElementById('ass-mdlg-t').textContent = nameOf(t) + ' – ' + t.n + ' match' + (t.n > 1 ? 's' : '');
+      document.getElementById('ass-mdlg-l').innerHTML = t.matchs.map(function (m) {
+        return '<li>' + esc(m.match) + ' – ' + esc(period(m)) +
+          (m.armes.length ? ' <span class="ass-armes">(' + esc(m.armes.join(', ')) + ')</span>' : '') + '</li>';
+      }).join('');
+      if (mdlg.showModal) mdlg.showModal(); else mdlg.setAttribute('open', '');
+    });
+    mdlg.querySelector('.ass-dlg-x').addEventListener('click', function () { mdlg.close(); });
+    mdlg.addEventListener('click', function (e) { if (e.target === mdlg) mdlg.close(); });
 
     if (fNom) fNom.addEventListener('input', renderTireurs);
     if (fReset) fReset.addEventListener('click', function () { if (fNom) fNom.value = ''; renderTireurs(); });
