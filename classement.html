@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr" data-mts-site="prov">
+<head>
+<meta charset="utf-8">
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}(function(){var c=null;try{c=JSON.parse(localStorage.getItem('mts-consent')||'null');}catch(e){}var ok=true;window.MTS_CONSENT=c;gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:ok?'granted':'denied'});window.mtsLoadGTM=function(){if(window.mtsGTM)return;window.mtsGTM=1;dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id=GTM-5FBNSMQH';document.head.appendChild(s);};if(ok)window.mtsLoadGTM();})();</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classement des tireurs – Prov – MonTirSportif</title>
+<meta name="description" content="Le classement sportif des tireurs des matchs de Provence, par arme et par catégorie : meilleur score, moyenne et scores de chaque match.">
+<link rel="canonical" href="https://prov.montirsportif.com/classement.html">
+<link rel="icon" type="image/png" href="img/picto-prov.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Prov">
+<meta name="theme-color" content="#e9ecf0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121519" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="img/app/apple-touch-icon-v2.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MonTirSportif">
+<meta property="og:title" content="Classement des tireurs – Prov – MonTirSportif">
+<meta property="og:description" content="Le classement sportif des tireurs des matchs de Provence, par arme et par catégorie : meilleur score, moyenne et scores de chaque match.">
+<meta property="og:url" content="https://prov.montirsportif.com/classement.html">
+<meta property="og:image" content="https://prov.montirsportif.com/img/partage/index.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://prov.montirsportif.com/img/partage/index.jpg">
+<link rel="preload" href="https://pistol.montirsportif.com/fonts/luciole-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css?v=20261221nav">
+<link rel="stylesheet" href="css/prov.css?v=20261212">
+<link rel="stylesheet" href="https://pistol.montirsportif.com/css/mts-commun.css">
+<style>.home-tools{margin:0 0 1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.home-tools .print-btn{margin-left:0;display:inline-flex;text-decoration:none}.nav-site-btn{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:600}@media print{.home-tools{display:none}}</style>
+<style>
+  :root{--rouge:#c8102e;--jaune:#ffe36e;--jaune-doux:#fff6cc;--brun:#5a3f00}
+  .apt-hero{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;margin:.6rem 0 1rem}
+  .apt-hero img{width:180px;height:auto;background:#fff;border-radius:12px;padding:.4rem}
+  .apt-hero h1{margin:.1rem 0}
+  .apt-sub{color:var(--mut,#5a6676);margin:.2rem 0}
+  .apt-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.6rem;margin:1rem 0}
+  .apt-kpi{background:var(--card,#fff);border:1px solid var(--line,#d5dbe3);border-left:6px solid var(--rouge);border-radius:12px;padding:.7rem .9rem}
+  .apt-kpi.j{border-left-color:var(--jaune)}
+  .apt-kpi b{display:block;font-size:1.5rem;color:var(--rouge)}
+  .apt-kpi span{font-size:.88rem;color:var(--mut,#5a6676)}
+  .apt-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.8rem 0}
+  .apt-tabs button{font:inherit;font-weight:600;border:1px solid var(--rouge);background:#fff;color:var(--rouge);border-radius:99px;padding:.35rem .9rem;min-height:44px;cursor:pointer}
+  .apt-tabs button[aria-pressed="true"]{background:var(--rouge);color:#fff}
+  .apt-table-wrap{overflow-x:auto;border:1px solid var(--line,#d5dbe3);border-radius:12px}
+  table.apt{width:100%;border-collapse:collapse;font-size:.92rem;min-width:620px}
+  table.apt th,table.apt td{padding:.45rem .55rem;text-align:right;border-bottom:1px solid #999;color:CanvasText}
+  table.apt th:first-child,table.apt td:first-child{width:1rem;min-width:1rem;padding-left:.1rem;padding-right:.1rem;text-align:center!important;white-space:nowrap}
+  table.apt th{background:Canvas;color:CanvasText;font-weight:400;position:sticky;top:0;border-bottom:2px solid CanvasText}
+  table.apt th:nth-child(-n+3),table.apt td:nth-child(-n+3){text-align:left}
+    table.apt tr.podium td{font-weight:400}
+  table.apt td.tot{font-weight:400;color:CanvasText}
+  .apt-bloc{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1rem;margin:1.2rem 0 .3rem}
+  .apt-arme{margin:0;font-size:.95rem;color:inherit}
+  .apt-cat{margin:0;font-size:1.05rem;color:var(--brun);border-bottom:3px solid var(--jaune);display:inline-block;padding-bottom:.15rem;color:inherit}
+  .apt-note{font-size:.88rem;color:var(--mut,#5a6676)}
+  .apt-hero a{display:inline-block;line-height:0}
+  .apt-recherche{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem;margin:1rem 0;padding:1rem;border:1px solid var(--line,#d5dbe3);border-radius:12px}
+  .apt-champ{display:flex;flex-direction:column;gap:.3rem}
+  .apt-champ label{font-weight:600}
+  .apt-champ input,.apt-champ select{font:inherit;min-height:44px;padding:.4rem .6rem;border:1px solid #767676;border-radius:8px;background:Field;color:FieldText;width:100%;box-sizing:border-box}
+  .apt-actions{display:flex;align-items:flex-end}
+  .apt-btn-sec{font:inherit;min-height:44px;padding:.4rem 1rem;border:2px solid var(--rouge);background:transparent;color:var(--rouge);border-radius:8px;cursor:pointer;font-weight:600}
+  .apt-recherche .apt-note{grid-column:1/-1;margin:0}
+  .apt-ext{display:block;font-size:.875rem;line-height:1.3;margin-top:.3rem;text-align:center}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .apt-fil{font-size:.875rem;margin:.4rem 0 0}
+  .apt-fil a{color:var(--rouge)}
+  a:focus-visible,button:focus-visible{outline:3px solid #1a1a1a;outline-offset:2px}
+  @media print{.apt-tabs{display:none}}
+  @media (max-width:600px){
+    .apt-hero img{width:130px}
+    .apt-tabs button{font-size:.875rem;padding:.3rem .7rem}
+    .apt-table-wrap{overflow-x:auto}
+    table.apt{min-width:560px;font-size:.875rem}
+    table.apt th,table.apt td{padding:.4rem .3rem}
+  }
+  #classement .hero{display:block}
+  #classement .hero > div{max-width:none}
+  #classement .hero-title h1{hyphens:manual}
+  table.apt tr td.best{font-weight:700}
+  table.apt td.vide{color:var(--mut,#5a6676)}
+  .cl-regles{margin:.4rem 0 0;padding-left:1.2rem}
+  .cl-regles li{margin:.25rem 0}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#classement">Aller au contenu</a>
+<header><div class="bar"><a class="logo" href="index.html" aria-label="MonTirSportif Prov — accueil"><img src="img/logo.webp" alt="MonTirSportif" width="700" height="449"></a>
+<nav id="nav"><a data-v="accueil" href="index.html" data-c="#c8102e">Accueil</a><a data-v="matchs" href="matchs-en-provence.html" data-c="#c8102e">Matchs en Provence</a><a data-v="apt" href="match-apt-2026.html" data-c="#c8102e">Apt 26</a><a data-v="pertuis" href="match-pertuis-2026.html" data-c="#c8102e">Pertuisien 26</a><a data-v="classement" href="classement.html" data-c="#c8102e" class="on" aria-current="page">Classement</a><a data-v="assiduite" href="assiduite.html" data-c="#c8102e">Assiduité</a><a data-v="a-propos" href="a-propos.html" data-c="#c8102e">À propos</a></nav><button type="button" class="srch-btn" id="srch-btn" aria-label="Rechercher dans le site" title="Rechercher (touche /)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Rechercher</span></button></div></header>
+<main class="view on" id="classement" style="--acc:#c8102e">
+<div class="hero"><div><div class="home-tools"><a class="print-btn nav-site-btn" href="plan-du-site.html" title="Toutes les pages du site Prov"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>Naviguer dans le site</a><button type="button" class="print-btn" onclick="window.print()" title="Imprimer cette page ou l’enregistrer en PDF"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer</button></div>
+<div class="kicker">Saison 2026-2027</div>
+<div class="hero-title"><h1>Le classement <em>des tireurs</em></h1><img class="hero-logo" src="img/matchs-en-provence-logo.png" alt="Matchs en Provence" width="260" height="146"></div>
+<p class="maj" style="font-size:.85rem;color:var(--mut,#5a6676);margin:.2rem 0 .6rem"><time datetime="2026-12-21">Mis à jour le 21 décembre 2026</time></p>
+<p class="lead">Le classement sportif des tireurs sur les matchs de Provence : pour chaque arme et chaque catégorie, les tireurs sont classés selon leur meilleur score de la saison.</p>
+<div class="apt-kpis" id="kpis"></div>
+<nav class="somm" aria-label="Sommaire"><p class="somm-t">Sommaire</p><ul><li><a href="#cl-principe">Le principe</a><span> — Comment le classement est établi</span></li><li><a href="#cl-classement">Le classement</a><span> — Par arme et par catégorie</span></li><li><a href="match-apt-2026.html">Apt 26</a><span> — Les résultats du tournoi APT</span></li><li><a href="match-pertuis-2026.html">Pertuisien 26</a><span> — Les résultats du Challenge Pertuisien</span></li><li><a href="assiduite.html">Assiduité</a><span> — Le classement par nombre de matchs</span></li></ul></nav>
+</div></div>
+
+<section id="cl-principe"><div class="kicker">Principe</div><h2>Comment lire ce classement</h2>
+<ul class="cl-regles">
+<li>Les tireurs sont classés <b>par arme</b> (carabine 10 m, pistolet 10 m) et <b>par catégorie</b>, comme sur les feuilles de résultats des matchs.</li>
+<li>Le rang se fait sur le <b>meilleur score</b> obtenu dans l’ensemble des matchs de Provence de la saison. En cas d’égalité, la meilleure moyenne passe devant.</li>
+<li>Le tableau donne aussi le score de chaque match, la moyenne et le nombre de matchs disputés.</li>
+<li>Les catégories ne tirent pas toutes le même nombre de plombs : les scores ne se comparent qu’à l’intérieur d’une même catégorie.</li>
+</ul></section>
+
+<section id="cl-classement"><div class="kicker">Classement</div><h2>Les tireurs par arme et par catégorie</h2>
+<form class="apt-recherche" id="form" role="search" aria-label="Rechercher dans le classement" onsubmit="return false">
+  <div class="apt-champ"><label for="f-nom">Nom ou prénom</label><input id="f-nom" type="search" autocomplete="off"></div>
+  <div class="apt-champ"><label for="f-arme">Arme</label><select id="f-arme"><option value="Tous">Toutes les armes</option><option value="Carabine">Carabine 10 m</option><option value="Pistolet">Pistolet 10 m</option></select></div>
+  <div class="apt-champ"><label for="f-cat">Catégorie</label><select id="f-cat"><option value="Toutes">Toutes les catégories</option></select></div>
+  <div class="apt-champ"><label for="f-club">Club</label><select id="f-club"><option value="Tous">Tous les clubs</option></select></div>
+  <div class="apt-actions"><button type="button" id="f-reset" class="apt-btn-sec">Réinitialiser</button></div>
+  <p id="nb" class="apt-note" aria-live="polite"></p>
+</form>
+<div id="tables"><p class="apt-note">Chargement du classement…</p></div>
+<p class="apt-note">Classement calculé à partir des résultats publiés des matchs de Provence. Une erreur&nbsp;? <a href="mailto:contact@MonTirSportif.fr?subject=Prov%20-%20classement">écrivez-nous</a>.</p>
+</section>
+<p class="print-src" style="margin-top:8mm;font-size:9pt;color:#444">MonTirSportif – https://prov.montirsportif.com/classement.html</p></main>
+
+<footer> <img class="footlogo" src="img/logo.webp" alt="MonTirSportif" width="700" height="449"> <p><b>MonTirSportif</b> — La passion du tir et du partage. Nous écrire : <a href="mailto:contact@MonTirSportif.fr">contact@MonTirSportif.fr</a></p>
+<p class="foot-links"><a href="c-est-nouveau.html">C’est nouveau</a> · <a href="plan-du-site.html">Plan du site</a> · <a href="a-propos.html">À propos</a> · <a href="https://pistol.montirsportif.com/bensport.html" target="_blank" rel="noopener">bensport</a></p>
+<div id="mts-footer-commun"><p class="foot-links"><a href="https://pistol.montirsportif.com/mentions-legales.html">Mentions légales</a> · <a href="https://pistol.montirsportif.com/confidentialite.html">Confidentialité et cookies</a></p></div>
+<script src="https://pistol.montirsportif.com/js/footer-commun.js" defer></script>
+</footer>
+<script src="js/share.js?v=20261221nav"></script>
+<script src="js/nav.js?v=20261221nav7" defer></script>
+<script src="js/search.js?v=20261221nav" data-base=""></script>
+<script src="js/listen.js"></script>
+<script src="js/classement.js?v=20261221a"></script>
+<script src="js/pdf-liste.js?v=20261221pdf3"></script>
+</body>
+</html>

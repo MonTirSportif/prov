@@ -42,6 +42,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     'matchs-en-provence.html': ['Le projet Matchs en Provence', 'index.html'],
     'match-apt-2026.html': ['Apt 26', 'index.html'],
     'match-pertuis-2026.html': ['Pertuisien 26', 'index.html'],
+    'classement.html': ['Classement des tireurs', 'index.html'],
     'assiduite.html': ['Classement par assiduité', 'matchs-en-provence.html'],
     'c-est-nouveau.html': ["C'est nouveau", 'index.html'],
     'plan-du-site.html': ['Plan du site', 'index.html'],
@@ -90,7 +91,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
   function crumbs() {
     var back = document.querySelector('.back');
     var fil = !back ? document.querySelector('.apt-fil') : null;  /* pages de résultats (APT, Pertuis, assiduité) */
-    var hero = !back && !fil && key === 'index.html' ? document.querySelector('.hero > div') : null;
+    var hero = !back && !fil ? document.querySelector('.hero > div') : null;  /* accueil et pages sur son modèle (classement) */
     if ((!back && !hero && !fil) || !T[key]) return;
     var chain = [], k = key, guard = 0;
     while (k && T[k] && guard++ < 8) { chain.unshift(k); k = T[k][1]; }
@@ -892,7 +893,9 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     var vieux = document.querySelector('.fav-btn:not(.mts-favc)');
     if (vieux) { vieux.parentNode.replaceChild(b, vieux); return; }
     var c = document.querySelector('.theme-head') || document.querySelector('.hero > div');
-    var ref = c && (c.querySelector('.lis-btn') || c.querySelector('.share-wrap') || c.querySelector('.print-btn') || c.querySelector('.back'));
+    /* prov : ☆ Favori toujours sur la ligne de « Partager » et « Écouter » */
+    var lw = document.querySelector('main .lis-btn'), sw0 = document.querySelector('main .share-wrap');
+    var ref = (lw && lw.closest('.lis-wrap')) || lw || sw0 || (c && (c.querySelector('.print-btn') || c.querySelector('.back')));
     if (ref) { ref.parentNode.insertBefore(b, ref.nextSibling); return; }
     var h1 = document.querySelector('main h1') || document.querySelector('h1'); if (!h1) return;
     var p = document.createElement('p'); p.className = 'mts-favc-seul'; p.appendChild(b);
