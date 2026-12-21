@@ -11,7 +11,8 @@
   function fmt(n, dec) { return dec === false ? String(Math.round(n)) : n.toFixed(1).replace('.', ','); }
   /* décimale affichée seulement si le tableau en contient (carabine) */
   function aDec(g) { return g.some(function (r) { return r.total % 1 || r.series.some(function (v) { return v != null && v % 1; }); }); }
-  function nameOf(r) { return r.nom + ' ' + (r.prenom.charAt(0).toUpperCase() + r.prenom.slice(1).toLowerCase()); }
+  function cap(p) { return String(p || '').toLowerCase().replace(/(^|[\s\-'])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); }); }  /* Jean Philippe, Pascal-André */
+  function nameOf(r) { return r.nom.toUpperCase() + ' ' + cap(r.prenom); }
   function norm(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   function discNom(c) { return REF.discLib(c); }  /* « Carabine 10 m (154) » */
   function catNom(c) { return REF.cat[c] || c; }

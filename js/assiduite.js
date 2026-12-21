@@ -22,10 +22,11 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); }
-  function nameOf(t) { return t.nom.toUpperCase() + ' ' + t.prenom.charAt(0).toUpperCase() + t.prenom.slice(1).toLowerCase(); }
+  function cap(p) { return String(p || '').toLowerCase().replace(/(^|[\s\-'])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); }); }  /* Jean Philippe, Pascal-André */
+  function nameOf(t) { return t.nom.toUpperCase() + ' ' + cap(t.prenom); }
   function fdate(s) {
     if (/^\d{4}-\d{2}$/.test(s)) return new Date(s + '-01T12:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-    return new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    return new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ');
   }
   function period(m) { return m.fin && m.fin !== m.date ? 'du ' + fdate(m.date) + ' au ' + fdate(m.fin) : fdate(m.date); }
   // Clé d’un club : lettres seulement, sans « de » ni « du » (T.S.A = T S A ; C.T. DE PERTUIS = C.T.Pertuis)

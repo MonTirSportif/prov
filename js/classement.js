@@ -13,7 +13,8 @@
   function norm(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
   /* décimale seulement si nécessaire : 17 au pistolet, 600,1 à la carabine */
   function fmt(n, dec) { return dec === false && n % 1 === 0 ? String(n) : n.toFixed(1).replace('.', ','); }
-  function nameOf(t) { return t.nom.toUpperCase() + ' ' + t.prenom.charAt(0).toUpperCase() + t.prenom.slice(1).toLowerCase(); }
+  function cap(p) { return String(p || '').toLowerCase().replace(/(^|[\s\-'])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); }); }  /* Jean Philippe, Pascal-André */
+  function nameOf(t) { return t.nom.toUpperCase() + ' ' + cap(t.prenom); }
   function court(t) { var m = REF && REF.match[t]; return (m && (m.nom_court || m.titre)) || t; }  /* nom court lu dans la table matchs */
 
   function start(rows) {
