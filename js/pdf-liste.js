@@ -12,7 +12,7 @@
     '.pdf-menu button{display:flex;align-items:center;gap:.55rem;padding:.5rem .6rem;border:0;background:none;border-radius:8px;font:inherit;font-size:.92rem;color:inherit;text-align:left;cursor:pointer}' +
     '.pdf-menu button:hover,.pdf-menu button:focus-visible{background:rgba(127,140,155,.14)}' +
     '.pdf-msg{font-size:.85rem;color:var(--mut,#5a6676);padding:.35rem .6rem;margin:0}' +
-    '.apt-actions{display:flex;align-items:flex-end;gap:.5rem;flex-wrap:wrap}' +
+    '.apt-actions{display:flex;flex-direction:row;align-items:center;gap:.5rem;flex-wrap:wrap}.apt-recherche .apt-actions{grid-column:1/-1}' +
     '@media print{.pdf-wrap{display:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
