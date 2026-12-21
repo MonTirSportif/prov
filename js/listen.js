@@ -11,6 +11,7 @@
     '.lis-ctl{display:inline-flex;align-items:center;gap:.3rem}.lis-ctl[hidden]{display:none}' +
     '.lis-ctl select{font:inherit;font-size:.82rem;border:1px solid var(--line,#d5dbe3);border-radius:99px;padding:.3rem .5rem;background:var(--card,#fff);color:var(--txt,#1b2430)}' +
     '.lis-cur{outline:3px solid var(--acc,#e5473d);outline-offset:4px;border-radius:4px;background:rgba(255,214,0,.18)}' +
+    '.lis-bt{flex-basis:100%;font-size:.85rem;color:var(--mut,#555B66);margin:0}' +
     '.lis-home{margin:.6rem 0 0}.lis-home .lis-wrap{margin-left:0}' +
     '@media print{.lis-wrap{display:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -84,7 +85,8 @@
     try { var sv = localStorage.getItem('mts-lis-rate'); if (sv) { sel.value = sv; rate = parseFloat(sv) || 1; } } catch (e) {}
     sel.addEventListener('change', function () { rate = parseFloat(sel.value) || 1; try { localStorage.setItem('mts-lis-rate', sel.value); } catch (e) {} if (state === 'play') { synth.cancel(); speakNext(); } });
     ctl.appendChild(pauseBtn); ctl.appendChild(stopBtn); ctl.appendChild(sel);
-    wrap.appendChild(btn); wrap.appendChild(ctl);
+    var bt = document.createElement('span'); bt.className = 'lis-bt'; bt.textContent = 'Pour une écoute confortable, essayez avec une enceinte Bluetooth.';
+    wrap.appendChild(btn); wrap.appendChild(ctl); wrap.appendChild(bt);
     setUI();
     return wrap;
   }
