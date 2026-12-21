@@ -43,7 +43,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     'match-apt-2026.html': ['Apt 26', 'index.html'],
     'match-salon-2026.html': ['Salon 26', 'index.html'],
     'match-sat-2026.html': ['SAT 26', 'index.html'],
-    'match-dptx-2026.html': ['Dptx 26', 'index.html'],
+    'match-arbalete-rgx-2026.html': ['Arbalète Rgx', 'index.html'],
     'match-rognac-2026.html': ['Rognac 26', 'index.html'],
     'match-pertuis-2026.html': ['Pertuisien 26', 'index.html'],
     'classement.html': ['Classement des tireurs', 'index.html'],
