@@ -68,8 +68,7 @@
       ROWS.forEach(function (r) { matchKeys[r.date + '|' + r.match] = true; });
       kpiBox.innerHTML =
         '<div class="apt-kpi"><b>' + list.length + '</b><span>tireur' + (list.length > 1 ? 's' : '') + ' classé' + (list.length > 1 ? 's' : '') + '</span></div>' +
-        '<div class="apt-kpi j"><b>' + Object.keys(matchKeys).length + '</b><span>matchs de Provence</span></div>' +
-        '<div class="apt-kpi"><b>' + top.n + '</b><span>matchs au plus assidu · ' + esc(nameOf(top)) + '</span></div>';
+        '<div class="apt-kpi j"><b>' + Object.keys(matchKeys).length + '</b><span>matchs de Provence</span></div>';
     }
 
     function renderTireurs() {
