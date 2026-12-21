@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-20-pertuis-dates-5';
+var VERSION = 'mts-prov-2026-12-21-nav-pistol';
 var PRECACHE = [
   "./",
   "index.html",
@@ -12,7 +12,7 @@ var PRECACHE = [
   "match-apt-2026.html",
   "img/apt-logo.png",
   "offline.html",
-  "css/site.css?v=20261213stab2",
+  "css/site.css?v=20261221nav",
   "css/prov.css?v=20261212",
   "fonts/barlow-condensed-latin-600-normal.woff2",
   "fonts/barlow-condensed-latin-700-normal.woff2",
@@ -28,9 +28,9 @@ var PRECACHE = [
   "img/picto-prov.png",
   "img/icones.svg",
   "js/listen.js",
-  "js/nav.js?v=20261213stabq14",
-  "js/search.js?v=20261212arbq14",
-  "js/share.js?v=20261212q14",
+  "js/nav.js?v=20261221nav",
+  "js/search.js?v=20261221nav",
+  "js/share.js?v=20261221nav",
   "js/matchs.js?v=20261212",
   "js/calendrier.js?v=20261212",
   "manifest.webmanifest"
