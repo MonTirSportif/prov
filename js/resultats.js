@@ -8,7 +8,9 @@
   var REF = null, ROWS = [];
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function fmt(n) { return n.toFixed(1).replace('.', ','); }
+  function fmt(n, dec) { return dec === false ? String(Math.round(n)) : n.toFixed(1).replace('.', ','); }
+  /* décimale affichée seulement si le tableau en contient (carabine) */
+  function aDec(g) { return g.some(function (r) { return r.total % 1 || r.series.some(function (v) { return v != null && v % 1; }); }); }
   function nameOf(r) { return r.nom + ' ' + (r.prenom.charAt(0).toUpperCase() + r.prenom.slice(1).toLowerCase()); }
   function norm(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   function discNom(c) { return REF.discLib(c); }  /* « Carabine 10 m (154) » */
@@ -26,7 +28,7 @@
       var g = ROWS.filter(function (r) { return r.disc === d; });
       var best = g.reduce(function (b, r) { return !b || r.total > b.total ? r : b; }, null);
       k += '<div class="apt-kpi' + (i % 2 ? '' : ' j') + '"><b>' + g.length + '</b><span>en ' + esc(discNom(d).toLowerCase()) + '</span></div>';
-      if (best) k += '<div class="apt-kpi' + (i % 2 ? '' : ' j') + '"><b>' + fmt(best.total) + '</b><span>meilleur score ' + esc(discNom(d).toLowerCase()) + ' · ' + esc(nameOf(best)) + '</span></div>';
+      if (best) k += '<div class="apt-kpi' + (i % 2 ? '' : ' j') + '"><b>' + fmt(best.total, aDec(g)) + '</b><span>meilleur score ' + esc(discNom(d).toLowerCase()) + ' · ' + esc(nameOf(best)) + '</span></div>';
     });
     var kp = document.getElementById('kpis'); if (kp) kp.innerHTML = k;
 
@@ -52,13 +54,14 @@
           }).sort(function (a, b) { return b.total - a.total; });
           if (!group.length) return;
           n += group.length;
+          var dec = aDec(group);
           var nbs = group.reduce(function (m, r) { return Math.max(m, r.series.length); }, 0);
           var th = ''; for (var i = 1; i <= nbs; i++) th += '<th>S' + i + '</th>';
           out += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(catNom(cat)) + (catNom(cat) !== cat ? ' · ' + esc(cat) : '') + '</h3><h4 class="apt-arme">' + esc(discNom(d)) + '</h4></div>' +
             '<div class="apt-table-wrap"><table class="apt"><thead><tr><th><span class="sr-only">Rang</span></th><th>Tireur</th><th>Club</th>' + th + '<th>Total</th></tr></thead><tbody>';
           group.forEach(function (r, i) {
-            var s = ''; for (var j = 0; j < nbs; j++) { var v = r.series[j]; s += '<td>' + (v == null ? '–' : fmt(v)) + '</td>'; }
-            out += '<tr class="' + (i < 3 ? 'podium' : '') + '"><td>' + (i + 1) + '</td><td>' + esc(nameOf(r)) + '</td><td class="club">' + esc(r.club) + '</td>' + s + '<td class="tot">' + fmt(r.total) + '</td></tr>';
+            var s = ''; for (var j = 0; j < nbs; j++) { var v = r.series[j]; s += '<td>' + (v == null ? '–' : fmt(v, dec)) + '</td>'; }
+            out += '<tr class="' + (i < 3 ? 'podium' : '') + '"><td>' + (i + 1) + '</td><td>' + esc(nameOf(r)) + '</td><td class="club">' + esc(r.club) + '</td>' + s + '<td class="tot">' + fmt(r.total, dec) + '</td></tr>';
           });
           out += '</tbody></table></div>';
         });
@@ -76,11 +79,11 @@
 
   Promise.all([
     window.mtsRef(),
-    window.MTS_SB.get('resultats_publics?select=nom,prenom,club,discipline,categorie,serie_1,serie_2,serie_3,serie_4,serie_5,serie_6,total&tournoi=eq.' + encodeURIComponent(TOURNOI))
+    window.MTS_SB.get('resultats_publics?select=nom,prenom,club,discipline,categorie,serie_1,serie_2,serie_3,serie_4,serie_5,serie_6,serie_7,serie_8,total&tournoi=eq.' + encodeURIComponent(TOURNOI))
   ]).then(function (r) {
     REF = r[0];
     ROWS = r[1].filter(function (x) { return x.total != null; }).map(function (x) {
-      var se = [x.serie_1, x.serie_2, x.serie_3, x.serie_4, x.serie_5, x.serie_6].map(function (v) { return v == null ? null : Number(v); });
+      var se = [x.serie_1, x.serie_2, x.serie_3, x.serie_4, x.serie_5, x.serie_6, x.serie_7, x.serie_8].map(function (v) { return v == null ? null : Number(v); });
       while (se.length && se[se.length - 1] == null) se.pop();
       return { disc: x.discipline, nom: x.nom || '', prenom: x.prenom || '', club: x.club || '', cat: x.categorie || 'Autre', series: se, total: Number(x.total) };
     });
