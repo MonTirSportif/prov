@@ -10,7 +10,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Classement des tireurs – Prov – MonTirSportif</title>
-<meta name="description" content="Le classement sportif des tireurs des matchs de Provence, par arme et par catégorie : meilleur score, moyenne et scores de chaque match.">
+<meta name="description" content="Le classement sportif des tireurs des matchs de Provence, par arme et par catégorie : total, moyenne et scores de chaque match.">
 <link rel="canonical" href="https://prov.montirsportif.com/classement.html">
 <link rel="icon" type="image/png" href="img/picto-prov.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,7 +21,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MonTirSportif">
 <meta property="og:title" content="Classement des tireurs – Prov – MonTirSportif">
-<meta property="og:description" content="Le classement sportif des tireurs des matchs de Provence, par arme et par catégorie : meilleur score, moyenne et scores de chaque match.">
+<meta property="og:description" content="Le classement sportif des tireurs des matchs de Provence, par arme et par catégorie : total, moyenne et scores de chaque match.">
 <meta property="og:url" content="https://prov.montirsportif.com/classement.html">
 <meta property="og:image" content="https://prov.montirsportif.com/img/partage/index.jpg">
 <meta property="og:image:width" content="1200">
@@ -84,6 +84,8 @@
   #classement .hero{display:block}
   #classement .hero > div{max-width:none}
   #classement .hero-title h1{hyphens:manual}
+  table.apt tr td{font-weight:400}
+  table.apt td:nth-child(n+4),table.apt th:nth-child(n+4){white-space:nowrap}
   table.apt tr td.best{font-weight:700}
   table.apt td.vide{color:var(--mut,#5a6676)}
   .cl-regles{margin:.4rem 0 0;padding-left:1.2rem}
@@ -99,7 +101,7 @@
 <div class="kicker">Saison 2026-2027</div>
 <div class="hero-title"><h1>Le classement <em>des tireurs</em></h1><img class="hero-logo" src="img/matchs-en-provence-logo.png" alt="Matchs en Provence" width="260" height="146"></div>
 <p class="maj" style="font-size:.85rem;color:var(--mut,#5a6676);margin:.2rem 0 .6rem"><time datetime="2026-12-21">Mis à jour le 21 décembre 2026</time></p>
-<p class="lead">Le classement sportif des tireurs sur les matchs de Provence : pour chaque arme et chaque catégorie, les tireurs sont classés selon leur meilleur score de la saison.</p>
+<p class="lead">Le classement sportif des tireurs sur les matchs de Provence : pour chaque arme et chaque catégorie, les tireurs sont classés selon le total de leurs scores de la saison.</p>
 <div class="apt-kpis" id="kpis"></div>
 <nav class="somm" aria-label="Sommaire"><p class="somm-t">Sommaire</p><ul><li><a href="#cl-principe">Le principe</a><span> — Comment le classement est établi</span></li><li><a href="#cl-classement">Le classement</a><span> — Par arme et par catégorie</span></li><li><a href="match-apt-2026.html">Apt 26</a><span> — Les résultats du tournoi APT</span></li><li><a href="match-pertuis-2026.html">Pertuisien 26</a><span> — Les résultats du Challenge Pertuisien</span></li><li><a href="assiduite.html">Assiduité</a><span> — Le classement par nombre de matchs</span></li></ul></nav>
 </div></div>
@@ -107,7 +109,7 @@
 <section id="cl-principe"><div class="kicker">Principe</div><h2>Comment lire ce classement</h2>
 <ul class="cl-regles">
 <li>Les tireurs sont classés <b>par arme</b> (carabine 10 m, pistolet 10 m) et <b>par catégorie</b>, comme sur les feuilles de résultats des matchs.</li>
-<li>Le rang se fait sur le <b>meilleur score</b> obtenu dans l’ensemble des matchs de Provence de la saison. En cas d’égalité, la meilleure moyenne passe devant.</li>
+<li>Le rang se fait sur le <b>total</b> des scores obtenus dans l’ensemble des matchs de Provence de la saison. En cas d’égalité, le meilleur score passe devant.</li>
 <li>Le tableau donne aussi le score de chaque match, la moyenne et le nombre de matchs disputés.</li>
 <li>Les catégories ne tirent pas toutes le même nombre de plombs : les scores ne se comparent qu’à l’intérieur d’une même catégorie.</li>
 </ul></section>
@@ -135,7 +137,7 @@
 <script src="js/nav.js?v=20261221nav7" defer></script>
 <script src="js/search.js?v=20261221nav" data-base=""></script>
 <script src="js/listen.js"></script>
-<script src="js/classement.js?v=20261221a"></script>
+<script src="js/classement.js?v=20261221b"></script>
 <script src="js/pdf-liste.js?v=20261221pdf3"></script>
 </body>
 </html>

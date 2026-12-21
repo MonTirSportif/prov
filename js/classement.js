@@ -1,7 +1,7 @@
 /* MonTirSportif – site Prov : classement sportif des tireurs.
    Lit tous les résultats publiés (vue resultats_publics de la base Matchs en Provence),
-   puis classe les tireurs par arme et par catégorie sur leur meilleur score de la saison
-   (à égalité : meilleure moyenne). Colonnes : un score par match, meilleur, moyenne, nombre de matchs. */
+   puis classe les tireurs par arme et par catégorie sur le total de leurs scores de la saison
+   (à égalité : meilleur score). Colonnes : un score par match, total, moyenne, nombre de matchs. */
 (function () {
   var KEY = 'sb_publishable_K7MWp9iGclMyA-8Yn6VYOg_p5vDq3f7';
   var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,arme,categorie,tournoi,total';
@@ -38,7 +38,7 @@
     });
     var L = Object.keys(G).map(function (k) {
       var t = G[k], v = Object.keys(t.sc).map(function (x) { return t.sc[x]; });
-      t.n = v.length; t.best = Math.max.apply(null, v); t.moy = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
+      t.n = v.length; t.best = Math.max.apply(null, v); t.tot = v.reduce(function (a, b) { return a + b; }, 0); t.moy = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
       return t;
     });
 
@@ -71,21 +71,21 @@
         ['Carabine', 'Pistolet'].forEach(function (w) {
           if (arme !== 'Tous' && w !== arme) return;
           var group = L.filter(function (t) { return t.cat === c && t.arme === w; })
-            .sort(function (a, b) { return b.best - a.best || b.moy - a.moy || a.nom.localeCompare(b.nom, 'fr'); });
+            .sort(function (a, b) { return b.tot - a.tot || b.best - a.best || a.nom.localeCompare(b.nom, 'fr'); });
           if (!group.length) return;
           var rank = 0, prev = null;
-          group.forEach(function (t, i) { var key = t.best + '|' + t.moy; if (key !== prev) { rank = i + 1; prev = key; } t.rang = rank; });
+          group.forEach(function (t, i) { var key = t.tot + '|' + t.best; if (key !== prev) { rank = i + 1; prev = key; } t.rang = rank; });
           var vis = group.filter(function (t) { return (club === 'Tous' || t.club === club) && (!q || norm(t.nom + ' ' + t.prenom).indexOf(q) >= 0); });
           if (!vis.length) return;
           shown += vis.length;
           out += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(LABEL[c] || c) + ' · ' + esc(c) + '</h3><h4 class="apt-arme">' + (w === 'Carabine' ? 'Carabine 10 m' : 'Pistolet 10 m') + '</h4></div>' +
             '<div class="apt-table-wrap"><table class="apt"><thead><tr><th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th>' +
             tournois.map(function (x) { return '<th scope="col">' + esc(court(x)) + '</th>'; }).join('') +
-            '<th scope="col">Meilleur</th><th scope="col">Moyenne</th><th scope="col">Matchs</th></tr></thead><tbody>';
+            '<th scope="col">Total</th><th scope="col">Moyenne</th><th scope="col">Matchs</th></tr></thead><tbody>';
           vis.forEach(function (t) {
             out += '<tr class="' + (t.rang <= 3 ? 'podium' : '') + '"><td>' + t.rang + '</td><td>' + esc(nameOf(t)) + '</td><td class="club">' + esc(t.club) + '</td>' +
               tournois.map(function (x) { return t.sc[x] == null ? '<td class="vide">–</td>' : '<td>' + fmt(t.sc[x]) + '</td>'; }).join('') +
-              '<td class="tot best">' + fmt(t.best) + '</td><td>' + fmt(t.moy) + '</td><td>' + t.n + '</td></tr>';
+              '<td class="tot best">' + fmt(t.tot) + '</td><td>' + fmt(t.moy) + '</td><td>' + t.n + '</td></tr>';
           });
           out += '</tbody></table></div>';
         });
