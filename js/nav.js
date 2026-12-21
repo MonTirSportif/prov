@@ -147,8 +147,13 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
       });
     }
     h(MTS_L('Les rubriques', 'Sections'));
-    Array.prototype.forEach.call(nav.querySelectorAll('a'), function (a) {
-      if (!/^(Accueil|Home)$/.test(a.textContent.trim())) add(a.getAttribute('href'), a.innerHTML);
+    Array.prototype.forEach.call(nav.children, function (el) {
+      if (el.tagName === 'A') { if (!/^(Accueil|Home)$/.test(el.textContent.trim())) add(el.getAttribute('href'), el.innerHTML); return; }
+      /* sous-menu (ex. « Résultats ▾ ») : ses liens, en retrait */
+      var mm = el.getAttribute && document.getElementById(el.getAttribute('aria-controls') || '');
+      if (!mm) return;
+      h(el.textContent.replace('▾', '').trim());
+      Array.prototype.forEach.call(mm.querySelectorAll('a'), function (a) { add(a.getAttribute('href'), a.innerHTML, 'sub'); });
     });
     h(MTS_L('Se repérer', 'Find your way'));
     add(rel('c-est-nouveau.html'), ico('star') + MTS_L("C'est nouveau", 'What’s new'));
@@ -936,4 +941,47 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
   var st = document.createElement('style'); st.id = 'mts-hp-css';
   st.textContent = 'main>.haut-page{max-width:1100px;margin-left:auto!important;margin-right:auto!important;padding:0 1rem;box-sizing:border-box}';
   (document.head || document.documentElement).appendChild(st);
+})();
+
+/* MonTirSportif – site Prov : sous-menus déroulants du menu principal (« Résultats ▾ »).
+   Le bouton porte data-menu et aria-controls="id du panneau" ; le panneau (.nav-pop) est hors de <nav>
+   pour ne pas être coupé par le défilement horizontal du menu. Les matchs sont relus dans la base
+   (table matchs : page, nom court, date) quand js/mts-ref.js est chargé, sinon la liste de la page sert. */
+(function () {
+  function here() { var p = location.pathname.split('/').pop(); return p || 'index.html'; }
+  function init() {
+    var btns = document.querySelectorAll('#nav button[data-menu]');
+    Array.prototype.forEach.call(btns, function (b) {
+      var pop = document.getElementById(b.getAttribute('aria-controls')); if (!pop) return;
+      function mark() {
+        var cur = false;
+        Array.prototype.forEach.call(pop.querySelectorAll('a'), function (a) {
+          var on = (a.getAttribute('href') || '').split('#')[0] === here();
+          if (on) { a.setAttribute('aria-current', 'page'); cur = true; } else a.removeAttribute('aria-current');
+        });
+        b.classList.toggle('on', cur);
+      }
+      function place() { var r = b.getBoundingClientRect(); pop.style.top = Math.round(r.bottom + 6) + 'px'; pop.style.left = Math.round(Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8))) + 'px'; }
+      function open(v) { pop.hidden = !v; b.setAttribute('aria-expanded', v ? 'true' : 'false'); if (v) { place(); var f = pop.querySelector('a'); if (f) f.focus({ preventScroll: true }); } }
+      b.addEventListener('click', function (e) { e.stopPropagation(); open(pop.hidden); });
+      document.addEventListener('click', function (e) { if (!pop.hidden && !pop.contains(e.target)) open(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { open(false); b.focus(); } });
+      window.addEventListener('resize', function () { if (!pop.hidden) place(); });
+      window.addEventListener('scroll', function () { if (!pop.hidden) open(false); }, { passive: true });
+      mark();
+      /* liste des matchs lue dans la base, par date */
+      if (b.getAttribute('data-menu') === 'matchs' && window.mtsRef) {
+        window.mtsRef().then(function (R) {
+          var l = (R.matchs || []).filter(function (m) { return m.page; });
+          if (!l.length) return;
+          pop.innerHTML = l.map(function (m) {
+            var d = new Date(m.date_debut + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+            return '<a role="menuitem" href="' + m.page + '">' + (m.nom_court || m.titre) + '<small>' + d + '</small></a>';
+          }).join('');
+          mark();
+        }, function () {});
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
