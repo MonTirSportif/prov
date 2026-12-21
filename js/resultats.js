@@ -1,0 +1,89 @@
+/* MonTirSportif – site Prov : page de résultats d'un match.
+   Le nom du match est donné par la page : <div id="tables" data-tournoi="…">.
+   Résultats, disciplines et catégories sont lus dans la base (js/mts-ref.js). */
+(function () {
+  var box = document.getElementById('tables');
+  if (!box) return;
+  var TOURNOI = box.getAttribute('data-tournoi');
+  var REF = null, ROWS = [];
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(n) { return n.toFixed(1).replace('.', ','); }
+  function nameOf(r) { return r.nom + ' ' + (r.prenom.charAt(0).toUpperCase() + r.prenom.slice(1).toLowerCase()); }
+  function norm(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function discNom(c) { return (REF.disc[c] && REF.disc[c].nom) || c; }
+  function catNom(c) { return REF.cat[c] || c; }
+
+  function start() {
+    /* ordres : ceux de la base, puis ce qui n'y figure pas encore */
+    var DORD = REF.discOrdre.slice(), CORD = REF.catOrdre.slice();
+    ROWS.forEach(function (r) { if (DORD.indexOf(r.disc) < 0) DORD.push(r.disc); if (CORD.indexOf(r.cat) < 0) CORD.push(r.cat); });
+
+    /* chiffres clés : total, puis par discipline présente */
+    var present = DORD.filter(function (d) { return ROWS.some(function (r) { return r.disc === d; }); });
+    var k = '<div class="apt-kpi"><b>' + ROWS.length + '</b><span>tireurs au total</span></div>';
+    present.forEach(function (d, i) {
+      var g = ROWS.filter(function (r) { return r.disc === d; });
+      var best = g.reduce(function (b, r) { return !b || r.total > b.total ? r : b; }, null);
+      k += '<div class="apt-kpi' + (i % 2 ? '' : ' j') + '"><b>' + g.length + '</b><span>en ' + esc(discNom(d).toLowerCase()) + '</span></div>';
+      if (best) k += '<div class="apt-kpi' + (i % 2 ? '' : ' j') + '"><b>' + fmt(best.total) + '</b><span>meilleur score ' + esc(discNom(d).toLowerCase()) + ' · ' + esc(nameOf(best)) + '</span></div>';
+    });
+    var kp = document.getElementById('kpis'); if (kp) kp.innerHTML = k;
+
+    /* filtres */
+    var fDisc = document.getElementById('f-disc'), fCat = document.getElementById('f-cat'), fClub = document.getElementById('f-club'), fNom = document.getElementById('f-nom');
+    present.forEach(function (d) { var o = document.createElement('option'); o.value = d; o.textContent = discNom(d); fDisc.appendChild(o); });
+    CORD.forEach(function (c) {
+      if (!ROWS.some(function (r) { return r.cat === c; })) return;
+      var o = document.createElement('option'); o.value = c; o.textContent = catNom(c) + (catNom(c) !== c ? ' · ' + c : ''); fCat.appendChild(o);
+    });
+    ROWS.map(function (r) { return r.club; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort(function (a, b) { return a.localeCompare(b, 'fr'); })
+      .forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; fClub.appendChild(o); });
+
+    function tables() {
+      var d0 = fDisc.value, c0 = fCat.value, cl0 = fClub.value, q = fNom.value.trim();
+      var out = '', n = 0;
+      CORD.forEach(function (cat) {
+        if (c0 !== 'Toutes' && cat !== c0) return;
+        present.forEach(function (d) {
+          if (d0 !== 'Tous' && d !== d0) return;
+          var group = ROWS.filter(function (r) {
+            return r.cat === cat && r.disc === d && (cl0 === 'Tous' || r.club === cl0) && (!q || norm(r.nom + ' ' + r.prenom).indexOf(norm(q)) >= 0);
+          }).sort(function (a, b) { return b.total - a.total; });
+          if (!group.length) return;
+          n += group.length;
+          var nbs = group.reduce(function (m, r) { return Math.max(m, r.series.length); }, 0);
+          var th = ''; for (var i = 1; i <= nbs; i++) th += '<th>S' + i + '</th>';
+          out += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(catNom(cat)) + (catNom(cat) !== cat ? ' · ' + esc(cat) : '') + '</h3><h4 class="apt-arme">' + esc(discNom(d)) + '</h4></div>' +
+            '<div class="apt-table-wrap"><table class="apt"><thead><tr><th><span class="sr-only">Rang</span></th><th>Tireur</th><th>Club</th>' + th + '<th>Total</th></tr></thead><tbody>';
+          group.forEach(function (r, i) {
+            var s = ''; for (var j = 0; j < nbs; j++) { var v = r.series[j]; s += '<td>' + (v == null ? '–' : fmt(v)) + '</td>'; }
+            out += '<tr class="' + (i < 3 ? 'podium' : '') + '"><td>' + (i + 1) + '</td><td>' + esc(nameOf(r)) + '</td><td class="club">' + esc(r.club) + '</td>' + s + '<td class="tot">' + fmt(r.total) + '</td></tr>';
+          });
+          out += '</tbody></table></div>';
+        });
+      });
+      box.innerHTML = out || '<p class="apt-note">Aucun résultat pour ces critères.</p>';
+      document.getElementById('nb').textContent = n + (n > 1 ? ' résultats affichés' : ' résultat affiché');
+    }
+    var form = document.getElementById('form');
+    form.addEventListener('input', tables);
+    form.addEventListener('change', tables);
+    form.addEventListener('submit', function (e) { e.preventDefault(); tables(); });
+    document.getElementById('f-reset').addEventListener('click', function () { form.reset(); tables(); });
+    tables();
+  }
+
+  Promise.all([
+    window.mtsRef(),
+    window.MTS_SB.get('resultats_publics?select=nom,prenom,club,discipline,categorie,serie_1,serie_2,serie_3,serie_4,serie_5,serie_6,total&tournoi=eq.' + encodeURIComponent(TOURNOI))
+  ]).then(function (r) {
+    REF = r[0];
+    ROWS = r[1].filter(function (x) { return x.total != null; }).map(function (x) {
+      var se = [x.serie_1, x.serie_2, x.serie_3, x.serie_4, x.serie_5, x.serie_6].map(function (v) { return v == null ? null : Number(v); });
+      while (se.length && se[se.length - 1] == null) se.pop();
+      return { disc: x.discipline, nom: x.nom || '', prenom: x.prenom || '', club: x.club || '', cat: x.categorie || 'Autre', series: se, total: Number(x.total) };
+    });
+    start();
+  }).catch(function () { box.innerHTML = '<p class="apt-note">Résultats indisponibles pour le moment.</p>'; });
+})();

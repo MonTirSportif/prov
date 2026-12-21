@@ -1,12 +1,11 @@
 /* MonTirSportif – site Prov : classement sportif des tireurs.
    Lit tous les résultats publiés (vue resultats_publics de la base Matchs en Provence),
-   puis classe les tireurs par arme et par catégorie sur le total de leurs scores de la saison
+   puis classe les tireurs par discipline et par catégorie (disciplines et catégories lues dans la base) sur le total de leurs scores de la saison
    (à égalité : meilleur score). Colonnes : un score par match, total, moyenne, nombre de matchs. */
 (function () {
   var KEY = 'sb_publishable_K7MWp9iGclMyA-8Yn6VYOg_p5vDq3f7';
-  var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,arme,categorie,tournoi,total';
-  var ORDER = ['PF','MF','CF','JF','D1','D2','D3','BG','MG','JG','S1','S2','S3','SH1','SH2','Autre'];
-  var LABEL = {BG:'Benjamins garçons',PF:'Poussines',MF:'Minimes filles',CF:'Cadettes',JF:'Juniors filles',MG:'Minimes garçons',JG:'Juniors garçons',D1:'Dames 1',D2:'Dames 2',D3:'Dames 3',S1:'Seniors 1',S2:'Seniors 2',S3:'Seniors 3',SH1:'Para-tir SH1',SH2:'Para-tir SH2'};
+  var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,discipline,categorie,tournoi,total';
+  var ORDER = [], LABEL = {}, REF = null;  /* remplis depuis la base (js/mts-ref.js) */
   /* nom court de chaque match (comme dans les menus) */
   var COURT = { 'Tournois APT 24-25 octobre 2026': 'Apt 26', 'Challenge Pertuisien 2026': 'Pertuisien 26', 'Open de Rognac 2026': 'Rognac 26' };
   var box = document.getElementById('tables');
@@ -28,11 +27,11 @@
       if (ia < 0) ia = 99; if (ib < 0) ib = 99;
       return ia - ib || a.localeCompare(b, 'fr');
     });
-    /* tireur x arme x catégorie */
+    /* tireur x discipline x catégorie */
     var G = {};
     rows.forEach(function (r) {
-      var k = r.arme + '|' + r.cat + '|' + norm(r.nom + ' ' + r.prenom);
-      var t = G[k] || (G[k] = { arme: r.arme, cat: r.cat, nom: r.nom, prenom: r.prenom, club: r.club, sc: {} });
+      var k = r.disc + '|' + r.cat + '|' + norm(r.nom + ' ' + r.prenom);
+      var t = G[k] || (G[k] = { disc: r.disc, cat: r.cat, nom: r.nom, prenom: r.prenom, club: r.club, sc: {} });
       if (t.sc[r.tournoi] == null || r.total > t.sc[r.tournoi]) t.sc[r.tournoi] = r.total;
       if (r.club) t.club = r.club;
     });
@@ -46,31 +45,35 @@
     var kp = document.getElementById('kpis');
     if (kp) {
       var tireurs = {}; L.forEach(function (t) { tireurs[norm(t.nom + ' ' + t.prenom)] = 1; });
-      var cats = {}; L.forEach(function (t) { cats[t.arme + t.cat] = 1; });
+      var cats = {}; L.forEach(function (t) { cats[t.disc + '|' + t.cat] = 1; });
       kp.innerHTML =
         '<div class="apt-kpi"><b>' + Object.keys(tireurs).length + '</b><span>tireurs classés</span></div>' +
         '<div class="apt-kpi j"><b>' + tournois.length + '</b><span>matchs pris en compte</span></div>' +
-        '<div class="apt-kpi"><b>' + Object.keys(cats).length + '</b><span>classements (arme × catégorie)</span></div>';
+        '<div class="apt-kpi"><b>' + Object.keys(cats).length + '</b><span>classements (discipline × catégorie)</span></div>';
     }
 
     /* filtres */
-    var fNom = document.getElementById('f-nom'), fArme = document.getElementById('f-arme'), fCat = document.getElementById('f-cat'), fClub = document.getElementById('f-club');
+    var fNom = document.getElementById('f-nom'), fDisc = document.getElementById('f-disc'), fCat = document.getElementById('f-cat'), fClub = document.getElementById('f-club');
+    var DORD = REF.discOrdre.slice(); L.forEach(function (t) { if (DORD.indexOf(t.disc) < 0) DORD.push(t.disc); });
+    var DPRES = DORD.filter(function (d) { return L.some(function (t) { return t.disc === d; }); });
+    function dNom(d) { return (REF.disc[d] && REF.disc[d].nom) || d; }
+    DPRES.forEach(function (d) { var o = document.createElement('option'); o.value = d; o.textContent = dNom(d); fDisc.appendChild(o); });
     ORDER.forEach(function (c) {
       if (!L.some(function (t) { return t.cat === c; })) return;
-      var o = document.createElement('option'); o.value = c; o.textContent = (LABEL[c] || c) + ' · ' + c; fCat.appendChild(o);
+      var o = document.createElement('option'); o.value = c; o.textContent = (LABEL[c] || c) + (LABEL[c] && LABEL[c] !== c ? ' · ' + c : ''); fCat.appendChild(o);
     });
     L.forEach(function (t) { if (t.cat && ORDER.indexOf(t.cat) < 0) { ORDER.push(t.cat); var o = document.createElement('option'); o.value = t.cat; o.textContent = t.cat; fCat.appendChild(o); } });
     var clubs = {}; L.forEach(function (t) { if (t.club) clubs[t.club] = 1; });
     Object.keys(clubs).sort(function (a, b) { return a.localeCompare(b, 'fr'); }).forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; fClub.appendChild(o); });
 
     function render() {
-      var q = norm(fNom.value), arme = fArme.value, cat = fCat.value, club = fClub.value;
+      var q = norm(fNom.value), disc = fDisc.value, cat = fCat.value, club = fClub.value;
       var out = '', shown = 0;
       ORDER.forEach(function (c) {
         if (cat !== 'Toutes' && c !== cat) return;
-        ['Carabine', 'Pistolet'].forEach(function (w) {
-          if (arme !== 'Tous' && w !== arme) return;
-          var group = L.filter(function (t) { return t.cat === c && t.arme === w; })
+        DPRES.forEach(function (w) {
+          if (disc !== 'Tous' && w !== disc) return;
+          var group = L.filter(function (t) { return t.cat === c && t.disc === w; })
             .sort(function (a, b) { return b.tot - a.tot || b.best - a.best || a.nom.localeCompare(b.nom, 'fr'); });
           if (!group.length) return;
           var rank = 0, prev = null;
@@ -78,7 +81,7 @@
           var vis = group.filter(function (t) { return (club === 'Tous' || t.club === club) && (!q || norm(t.nom + ' ' + t.prenom).indexOf(q) >= 0); });
           if (!vis.length) return;
           shown += vis.length;
-          out += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(LABEL[c] || c) + ' · ' + esc(c) + '</h3><h4 class="apt-arme">' + (w === 'Carabine' ? 'Carabine 10 m' : 'Pistolet 10 m') + '</h4></div>' +
+          out += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(LABEL[c] || c) + (LABEL[c] && LABEL[c] !== c ? ' · ' + esc(c) : '') + '</h3><h4 class="apt-arme">' + esc(dNom(w)) + '</h4></div>' +
             '<div class="apt-table-wrap"><table class="apt"><thead><tr><th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th>' +
             tournois.map(function (x) { return '<th scope="col">' + esc(court(x)) + '</th>'; }).join('') +
             '<th scope="col">Total</th><th scope="col">Moyenne</th><th scope="col">Matchs</th></tr></thead><tbody>';
@@ -100,11 +103,11 @@
     render();
   }
 
-  fetch(URL, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (d) {
-      start(d.filter(function (r) { return r.total != null; }).map(function (r) {
-        return { nom: r.nom || '', prenom: r.prenom || '', club: r.club || '', arme: r.arme, cat: r.categorie || 'Autre', tournoi: r.tournoi || 'Match', total: Number(r.total) };
+  Promise.all([window.mtsRef(), window.MTS_SB.get(URL.replace(window.MTS_SB.BASE, ''))])
+    .then(function (r) {
+      REF = r[0]; ORDER = REF.catOrdre.slice(); LABEL = REF.cat;
+      start(r[1].filter(function (x) { return x.total != null; }).map(function (x) {
+        return { nom: x.nom || '', prenom: x.prenom || '', club: x.club || '', disc: x.discipline, cat: x.categorie || 'Autre', tournoi: x.tournoi || 'Match', total: Number(x.total) };
       }));
     })
     .catch(function () { box.innerHTML = '<p class="apt-note">Classement indisponible pour le moment.</p>'; });

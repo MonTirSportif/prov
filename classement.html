@@ -102,7 +102,7 @@
 <div class="kicker">Saison 2026-2027</div>
 <div class="hero-title"><h1>Le classement <em>des tireurs</em></h1><img class="hero-logo" src="img/matchs-en-provence-logo.png" alt="Matchs en Provence" width="260" height="146"></div>
 <p class="maj" style="font-size:.85rem;color:var(--mut,#5a6676);margin:.2rem 0 .6rem"><time datetime="2026-12-21">Mis à jour le 21 décembre 2026</time></p>
-<p class="lead">Le classement sportif des tireurs sur les matchs de Provence : pour chaque arme et chaque catégorie, les tireurs sont classés selon le total de leurs scores de la saison.</p>
+<p class="lead">Le classement sportif des tireurs sur les matchs de Provence : pour chaque discipline et chaque catégorie, les tireurs sont classés selon le total de leurs scores de la saison.</p>
 <p class="ligue-only">Ce classement ne concerne que les tireurs licenciés dans un club de la <b>Ligue de tir de Provence</b>.</p>
 <div class="apt-kpis" id="kpis"></div>
 <nav class="somm" aria-label="Sommaire"><p class="somm-t">Sommaire</p><ul><li><a href="#cl-principe">Le principe</a><span> — Comment le classement est établi</span></li><li><a href="#cl-classement">Le classement</a><span> — Par arme et par catégorie</span></li><li><a href="match-apt-2026.html">Apt 26</a><span> — Les résultats du tournoi APT</span></li><li><a href="match-pertuis-2026.html">Pertuisien 26</a><span> — Les résultats du Challenge Pertuisien</span></li><li><a href="assiduite.html">Assiduité</a><span> — Le classement par nombre de matchs</span></li></ul></nav>
@@ -110,16 +110,16 @@
 
 <section id="cl-principe"><div class="kicker">Principe</div><h2>Comment lire ce classement</h2>
 <ul class="cl-regles">
-<li>Les tireurs sont classés <b>par arme</b> (carabine 10 m, pistolet 10 m) et <b>par catégorie</b>, comme sur les feuilles de résultats des matchs.</li>
+<li>Les tireurs sont classés <b>par discipline</b> (carabine 10 m, pistolet 10 m, pistolet standard, pistolet vitesse…) et <b>par catégorie</b>, comme sur les feuilles de résultats des matchs.</li>
 <li>Le rang se fait sur le <b>total</b> des scores obtenus dans l’ensemble des matchs de Provence de la saison. En cas d’égalité, le meilleur score passe devant.</li>
 <li>Le tableau donne aussi le score de chaque match, la moyenne et le nombre de matchs disputés.</li>
 <li>Les catégories ne tirent pas toutes le même nombre de plombs : les scores ne se comparent qu’à l’intérieur d’une même catégorie.</li>
 </ul></section>
 
-<section id="cl-classement"><div class="kicker">Classement</div><h2>Les tireurs par arme et par catégorie</h2>
+<section id="cl-classement"><div class="kicker">Classement</div><h2>Les tireurs par discipline et par catégorie</h2>
 <form class="apt-recherche" id="form" role="search" aria-label="Rechercher dans le classement" onsubmit="return false">
   <div class="apt-champ"><label for="f-nom">Nom ou prénom</label><input id="f-nom" type="search" autocomplete="off"></div>
-  <div class="apt-champ"><label for="f-arme">Arme</label><select id="f-arme"><option value="Tous">Toutes les armes</option><option value="Carabine">Carabine 10 m</option><option value="Pistolet">Pistolet 10 m</option></select></div>
+  <div class="apt-champ"><label for="f-disc">Discipline</label><select id="f-disc"><option value="Tous">Toutes les disciplines</option></select></div>
   <div class="apt-champ"><label for="f-cat">Catégorie</label><select id="f-cat"><option value="Toutes">Toutes les catégories</option></select></div>
   <div class="apt-champ"><label for="f-club">Club</label><select id="f-club"><option value="Tous">Tous les clubs</option></select></div>
   <div class="apt-actions"><button type="button" id="f-reset" class="apt-btn-sec">Réinitialiser</button></div>
@@ -139,6 +139,7 @@
 <script src="js/nav.js?v=20261221nav8" defer></script>
 <script src="js/search.js?v=20261221nav" data-base=""></script>
 <script src="js/listen.js"></script>
+<script src="js/mts-ref.js?v=20261221a"></script>
 <script src="js/classement.js?v=20261221c"></script>
 <script src="js/pdf-liste.js?v=20261221pdf4"></script>
 </body>
