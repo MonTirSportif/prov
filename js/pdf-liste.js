@@ -2,7 +2,7 @@
    Génère un PDF des tableaux affichés (filtres appliqués), puis propose :
    imprimer, enregistrer, partager (e-mail, WhatsApp… selon l’appareil). */
 (function () {
-  var LABEL_BTN = 'Imprimer / PDF';
+  var LABEL_BTN = 'PDF et partage';
   var css = '' +
     '.pdf-wrap{position:relative;display:inline-block}' +
     '.pdf-btn{font:inherit;min-height:44px;padding:.4rem 1rem;border:2px solid var(--rouge,#c8102e);background:var(--rouge,#c8102e);color:#fff;border-radius:8px;cursor:pointer;font-weight:600}' +
@@ -36,17 +36,21 @@
     return '';
   }
 
-  function collect() {
+  var DETAIL = /^(S\d+|Liste des matchs)$/;
+  function collect(mode) {
     var title = clean((document.querySelector('h1') || {}).textContent) || document.title;
     var kpis = Array.prototype.map.call(document.querySelectorAll('.apt-kpi'), function (k) { return clean(k.textContent); }).filter(Boolean);
     var blocks = Array.prototype.filter.call(document.querySelectorAll('table.apt'), visible).map(function (t) {
       var headers = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return clean(th.textContent) || '#'; });
+      var keep = headers.map(function (h) { return mode !== 'simple' || !DETAIL.test(h); });
+      headers = headers.filter(function (h, i) { return keep[i]; });
       var rows = Array.prototype.map.call(t.querySelectorAll('tbody tr'), function (tr) {
-        return Array.prototype.map.call(tr.children, function (td) { return clean(td.textContent); });
+        return Array.prototype.map.call(tr.children, function (td) { return clean(td.textContent); })
+          .filter(function (v, i) { return keep[i]; });
       });
       return { heading: headingFor(t), headers: headers, rows: rows };
     });
-    return { title: title, kpis: kpis, blocks: blocks, url: location.href.split('#')[0] };
+    return { title: title, kpis: kpis, blocks: blocks, url: location.href.split('#')[0], mode: mode };
   }
 
   var SITE = 'https://prov.montirsportif.com/';
@@ -78,7 +82,7 @@
     doc.setTextColor(27, 36, 48);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(data.title, tx, y + 6); y += 10;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90, 102, 118);
-    doc.text(dateFr(), tx, y + 1);
+    doc.text(dateFr() + (data.mode === 'simple' ? ' · impression simple' : ' · impression complète'), tx, y + 1);
     doc.setTextColor(200, 16, 46);
     var lbl = 'prov.montirsportif.com'; doc.textWithLink(lbl, PW - M - doc.getTextWidth(lbl), y + 1, { url: SITE });
     y += 5;
@@ -135,12 +139,12 @@
     });
   }
 
-  function makeFile() {
-    var data = collect();
+  function makeFile(mode) {
+    var data = collect(mode || 'complet');
     return Promise.all([loadJsPdf(), loadLogo()]).then(function (r) {
       data.logo = r[1];
       var doc = buildPdf(data);
-      var name = slug(data.title || 'classement') + '-' + new Date().toISOString().slice(0, 10) + '.pdf';
+      var name = slug(data.title || 'classement') + (data.mode === 'simple' ? '-simple' : '') + '-' + new Date().toISOString().slice(0, 10) + '.pdf';
       var blob = doc.output('blob');
       return { blob: blob, name: name, file: new File([blob], name, { type: 'application/pdf' }), title: data.title, url: data.url };
     });
@@ -176,13 +180,12 @@
     }
     function say(t) { msg.textContent = t; msg.hidden = false; }
     function busy(on) { btn.disabled = on; if (on) say('Préparation du PDF…'); }
-    function go(fn) {
+    function go(fn, mode) {
       busy(true);
-      makeFile().then(function (f) { busy(false); msg.hidden = true; close(); fn(f); })
+      makeFile(mode).then(function (f) { busy(false); msg.hidden = true; close(); fn(f); })
         .catch(function () { busy(false); say('Impossible de créer le PDF pour le moment.'); });
     }
 
-    item('Imprimer', function () { go(printPdf); });
     item('Enregistrer le PDF', function () { go(download); });
     item('Partager (e-mail, WhatsApp…)', function () {
       go(function (f) {
@@ -211,7 +214,18 @@
     document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) close(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     wrap.appendChild(btn); wrap.appendChild(menu);
+    function direct(label, mode) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'apt-btn-sec'; b.textContent = label;
+      b.addEventListener('click', function () {
+        b.disabled = true;
+        makeFile(mode).then(function (f) { b.disabled = false; printPdf(f); }, function () { b.disabled = false; alert('Impression impossible pour le moment.'); });
+      });
+      return b;
+    }
+    var bs = direct('Impression simple', 'simple'), bc = direct('Impression complète', 'complet');
     reset.parentNode.insertBefore(wrap, reset.nextSibling);
+    reset.parentNode.insertBefore(bc, reset.nextSibling);
+    reset.parentNode.insertBefore(bs, reset.nextSibling);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
