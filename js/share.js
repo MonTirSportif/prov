@@ -1,5 +1,7 @@
 /* MonTirSportif – bouton « Partager » (e-mail, réseaux sociaux, copie du lien) */
 (function () {
+  var EN = /^(en|es|de|pt|it)\b/i.test(document.documentElement.getAttribute('lang') || '');
+  function L(f, e) { return EN ? e : f; }
   var css = '' +
     '.share-wrap{position:relative;display:inline-block;margin-left:.5rem;vertical-align:middle}' +
     '.share-btn{border:1px solid var(--line,#d5dbe3);background:var(--card,#fff);color:var(--txt,#1b2430);border-radius:99px;padding:.35rem .85rem;font:inherit;font-size:.85rem;cursor:pointer}' +
@@ -19,13 +21,14 @@
     share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>',
     mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/>',
     sms: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    print: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
     copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     device: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>'
   };
   function ico(n) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + P[n] + '</svg>'; }
   function badge(txt, col) { return '<b class="share-badge" style="background:' + col + '">' + txt + '</b>'; }
 
-  function build() {
+  function build(withPrint) {
     var url = location.href.split('#')[0];
     if (location.protocol === 'file:') url = 'https://prov.montirsportif.com/';
     var title = document.title || 'MonTirSportif';
@@ -42,12 +45,12 @@
     ];
     var wrap = document.createElement('span'); wrap.className = 'share-wrap';
     var btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'share-btn'; btn.innerHTML = ico('share') + 'Partager';
+    btn.type = 'button'; btn.className = 'share-btn'; btn.innerHTML = ico('share') + L('Partager', 'Share');
     btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
-    btn.title = 'Partager cette page par e-mail ou sur les réseaux sociaux';
+    btn.title = L('Partager cette page par e-mail ou sur les réseaux sociaux', 'Share this page by email or on social media');
     var menu = document.createElement('div'); menu.className = 'share-menu'; menu.hidden = true; menu.setAttribute('role', 'menu');
     if (navigator.share) {
-      var n = document.createElement('button'); n.type = 'button'; n.innerHTML = '<i>' + ico('device') + '</i>Partager via l’appareil…';
+      var n = document.createElement('button'); n.type = 'button'; n.innerHTML = '<i>' + ico('device') + '</i>' + L('Partager via l’appareil…', 'Share via your device…');
       n.addEventListener('click', function () { navigator.share({ title: title, url: url }).catch(function () {}); close(); });
       menu.appendChild(n);
     }
@@ -58,14 +61,20 @@
       a.addEventListener('click', close);
       menu.appendChild(a);
     });
-    var cp = document.createElement('button'); cp.type = 'button'; cp.innerHTML = '<i>' + ico('copy') + '</i>Copier le lien';
-    var ok = document.createElement('div'); ok.className = 'share-ok'; ok.hidden = true; ok.textContent = 'Lien copié ✓';
+    var cp = document.createElement('button'); cp.type = 'button'; cp.innerHTML = '<i>' + ico('copy') + '</i>' + L('Copier le lien', 'Copy the link');
+    var ok = document.createElement('div'); ok.className = 'share-ok'; ok.hidden = true; ok.textContent = L('Lien copié ✓', 'Link copied ✓');
     cp.addEventListener('click', function () {
       var done = function () { ok.hidden = false; setTimeout(function () { ok.hidden = true; close(); }, 1200); };
-      if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt('Copiez ce lien :', url); });
-      else prompt('Copiez ce lien :', url);
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt(L('Copiez ce lien :', 'Copy this link:'), url); });
+      else prompt(L('Copiez ce lien :', 'Copy this link:'), url);
     });
-    menu.appendChild(cp); menu.appendChild(ok);
+    menu.appendChild(cp);
+    if (withPrint) {
+      var pr = document.createElement('button'); pr.type = 'button'; pr.innerHTML = '<i>' + ico('print') + '</i>' + L('Imprimer / PDF', 'Print / PDF');
+      pr.addEventListener('click', function () { close(); setTimeout(function () { window.print(); }, 50); });
+      menu.appendChild(pr);
+    }
+    menu.appendChild(ok);
     function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
     btn.addEventListener('click', function (e) {
       e.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden));
@@ -80,7 +89,7 @@
   function addPrint(wrap, pb) {
     var menu = wrap.querySelector('.share-menu'), btn = wrap.querySelector('.share-btn');
     var pr = document.createElement('button'); pr.type = 'button'; pr.setAttribute('role', 'menuitem');
-    pr.innerHTML = '<i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></i>Imprimer / PDF';
+    pr.innerHTML = '<i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></i>' + L('Imprimer / PDF', 'Print / PDF');
     pr.addEventListener('click', function () { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); setTimeout(function () { pb.click(); }, 50); });
     menu.insertBefore(pr, menu.firstChild);
     pb.hidden = true; pb.style.display = 'none';
@@ -91,6 +100,8 @@
     if (pp) { var w = build(); addPrint(w, pp); pp.parentNode.insertBefore(w, pp.nextSibling); return; }
     var pb = document.querySelector('.print-btn');
     if (pb) { pb.parentNode.insertBefore(build(), pb.nextSibling); return; }
+    var apf = document.querySelector('.apt-fil');
+    if (apf) { apf.parentNode.insertBefore(build(), apf.nextSibling); return; }
     var bk = document.querySelector('.theme-head .back');
     if (bk) { bk.parentNode.insertBefore(build(), bk.nextSibling); return; }
     var pills = document.querySelector('.hero .pills');
@@ -98,6 +109,7 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
 
 /* MonTirSportif – en-tête (logo) et pied de page (liste des sites) des impressions et PDF */
 (function () {
