@@ -1,11 +1,10 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-21-nav-pistol';
+var VERSION = 'mts-prov-2026-12-21-sans-classements';
 var PRECACHE = [
   "./",
   "index.html",
   "matchs-en-provence.html",
-  "classements.html",
   "c-est-nouveau.html",
   "a-propos.html",
   "plan-du-site.html",
@@ -28,7 +27,7 @@ var PRECACHE = [
   "img/picto-prov.png",
   "img/icones.svg",
   "js/listen.js",
-  "js/nav.js?v=20261221nav",
+  "js/nav.js?v=20261221nav2",
   "js/search.js?v=20261221nav",
   "js/share.js?v=20261221nav",
   "js/matchs.js?v=20261212",
