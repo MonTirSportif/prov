@@ -41,7 +41,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     'index.html': ['Accueil', null],
     'matchs-en-provence.html': ['Le projet Matchs en Provence', 'index.html'],
     'match-apt-2026.html': ['Résultats APT 2026', 'index.html'],
-    'match-pertuis-2026.html': ['Challenge Pertuisien 2026', 'index.html'],
+    'match-pertuis-2026.html': ['Pertuisien 26', 'index.html'],
     'assiduite.html': ['Classement par assiduité', 'matchs-en-provence.html'],
     'c-est-nouveau.html': ["C'est nouveau", 'index.html'],
     'plan-du-site.html': ['Plan du site', 'index.html'],
