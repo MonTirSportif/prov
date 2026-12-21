@@ -12,7 +12,7 @@ var PRECACHE = [
   "classement.html",
   "js/mts-ref.js?v=20261221b",
   "js/resultats.js?v=20261221s9",
-  "js/classement.js?v=20261221p",
+  "js/classement.js?v=20261221d",
   "img/apt-logo.png",
   "offline.html",
   "css/site.css?v=20261221nav",

@@ -11,7 +11,8 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function norm(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
-  function fmt(n) { return n.toFixed(1).replace('.', ','); }
+  /* décimale seulement si nécessaire : 17 au pistolet, 600,1 à la carabine */
+  function fmt(n, dec) { return dec === false && n % 1 === 0 ? String(n) : n.toFixed(1).replace('.', ','); }
   function nameOf(t) { return t.nom.toUpperCase() + ' ' + t.prenom.charAt(0).toUpperCase() + t.prenom.slice(1).toLowerCase(); }
   function court(t) { var m = REF && REF.match[t]; return (m && (m.nom_court || m.titre)) || t; }  /* nom court lu dans la table matchs */
 
@@ -77,14 +78,17 @@
           var vis = group.filter(function (t) { return (club === 'Tous' || t.club === club) && (!q || norm(t.nom + ' ' + t.prenom).indexOf(q) >= 0); });
           if (!vis.length) return;
           shown += vis.length;
+          /* matchs où cette discipline a été tirée, et décimales ou non */
+          var tw = tournois.filter(function (x) { return L.some(function (t) { return t.disc === w && t.sc[x] != null; }); });
+          var dec = group.some(function (t) { return Object.keys(t.sc).some(function (x) { return t.sc[x] % 1; }); });
           out += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(LABEL[c] || c) + (LABEL[c] && LABEL[c] !== c ? ' · ' + esc(c) : '') + '</h3><h4 class="apt-arme">' + esc(dNom(w)) + '</h4></div>' +
             '<div class="apt-table-wrap"><table class="apt"><thead><tr><th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th>' +
-            tournois.map(function (x) { return '<th scope="col">' + esc(court(x)) + '</th>'; }).join('') +
+            tw.map(function (x) { return '<th scope="col">' + esc(court(x)) + '</th>'; }).join('') +
             '<th scope="col">Total</th><th scope="col">Moyenne</th><th scope="col">Matchs</th></tr></thead><tbody>';
           vis.forEach(function (t) {
             out += '<tr class="' + (t.rang <= 3 ? 'podium' : '') + '"><td>' + t.rang + '</td><td>' + esc(nameOf(t)) + '</td><td class="club">' + esc(t.club) + '</td>' +
-              tournois.map(function (x) { return t.sc[x] == null ? '<td class="vide">–</td>' : '<td>' + fmt(t.sc[x]) + '</td>'; }).join('') +
-              '<td class="tot best">' + fmt(t.tot) + '</td><td>' + fmt(t.moy) + '</td><td>' + t.n + '</td></tr>';
+              tw.map(function (x) { return t.sc[x] == null ? '<td class="vide">–</td>' : '<td>' + fmt(t.sc[x], dec) + '</td>'; }).join('') +
+              '<td class="tot best">' + fmt(t.tot, dec) + '</td><td>' + fmt(t.moy, dec) + '</td><td>' + t.n + '</td></tr>';
           });
           out += '</tbody></table></div>';
         });
