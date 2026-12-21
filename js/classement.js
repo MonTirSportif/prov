@@ -6,8 +6,6 @@
   var KEY = 'sb_publishable_K7MWp9iGclMyA-8Yn6VYOg_p5vDq3f7';
   var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,discipline,categorie,tournoi,total';
   var ORDER = [], LABEL = {}, REF = null;  /* remplis depuis la base (js/mts-ref.js) */
-  /* nom court de chaque match (comme dans les menus) */
-  var COURT = { 'Tournois APT 24-25 octobre 2026': 'Apt 26', 'Challenge Pertuisien 2026': 'Pertuisien 26', 'Open de Rognac 2026': 'Rognac 26' };
   var box = document.getElementById('tables');
   if (!box) return;
 
@@ -15,17 +13,15 @@
   function norm(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
   function fmt(n) { return n.toFixed(1).replace('.', ','); }
   function nameOf(t) { return t.nom.toUpperCase() + ' ' + t.prenom.charAt(0).toUpperCase() + t.prenom.slice(1).toLowerCase(); }
-  function court(t) { return COURT[t] || t; }
+  function court(t) { var m = REF && REF.match[t]; return (m && (m.nom_court || m.titre)) || t; }  /* nom court lu dans la table matchs */
 
   function start(rows) {
-    /* ordre des matchs : celui de COURT, puis les autres par ordre alphabétique */
+    /* ordre des matchs : par date (table matchs), puis les autres par ordre alphabétique */
     var tournois = [];
     rows.forEach(function (r) { if (tournois.indexOf(r.tournoi) < 0) tournois.push(r.tournoi); });
-    var known = Object.keys(COURT);
     tournois.sort(function (a, b) {
-      var ia = known.indexOf(a), ib = known.indexOf(b);
-      if (ia < 0) ia = 99; if (ib < 0) ib = 99;
-      return ia - ib || a.localeCompare(b, 'fr');
+      var da = REF.match[a] ? REF.match[a].date_debut : '9999', db = REF.match[b] ? REF.match[b].date_debut : '9999';
+      return da < db ? -1 : da > db ? 1 : a.localeCompare(b, 'fr');
     });
     /* tireur x discipline x catégorie */
     var G = {};
@@ -56,7 +52,7 @@
     var fNom = document.getElementById('f-nom'), fDisc = document.getElementById('f-disc'), fCat = document.getElementById('f-cat'), fClub = document.getElementById('f-club');
     var DORD = REF.discOrdre.slice(); L.forEach(function (t) { if (DORD.indexOf(t.disc) < 0) DORD.push(t.disc); });
     var DPRES = DORD.filter(function (d) { return L.some(function (t) { return t.disc === d; }); });
-    function dNom(d) { return (REF.disc[d] && REF.disc[d].nom) || d; }
+    function dNom(d) { return REF.discLib(d); }  /* « Carabine 10 m (154) » */
     DPRES.forEach(function (d) { var o = document.createElement('option'); o.value = d; o.textContent = dNom(d); fDisc.appendChild(o); });
     ORDER.forEach(function (c) {
       if (!L.some(function (t) { return t.cat === c; })) return;

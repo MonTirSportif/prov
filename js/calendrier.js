@@ -1,6 +1,7 @@
 /* MonTirSportif – site Prov : affichage du calendrier des matchs et de la liste des stands.
-   Les données sont dans js/matchs.js et js/stands.js. Ajouter ?demo à l’adresse pour voir des exemples. */
-(function () {
+   Les matchs sont lus dans la base (table matchs, via js/mts-ref.js), les stands dans js/stands.js.
+   Ajouter ?demo à l’adresse pour voir des exemples. */
+function mtsCalendrier(BASE_MATCHS) {
   var DEMO = /[?&]demo\b/.test(location.search);
   var DEPS = { '04': 'Alpes-de-Haute-Provence', '05': 'Hautes-Alpes', '06': 'Alpes-Maritimes', '13': 'Bouches-du-Rhône', '83': 'Var', '84': 'Vaucluse' };
   var NIV = { amical: 'Amical', open: 'Open', departemental: 'Départemental', regional: 'Régional' };
@@ -32,7 +33,7 @@
       { date: d(30), titre: 'EXEMPLE – Open de printemps', organisateur: 'Club exemple', ville: 'Toulon', dep: '83', niveau: 'open', disciplines: ['Pistolet 10 m'], annule: true, note: 'Exemple de match annulé.' }
     ];
   }
-  var MATCHS = (DEMO ? demo() : (window.MTS_MATCHS || [])).filter(function (m) { return m && parse(m.date); })
+  var MATCHS = (DEMO ? demo() : BASE_MATCHS).filter(function (m) { return m && parse(m.date); })
     .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
 
   function ics(m) {
@@ -144,4 +145,17 @@
       }).join('');
     }
   }
+}
+/* matchs de la base : mêmes champs que l'ancien fichier, disciplines en « nom (numéro) » */
+(function () {
+  function go(list) { try { mtsCalendrier(list); } catch (e) {} }
+  if (!window.mtsRef) { go([]); return; }
+  window.mtsRef().then(function (R) {
+    go(R.matchs.map(function (m) {
+      return { date: m.date_debut, fin: m.date_fin || '', titre: m.titre, tournoi: m.tournoi, organisateur: m.organisateur || '',
+        lieu: m.lieu || '', ville: m.ville || '', dep: m.dep || '', niveau: m.niveau || '',
+        disciplines: (m.disciplines || []).map(R.discLib), mandat: m.mandat || '', inscription: m.inscription || '',
+        limite: m.limite || '', note: m.note || '', annule: !!m.annule, page: m.page || '' };
+    }));
+  }, function () { go([]); });
 })();

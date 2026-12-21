@@ -11,7 +11,7 @@
   function fmt(n) { return n.toFixed(1).replace('.', ','); }
   function nameOf(r) { return r.nom + ' ' + (r.prenom.charAt(0).toUpperCase() + r.prenom.slice(1).toLowerCase()); }
   function norm(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
-  function discNom(c) { return (REF.disc[c] && REF.disc[c].nom) || c; }
+  function discNom(c) { return REF.discLib(c); }  /* « Carabine 10 m (154) » */
   function catNom(c) { return REF.cat[c] || c; }
 
   function start() {

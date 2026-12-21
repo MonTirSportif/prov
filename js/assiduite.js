@@ -1,5 +1,5 @@
 /* MonTirSportif – site Prov : classements par assiduité (par tireur et par club).
-   Lit les participants dans la base (vue resultats_publics) ; date et titre des matchs dans window.MTS_MATCHS (js/matchs.js).
+   Lit les participants dans la base (vue resultats_publics) ; date et titre des matchs dans la table matchs de la base.
    Un match compte une seule fois pour un tireur, même s’il a tiré dans deux disciplines.
    Pour un club : une participation = un tireur qui a pris part à un match sous ce club. */
 (function () {
@@ -7,13 +7,13 @@
   var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,discipline,tournoi';
 
   /* Une ligne par tireur, par arme et par match : les résultats viennent de la base,
-     la date et le titre du match de js/matchs.js (champ titre = nom du tournoi). */
+     la date et le titre du match de la table matchs (clé : nom du tournoi). */
   function build(dbRows, REF) {
     var ROWS = [];
     dbRows.forEach(function (r) {
-      var m = (window.MTS_MATCHS || []).filter(function (x) { return (x.tournoi || x.titre) === r.tournoi; })[0];
+      var m = REF.match[r.tournoi];
       if (!m) return;
-      ROWS.push({ match: m.titre, date: m.date, fin: m.fin || '', nom: r.nom, prenom: r.prenom, club: r.club, arme: (REF.disc[r.discipline] && REF.disc[r.discipline].nom) || r.discipline });
+      ROWS.push({ match: m.titre, date: m.date_debut, fin: m.date_fin || '', nom: r.nom, prenom: r.prenom, club: r.club, arme: REF.discLib(r.discipline) });
     });
     return ROWS;
   }
@@ -119,7 +119,7 @@
       document.getElementById('ass-mdlg-t').textContent = nameOf(t) + ' – ' + t.n + ' match' + (t.n > 1 ? 's' : '');
       document.getElementById('ass-mdlg-l').innerHTML = t.matchs.map(function (m) {
         return '<li>' + esc(m.match) + ' – ' + esc(period(m)) +
-          (m.armes.length ? ' <span class="ass-armes">(' + esc(m.armes.join(', ')) + ')</span>' : '') + '</li>';
+          (m.armes.length ? ' <span class="ass-armes">· ' + esc(m.armes.join(', ')) + '</span>' : '') + '</li>';
       }).join('');
       if (mdlg.showModal) mdlg.showModal(); else mdlg.setAttribute('open', '');
     });
