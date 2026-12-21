@@ -23,7 +23,9 @@
 
     /* chiffres clés : total, puis par discipline présente */
     var present = DORD.filter(function (d) { return ROWS.some(function (r) { return r.disc === d; }); });
-    var k = '<div class="apt-kpi"><b>' + ROWS.length + '</b><span>tireurs au total</span></div>';
+    var uniq = {}; ROWS.forEach(function (r) { uniq[norm(r.nom + ' ' + r.prenom)] = 1; });
+    var nt = Object.keys(uniq).length;
+    var k = '<div class="apt-kpi"><b>' + nt + '</b><span>tireur' + (nt > 1 ? 's' : '') + (nt !== ROWS.length ? ' · ' + ROWS.length + ' résultats' : '') + '</span></div>';
     present.forEach(function (d, i) {
       var g = ROWS.filter(function (r) { return r.disc === d; });
       var best = g.reduce(function (b, r) { return !b || r.total > b.total ? r : b; }, null);

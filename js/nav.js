@@ -41,6 +41,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     'index.html': ['Accueil', null],
     'matchs-en-provence.html': ['Le projet Matchs en Provence', 'index.html'],
     'match-apt-2026.html': ['Apt 26', 'index.html'],
+    'match-sat-2026.html': ['SAT 26', 'index.html'],
     'match-rognac-2026.html': ['Rognac 26', 'index.html'],
     'match-pertuis-2026.html': ['Pertuisien 26', 'index.html'],
     'classement.html': ['Classement des tireurs', 'index.html'],
