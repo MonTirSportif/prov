@@ -830,7 +830,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     home: ['Accueil', 'Home', 'Startseite', 'Inicio', 'Home', 'Início'],
     fil: ['Fil d’Ariane', 'Breadcrumb', 'Brotkrumennavigation', 'Ruta de navegación', 'Percorso di navigazione', 'Trilho de navegação']
   };
-  var SKIP = /\/(plan-du-site|c-est-nouveau|navigation|mentions-legales|confidentialite|installer-appli|offline|404)\.html$/;
+  var SKIP = /\/(navigation|mentions-legales|confidentialite|installer-appli|offline|404)\.html$/;  /* prov : Favori aussi sur le plan du site et « C’est nouveau » */
   function norm(u) { try { var x = new URL(u, location.href); x.pathname = x.pathname.replace(/\/index\.html$/, '/'); x.search = ''; x.hash = ''; return x.href; } catch (e) { return ''; } }
   var can = document.querySelector('link[rel="canonical"]'), ICI;
   try { ICI = norm(can && can.href && new URL(can.href).hostname === location.hostname ? can.href : location.href); } catch (e) { ICI = norm(location.href); }
