@@ -89,8 +89,9 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
   /* ---------- Fil d'Ariane + bouton Retour vers la page parente ---------- */
   function crumbs() {
     var back = document.querySelector('.back');
-    var hero = !back && key === 'index.html' ? document.querySelector('.hero > div') : null;
-    if ((!back && !hero) || !T[key]) return;
+    var fil = !back ? document.querySelector('.apt-fil') : null;  /* pages de résultats (APT, Pertuis, assiduité) */
+    var hero = !back && !fil && key === 'index.html' ? document.querySelector('.hero > div') : null;
+    if ((!back && !hero && !fil) || !T[key]) return;
     var chain = [], k = key, guard = 0;
     while (k && T[k] && guard++ < 8) { chain.unshift(k); k = T[k][1]; }
     var d = document.createElement('div');
@@ -109,6 +110,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
       }
     });
     if (hero) { hero.insertBefore(d, hero.firstChild); return; }
+    if (fil) { fil.parentNode.insertBefore(d, fil); fil.hidden = true; fil.style.display = 'none'; return; }
     back.parentNode.insertBefore(d, back);
     var parent = T[key][1];
     if (parent) { back.href = rel(parent); back.title = MTS_L('Retour : ', 'Back: ') + T[parent][0]; }
