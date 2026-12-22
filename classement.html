@@ -119,7 +119,7 @@
 </ul></section>
 
 <style>.fin-tools{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .75rem}@media print{body.print-finale header,body.print-finale footer,body.print-finale .hero,body.print-finale .somm,body.print-finale .print-src,body.print-finale main>section:not(#cl-finale){display:none!important}body.print-finale .fin-tools{display:none!important}body.print-classement header,body.print-classement footer,body.print-classement .hero,body.print-classement .somm,body.print-classement .print-src,body.print-classement main>section:not(#cl-classement){display:none!important}body.print-classement .fin-tools{display:none!important}}</style>
-<style>tr.fin-rep td{color:#8a8f98;background:#f4f5f7}tr.fin-sep td{border-top:3px solid #c8102e}</style>
+<style>tr.fin-rep td{color:#8a8f98;background:#f4f5f7}tr.fin-sep td{border-top:3px solid #c8102e}tr.podium td{background:linear-gradient(90deg,rgba(212,175,55,.10),transparent 60%)}tr.podium td:first-child{font-weight:700}.pod{display:inline-grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;color:#fff;font-weight:700;font-size:.9rem;box-shadow:0 1px 3px rgba(0,0,0,.25)}.pod-1{background:#d4af37}.pod-2{background:#9aa3ad}.pod-3{background:#b87333}@media print{.pod{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
 <section id="cl-finale"><div class="kicker">Finale</div><h2>Les tireurs éligibles à la finale</h2>
 <div class="fin-tools"><button type="button" class="print-btn" data-pdf="cl-finale" data-name="tireurs-eligibles-finale" title="Générer le PDF de la liste des tireurs éligibles">PDF</button><button type="button" class="print-btn" data-share="cl-finale" title="Partager le lien de la liste des tireurs éligibles">Partager le lien</button></div>
 <p class="apt-note">Sont éligibles à la finale les tireurs qui ont disputé au moins <b><span data-finale-min>4</span> matchs</b> de Provence dans une même discipline. Ils sont classés entre eux, par discipline et par catégorie, selon le total de leurs scores. Les filtres de recherche ci-dessous s’appliquent aussi à ce classement.</p>
@@ -154,7 +154,7 @@
 <script src="js/search.js?v=20261221nav" data-base=""></script>
 <script src="js/listen.js"></script>
 <script src="js/mts-ref.js?v=20261221b"></script>
-<script src="js/classement.js?v=20261222fin"></script>
+<script src="js/classement.js?v=20261222pod"></script>
 <script src="js/pdf-liste.js?v=20261221pdf4"></script>
 </body>
 </html>
