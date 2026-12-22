@@ -118,11 +118,14 @@
 <li>Pour être <b>éligible à la finale</b>, il faut avoir disputé au moins <span data-finale-min>4</span> matchs dans une même discipline (voir le classement de la finale).</li>
 </ul></section>
 
+<style>.fin-tools{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .75rem}@media print{body.print-finale header,body.print-finale footer,body.print-finale .hero,body.print-finale .somm,body.print-finale .print-src,body.print-finale main>section:not(#cl-finale){display:none!important}body.print-finale .fin-tools{display:none!important}}</style>
 <section id="cl-finale"><div class="kicker">Finale</div><h2>Les tireurs éligibles à la finale</h2>
+<div class="fin-tools"><button type="button" class="print-btn" id="fin-print" title="Imprimer la liste des tireurs éligibles">Imprimer</button><button type="button" class="print-btn" id="fin-share" title="Partager la liste des tireurs éligibles">Partager</button></div>
 <p class="apt-note">Sont éligibles à la finale les tireurs qui ont disputé au moins <b><span data-finale-min>4</span> matchs</b> de Provence dans une même discipline. Ils sont classés entre eux, par discipline et par catégorie, selon le total de leurs scores. Les filtres de recherche ci-dessous s’appliquent aussi à ce classement.</p>
 <p id="finale-nb" class="apt-note" aria-live="polite"></p>
 <div id="finale-tables"><p class="apt-note">Chargement…</p></div>
 </section>
+<script>(function(){var p=document.getElementById("fin-print"),sh=document.getElementById("fin-share");if(p)p.addEventListener("click",function(){document.body.classList.add("print-finale");window.addEventListener("afterprint",function f(){document.body.classList.remove("print-finale");window.removeEventListener("afterprint",f);});window.print();});if(sh)sh.addEventListener("click",function(){var u=location.origin+location.pathname+"#cl-finale",t="Les tireurs éligibles à la finale – MonTirSportif";if(navigator.share){navigator.share({title:t,url:u}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){alert("Lien copié");});}else{prompt("Copiez ce lien :",u);}});})();</script>
 
 <section id="cl-classement"><div class="kicker">Classement</div><h2>Les tireurs par discipline et par catégorie</h2>
 <form class="apt-recherche" id="form" role="search" aria-label="Rechercher dans le classement" onsubmit="return false">
