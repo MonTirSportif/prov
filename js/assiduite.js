@@ -155,7 +155,7 @@
       return { key: k, name: name, tireurs: tireurs, parts: c.parts, partsHd: c.partsHd };
     });
     cl.sort(function (a, b) {
-      return b.parts - a.parts || b.tireurs.length - a.tireurs.length || a.name.localeCompare(b.name, 'fr');
+      return b.partsHd - a.partsHd || b.parts - a.parts || b.tireurs.length - a.tireurs.length || a.name.localeCompare(b.name, 'fr');
     });
 
     if (!cl.length) {
@@ -166,7 +166,7 @@
         '</tr></thead><tbody>';
       var rk = 0, pv = null;
       cl.forEach(function (c, i) {
-        if (c.parts !== pv) { rk = i + 1; pv = c.parts; }
+        if (c.partsHd !== pv) { rk = i + 1; pv = c.partsHd; }
         var nomClub = SITES[c.key]
           ? '<a href="' + esc(SITES[c.key]) + '" target="_blank" rel="noopener">' + esc(c.name) + ' ↗</a>'
           : esc(c.name);
