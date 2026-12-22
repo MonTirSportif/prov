@@ -55,6 +55,10 @@
   .apt-fil a{color:var(--rouge)}
   a:focus-visible,button:focus-visible{outline:3px solid #1a1a1a;outline-offset:2px}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .apt-infos{margin:1rem 0;padding:1rem 1.1rem;border:1px solid var(--line,#d5dbe3);border-left:6px solid var(--jaune);border-radius:12px;background:var(--card,#fff)}
+  .apt-infos h2{margin:0 0 .4rem;font-size:1.15rem}
+  .apt-infos-l{margin:.2rem 0 .6rem;padding-left:1.1rem}
+  .apt-note-pre{white-space:pre-line;margin:0;font-size:.92rem}
   @media print{.apt-tabs{display:none}}
   @media (max-width:600px){
     .apt-tabs button{font-size:.875rem;padding:.3rem .7rem}
@@ -84,6 +88,8 @@
   </div>
 </div>
 
+<section class="apt-infos" id="infos-match" aria-label="Informations pratiques du concours" hidden></section>
+
 <div class="apt-kpis" id="kpis"></div>
 
 <h2 id="classement">Le classement par catégorie</h2>
@@ -110,6 +116,22 @@
 </footer>
 <script src="js/nav.js?v=20261221salon" defer></script>
 <script src="js/mts-ref.js?v=20261221b"></script>
+<script>
+window.mtsRef().then(function (R) {
+  var m = R.match['Tournoi de Noël 2026'];
+  var box = document.getElementById('infos-match');
+  if (!m || !box) return;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var h = '<h2>Informations pratiques</h2><ul class="apt-infos-l">';
+  var lieu = [m.lieu, m.ville].filter(Boolean).join(', ');
+  if (lieu) h += '<li><b>Lieu :</b> ' + esc(lieu) + '</li>';
+  if (m.inscription) h += '<li><b>Inscription :</b> <a href="' + esc(m.inscription) + '" target="_blank" rel="noopener">réserver son créneau sur Statis’tir (nouvel onglet)</a></li>';
+  h += '</ul>';
+  if (m.note) h += '<p class="apt-note-pre">' + esc(m.note) + '</p>';
+  box.innerHTML = h;
+  box.hidden = false;
+}).catch(function () {});
+</script>
 <script src="js/resultats.js?v=20261221lig"></script>
 <script src="js/share.js?v=20261221nav"></script>
 <script src="js/listen.js"></script>
