@@ -17,8 +17,8 @@
       get('matchs?select=*&order=date_debut')
     ]).then(function (r) {
       var disc = {}, discOrdre = [];
-      /* carabine puis pistolet, puis par code */
-      r[0].sort(function (a, b) { var ca = /carabine/i.test(a.nom) ? 0 : 1, cb = /carabine/i.test(b.nom) ? 0 : 1; return ca - cb || a.code.localeCompare(b.code); })
+      /* disciplines dans l'ordre de leur code (100, 102, 103, 154, 171…) */
+      r[0].sort(function (a, b) { return a.code.localeCompare(b.code); })
         .forEach(function (d) { disc[d.code] = { nom: d.nom, libelle: d.nom + ' (' + d.code + ')', description: d.description }; discOrdre.push(d.code); });
       /* des plus jeunes aux plus âgés, filles d'abord, para-tir à la fin */
       var cat = {}, catOrdre = [];
