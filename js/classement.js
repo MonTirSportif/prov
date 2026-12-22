@@ -123,7 +123,7 @@
     .then(function (r) {
       REF = r[0];
       if (r[2] && r[2][0] && +r[2][0].valeur > 0) MIN_FINALE = +r[2][0].valeur; ORDER = REF.catOrdre.slice(); LABEL = REF.cat;
-      start(r[1].filter(function (x) { return x.total != null; }).map(function (x) {
+      start(r[1].filter(function (x) { var m = REF.match[x.tournoi]; return x.total != null && !(m && m.classement === false); }).map(function (x) {
         return { nom: x.nom || '', prenom: x.prenom || '', club: x.club || '', disc: x.discipline, cat: x.categorie || 'Autre', tournoi: x.tournoi || 'Match', total: Number(x.total) };
       }));
     })

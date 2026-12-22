@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-22-sanslavande';
+var VERSION = 'mts-prov-2026-12-22-classement';
 var PRECACHE = [
   "./",
   "index.html",

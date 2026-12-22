@@ -12,7 +12,7 @@
     var ROWS = [];
     dbRows.forEach(function (r) {
       var m = REF.match[r.tournoi];
-      if (!m) return;
+      if (!m || m.classement === false) return;  /* match exclu des classements (colonne classement de la table matchs) */
       ROWS.push({ match: m.titre, date: m.date_debut, fin: m.date_fin || '', dep: m.niveau === 'departemental', nom: r.nom, prenom: r.prenom, club: r.club, arme: REF.discLib(r.discipline) });
     });
     return ROWS;
