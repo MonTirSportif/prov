@@ -48,10 +48,11 @@
     function tables() {
       var d0 = fDisc.value, c0 = fCat.value, cl0 = fClub.value, q = fNom.value.trim();
       var out = '', n = 0;
-      CORD.forEach(function (cat) {
-        if (c0 !== 'Toutes' && cat !== c0) return;
-        present.forEach(function (d) {
-          if (d0 !== 'Tous' && d !== d0) return;
+      /* discipline par discipline (ordre des codes), puis catégorie par catégorie */
+      present.forEach(function (d) {
+        if (d0 !== 'Tous' && d !== d0) return;
+        CORD.forEach(function (cat) {
+          if (c0 !== 'Toutes' && cat !== c0) return;
           var group = ROWS.filter(function (r) {
             return r.cat === cat && r.disc === d && (cl0 === 'Tous' || r.club === cl0) && (!q || norm(r.nom + ' ' + r.prenom).indexOf(norm(q)) >= 0);
           }).sort(function (a, b) { return b.total - a.total; });

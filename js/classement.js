@@ -71,10 +71,11 @@
 
     function tables(minN, q, disc, cat, club, fin) {
       var out = '', shown = 0;
-      ORDER.forEach(function (c) {
-        if (cat !== 'Toutes' && c !== cat) return;
-        DPRES.forEach(function (w) {
-          if (disc !== 'Tous' && w !== disc) return;
+      /* discipline par discipline (ordre des codes), puis catégorie par catégorie */
+      DPRES.forEach(function (w) {
+        if (disc !== 'Tous' && w !== disc) return;
+        ORDER.forEach(function (c) {
+          if (cat !== 'Toutes' && c !== cat) return;
           var group = L.filter(function (t) { return t.cat === c && t.disc === w && t.n >= minN; })
             .sort(function (a, b) { return b.tot - a.tot || b.best - a.best || a.nom.localeCompare(b.nom, 'fr'); });
           if (!group.length) return;

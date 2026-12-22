@@ -43,7 +43,7 @@
     window.mtsRef().then(function (R) {
       Array.prototype.forEach.call(els, function (el) {
         var codes = el.hasAttribute('data-disc-tournoi')
-          ? ((R.match[el.getAttribute('data-disc-tournoi')] || {}).disciplines || [])
+          ? ((R.match[el.getAttribute('data-disc-tournoi')] || {}).disciplines || []).slice().sort(function (x, y) { return String(x).localeCompare(String(y)); })
           : R.discOrdre;
         if (codes.length) el.textContent = liste(codes.map(R.discLib));
       });
