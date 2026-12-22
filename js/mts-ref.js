@@ -1,7 +1,7 @@
 /* MonTirSportif – site Prov : référentiels lus dans la base (disciplines et catégories).
    window.mtsRef() renvoie une promesse { disc: {code: {nom, libelle, description}}, discOrdre: [codes],
    cat: {code: libellé}, catOrdre: [codes], matchs: [ … ], match: {tournoi: { … }} }.
-   disc[code].libelle = « nom (code) », par ex. « Carabine 10 m (154) ».
+   disc[code].libelle = « nom (code) », par ex. « Carabine 10 m (104) ».
    Rien n'est écrit en dur : la base fait foi. */
 (function () {
   var KEY = 'sb_publishable_K7MWp9iGclMyA-8Yn6VYOg_p5vDq3f7';
@@ -17,7 +17,7 @@
       get('matchs?select=*&order=date_debut')
     ]).then(function (r) {
       var disc = {}, discOrdre = [];
-      /* disciplines dans l'ordre de leur code (100, 102, 103, 154, 171…) */
+      /* disciplines dans l'ordre de leur code (100, 102, 103, 104, 171…) */
       r[0].sort(function (a, b) { return a.code.localeCompare(b.code); })
         .forEach(function (d) { disc[d.code] = { nom: d.nom, libelle: d.nom + ' (' + d.code + ')', description: d.description }; discOrdre.push(d.code); });
       /* des plus jeunes aux plus âgés, filles d'abord, para-tir à la fin */

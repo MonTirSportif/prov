@@ -59,7 +59,7 @@
     var fNom = document.getElementById('f-nom'), fDisc = document.getElementById('f-disc'), fCat = document.getElementById('f-cat'), fClub = document.getElementById('f-club');
     var DORD = REF.discOrdre.slice(); L.forEach(function (t) { if (DORD.indexOf(t.disc) < 0) DORD.push(t.disc); });
     var DPRES = DORD.filter(function (d) { return L.some(function (t) { return t.disc === d; }); });
-    function dNom(d) { return REF.discLib(d); }  /* « Carabine 10 m (154) » */
+    function dNom(d) { return REF.discLib(d); }  /* « Carabine 10 m (104) » */
     DPRES.forEach(function (d) { var o = document.createElement('option'); o.value = d; o.textContent = dNom(d); fDisc.appendChild(o); });
     ORDER.forEach(function (c) {
       if (!L.some(function (t) { return t.cat === c; })) return;

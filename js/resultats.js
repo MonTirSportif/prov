@@ -14,7 +14,7 @@
   function cap(p) { return String(p || '').toLowerCase().replace(/(^|[\s\-'])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); }); }  /* Jean Philippe, Pascal-André */
   function nameOf(r) { return r.nom.toUpperCase() + ' ' + cap(r.prenom); }
   function norm(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
-  function discNom(c) { return REF.discLib(c); }  /* « Carabine 10 m (154) » */
+  function discNom(c) { return REF.discLib(c); }  /* « Carabine 10 m (104) » */
   function catNom(c) { return REF.cat[c] || c; }
 
   function start() {
