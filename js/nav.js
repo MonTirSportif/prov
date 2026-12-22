@@ -46,7 +46,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     'match-sat-2026.html': ['Avignon 26', 'index.html'],
     'match-arbalete-rgx-2026.html': ['Arbalète Rgx', 'index.html'],
     'match-rognac-2026.html': ['Rognac 26', 'index.html'],
-    'match-pertuis-2026.html': ['Pertuisien 26', 'index.html'],
+    'match-pertuis-2026.html': ['Pertuis 26', 'index.html'],
     'classement.html': ['Classement des tireurs', 'index.html'],
     'assiduite.html': ['Classement par assiduité', 'matchs-en-provence.html'],
     'c-est-nouveau.html': ["C'est nouveau", 'index.html'],
