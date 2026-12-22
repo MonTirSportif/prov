@@ -13,7 +13,7 @@
     dbRows.forEach(function (r) {
       var m = REF.match[r.tournoi];
       if (!m) return;
-      ROWS.push({ match: m.titre, date: m.date_debut, fin: m.date_fin || '', nom: r.nom, prenom: r.prenom, club: r.club, arme: REF.discLib(r.discipline) });
+      ROWS.push({ match: m.titre, date: m.date_debut, fin: m.date_fin || '', dep: m.niveau === 'departemental', nom: r.nom, prenom: r.prenom, club: r.club, arme: REF.discLib(r.discipline) });
     });
     return ROWS;
   }
@@ -139,12 +139,12 @@
     ROWS.forEach(function (r) {
       var k = clubKey(r.club);
       if (!k) return;
-      var c = clubs[k] || (clubs[k] = { names: {}, tireurs: {}, parts: 0 });
+      var c = clubs[k] || (clubs[k] = { names: {}, tireurs: {}, parts: 0, partsHd: 0 });
       c.names[r.club] = (c.names[r.club] || 0) + 1;
       var tk = norm(r.nom + ' ' + r.prenom);
       c.tireurs[tk] = { nom: r.nom, prenom: r.prenom };
       var pk = tk + '|' + r.date + '|' + r.match + '|' + k;
-      if (!seen[pk]) { seen[pk] = true; c.parts++; }
+      if (!seen[pk]) { seen[pk] = true; c.parts++; if (!r.dep) c.partsHd++; }
     });
 
     var cl = Object.keys(clubs).map(function (k) {
@@ -152,7 +152,7 @@
       var name = Object.keys(c.names).sort(function (a, b) { return c.names[b] - c.names[a]; })[0];
       var tireurs = Object.keys(c.tireurs).map(function (tk) { return c.tireurs[tk]; })
         .sort(function (a, b) { return a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'); });
-      return { key: k, name: name, tireurs: tireurs, parts: c.parts };
+      return { key: k, name: name, tireurs: tireurs, parts: c.parts, partsHd: c.partsHd };
     });
     cl.sort(function (a, b) {
       return b.parts - a.parts || b.tireurs.length - a.tireurs.length || a.name.localeCompare(b.name, 'fr');
@@ -162,7 +162,7 @@
       clubBox.innerHTML = '<p class="tip">Le classement par club se remplira au fil des matchs.</p>';
     } else {
       var hc = '<div class="apt-table-wrap"><table class="apt"><thead><tr>' +
-        '<th scope="col">Rang</th><th scope="col">Club</th><th scope="col">Tireurs</th><th scope="col">Participations</th>' +
+        '<th scope="col">Rang</th><th scope="col">Club</th><th scope="col">Tireurs</th><th scope="col">Participations</th><th scope="col">Hors départementaux</th>' +
         '</tr></thead><tbody>';
       var rk = 0, pv = null;
       cl.forEach(function (c, i) {
@@ -172,7 +172,7 @@
           : esc(c.name);
         hc += '<tr><td>' + rk + '</td><td>' + nomClub + '</td>' +
           '<td class="ass-n"><button type="button" class="ass-tir-btn" data-club="' + i + '" aria-haspopup="dialog" title="Voir la liste des tireurs">' + c.tireurs.length + '</button></td>' +
-          '<td class="ass-n">' + c.parts + '</td></tr>';
+          '<td class="ass-n">' + c.parts + '</td><td class="ass-n">' + c.partsHd + '</td></tr>';
       });
       hc += '</tbody></table></div>' +
         '<dialog class="ass-dlg" id="ass-dlg" aria-labelledby="ass-dlg-t">' +
