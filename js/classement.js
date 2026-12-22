@@ -5,7 +5,7 @@
 (function () {
   var KEY = 'sb_publishable_K7MWp9iGclMyA-8Yn6VYOg_p5vDq3f7';
   var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,discipline,categorie,tournoi,total&ligue=eq.PRO&total=gt.0';
-  var ORDER = [], LABEL = {}, REF = null, MIN_FINALE = 4;  /* MIN_FINALE relu dans la table reglages */  /* remplis depuis la base (js/mts-ref.js) */
+  var ORDER = [], LABEL = {}, REF = null, MIN_FINALE = 4, FINALE_N = 8;  /* MIN_FINALE relu dans la table reglages */  /* remplis depuis la base (js/mts-ref.js) */
   var box = document.getElementById('tables');
   if (!box) return;
 
@@ -41,6 +41,7 @@
 
     /* seuil de la finale (table reglages) dans les textes de la page */
     Array.prototype.forEach.call(document.querySelectorAll('[data-finale-min]'), function (e) { e.textContent = MIN_FINALE; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-finale-places]'), function (e) { e.textContent = FINALE_N; });
 
     /* chiffres clés */
     var kp = document.getElementById('kpis');
@@ -68,7 +69,7 @@
     var clubs = {}; L.forEach(function (t) { if (t.club) clubs[t.club] = 1; });
     Object.keys(clubs).sort(function (a, b) { return a.localeCompare(b, 'fr'); }).forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; fClub.appendChild(o); });
 
-    function tables(minN, q, disc, cat, club) {
+    function tables(minN, q, disc, cat, club, fin) {
       var out = '', shown = 0;
       ORDER.forEach(function (c) {
         if (cat !== 'Toutes' && c !== cat) return;
@@ -78,7 +79,7 @@
             .sort(function (a, b) { return b.tot - a.tot || b.best - a.best || a.nom.localeCompare(b.nom, 'fr'); });
           if (!group.length) return;
           var rank = 0, prev = null;
-          group.forEach(function (t, i) { var key = t.tot + '|' + t.best; if (key !== prev) { rank = i + 1; prev = key; } t.rang = rank; });
+          group.forEach(function (t, i) { var key = t.tot + '|' + t.best; if (key !== prev) { rank = i + 1; prev = key; } t.rang = rank; t.pos = i + 1; });
           var vis = group.filter(function (t) { return (club === 'Tous' || t.club === club) && (!q || norm(t.nom + ' ' + t.prenom).indexOf(q) >= 0); });
           if (!vis.length) return;
           shown += vis.length;
@@ -90,7 +91,8 @@
             tw.map(function (x) { return '<th scope="col">' + esc(court(x)) + '</th>'; }).join('') +
             '<th scope="col">Total</th><th scope="col">Moyenne</th><th scope="col">Matchs</th></tr></thead><tbody>';
           vis.forEach(function (t) {
-            out += '<tr class="' + (t.rang <= 3 ? 'podium' : '') + '"><td>' + t.rang + '</td><td>' + esc(nameOf(t)) + '</td><td class="club">' + esc(t.club) + '</td>' +
+            var cls = fin ? (t.pos <= FINALE_N ? 'fin-in' : 'fin-rep') + (t.pos === FINALE_N + 1 ? ' fin-sep' : '') : (t.rang <= 3 ? 'podium' : '');
+            out += '<tr class="' + cls + '"><td>' + t.rang + '</td><td>' + esc(nameOf(t)) + '</td><td class="club">' + esc(t.club) + '</td>' +
               tw.map(function (x) { return t.sc[x] == null ? '<td class="vide">–</td>' : '<td>' + fmt(t.sc[x], dec) + '</td>'; }).join('') +
               '<td class="tot best">' + fmt(t.tot, dec) + '</td><td>' + fmt(t.moy, dec) + '</td><td>' + t.n + '</td></tr>';
           });
@@ -106,7 +108,7 @@
       box.innerHTML = r.out || '<p class="apt-note">Aucun tireur ne correspond à ces critères.</p>';
       document.getElementById('nb').textContent = r.shown + (r.shown > 1 ? ' lignes affichées' : ' ligne affichée');
       if (fbox) {
-        var fr = tables(MIN_FINALE, q, disc, cat, club);
+        var fr = tables(MIN_FINALE, q, disc, cat, club, true);
         fbox.innerHTML = fr.out || '<p class="apt-note">Aucun tireur n’a encore disputé ' + MIN_FINALE + ' matchs dans une même discipline' + (q || disc !== 'Tous' || cat !== 'Toutes' || club !== 'Tous' ? ' pour ces critères' : '') + '.</p>';
         var fn = document.getElementById('finale-nb'); if (fn) fn.textContent = fr.shown + ' qualification' + (fr.shown > 1 ? 's' : '') + ' (tireur × discipline) affichée' + (fr.shown > 1 ? 's' : '');
       }
@@ -119,10 +121,10 @@
   }
 
   Promise.all([window.mtsRef(), window.MTS_SB.get(URL.replace(window.MTS_SB.BASE, '')),
-      window.MTS_SB.get('reglages?select=cle,valeur&cle=eq.finale_matchs_min').catch(function () { return []; })])
+      window.MTS_SB.get('reglages?select=cle,valeur&cle=in.(finale_matchs_min,finale_places)').catch(function () { return []; })])
     .then(function (r) {
       REF = r[0];
-      if (r[2] && r[2][0] && +r[2][0].valeur > 0) MIN_FINALE = +r[2][0].valeur; ORDER = REF.catOrdre.slice(); LABEL = REF.cat;
+      (r[2] || []).forEach(function (x) { if (x.cle === 'finale_matchs_min' && +x.valeur > 0) MIN_FINALE = +x.valeur; if (x.cle === 'finale_places' && +x.valeur > 0) FINALE_N = +x.valeur; }); ORDER = REF.catOrdre.slice(); LABEL = REF.cat;
       start(r[1].filter(function (x) { var m = REF.match[x.tournoi]; return x.total != null && !(m && m.classement === false); }).map(function (x) {
         return { nom: x.nom || '', prenom: x.prenom || '', club: x.club || '', disc: x.discipline, cat: x.categorie || 'Autre', tournoi: x.tournoi || 'Match', total: Number(x.total) };
       }));
