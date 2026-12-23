@@ -47,7 +47,7 @@
 
     /* rang dans le match entier (discipline et catégorie) : il ne change pas quand on filtre */
     present.forEach(function (d) { CORD.forEach(function (c) {
-      ROWS.filter(function (r) { return r.disc === d && r.cat === c; }).sort(function (a, b) { return b.total - a.total; }).forEach(function (r, i, g) { r.rang = i && g[i - 1].total === r.total ? g[i - 1].rang : i + 1; });  /* même total : même rang */
+      ROWS.filter(function (r) { return r.disc === d && r.cat === c; }).sort(function (a, b) { return b.total - a.total; }).forEach(window.mtsRanger());
     }); });
 
     function tables() {
@@ -72,7 +72,7 @@
             var s = ''; for (var j = 0; j < nbs; j++) { var v = r.series[j]; s += '<td>' + (v == null ? '–' : fmt(v, dec)) + '</td>'; }
             var nc = !(r.total > 0);  /* 0 point : non classé */
             var lg = r.ligue !== 'PRO' ? ' <span class="lig-ext" title="Tireur d’une autre ligue : hors classement Provence">' + esc(r.ligue) + '</span>' : '';
-            out += '<tr class="' + (r.rang <= 3 && !nc ? 'podium' : '') + (r.ligue !== 'PRO' ? ' hors-lig' : '') + '"><td>' + (nc ? '–' : window.mtsRang(r.rang)) + '</td><td>' + esc(nameOf(r)) + lg + '</td><td class="club">' + window.mtsClub(r.club) + '</td>' + s + '<td class="tot">' + (nc ? 'NC' : fmt(r.total, dec)) + '</td></tr>';
+            out += '<tr class="' + (r.rang && r.rang <= 3 && !nc ? 'podium' : '') + (r.ligue !== 'PRO' ? ' hors-lig' : '') + '"><td>' + (nc ? '–' : r.rang ? window.mtsRang(r.rang) : '<abbr title="Hors match">HM</abbr>') + '</td><td>' + esc(nameOf(r)) + lg + '</td><td class="club">' + window.mtsClub(r.club) + '</td>' + s + '<td class="tot">' + (nc ? 'NC' : fmt(r.total, dec)) + '</td></tr>';
           });
           out += '</tbody></table></div>';
         });

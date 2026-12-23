@@ -57,6 +57,14 @@
   };
 
   /* Rang : pastille or, argent ou bronze pour les 3 premiers, chiffre simple ensuite (styles .pod de css/prov.css) */
+  /* rangs d'un tableau déjà trié : même total, même rang ; une autre ligue est hors match (rang 0) et ne décale personne */
+  window.mtsRanger = function () {
+    var n = 0, av = null;
+    return function (r) {
+      if (r.ligue !== 'PRO') { r.rang = 0; return; }
+      n++; r.rang = av && av.total === r.total ? av.rang : n; av = r;
+    };
+  };
   window.mtsRang = function (n) { return n >= 1 && n <= 3 ? '<span class="pod pod-' + n + '">' + n + '</span>' : String(n); };
 
   /* Clubs : abréviation lue dans la base (table clubs). mtsClubAb(nom) : « CTP » ;
