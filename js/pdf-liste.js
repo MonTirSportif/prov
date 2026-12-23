@@ -17,6 +17,7 @@
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   function clean(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function morceaux(e, sep) { return e.children.length ? Array.prototype.map.call(e.children, function (c) { return clean(c.textContent); }).filter(Boolean).join(sep) : clean(e.textContent); }
   function dateFr() { return new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); }
   function slug(s) { return clean(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function visible(el) { return !!(el.offsetParent || el.getClientRects().length); }
@@ -27,7 +28,7 @@
     for (var i = 0; i < 4 && el; i++) {
       var p = el.previousElementSibling;
       while (p) {
-        if (p.matches && p.matches('.apt-bloc')) return clean(p.textContent);
+        if (p.matches && p.matches('.apt-bloc')) return morceaux(p, ' – ');
         if (/^H[1-4]$/.test(p.tagName)) return clean(p.textContent);
         p = p.previousElementSibling;
       }
@@ -36,15 +37,17 @@
     return '';
   }
 
+  /* Impression simple : sans les colonnes de détail (séries S1, S2…, ou en-tête marqué data-detail : scores de chaque match) */
   var DETAIL = /^(S\d+|Liste des matchs)$/;
   /* Un formulaire peut limiter son PDF à une zone de la page : data-pdf-zone="#id1,#id2" et data-pdf-titre="…". */
   function collect(mode, form) {
     var zone = form && form.getAttribute('data-pdf-zone');
     var title = (form && form.getAttribute('data-pdf-titre')) || clean((document.querySelector('h1') || {}).textContent) || document.title;
-    var kpis = Array.prototype.map.call(document.querySelectorAll(zone && form.id !== 'form' ? '.pdf-aucun' : '.apt-kpi'), function (k) { return clean(k.textContent); }).filter(Boolean);
+    var kpis = Array.prototype.map.call(document.querySelectorAll(zone && form.id !== 'form' ? '.pdf-aucun' : '.apt-kpi'), function (k) { return morceaux(k, ' '); }).filter(Boolean);
     var blocks = Array.prototype.filter.call(document.querySelectorAll('table.apt'), function (t) { return visible(t) && (!zone || t.closest(zone)); }).map(function (t) {
-      var headers = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return clean(th.textContent) || '#'; });
-      var keep = headers.map(function (h) { return mode !== 'simple' || !DETAIL.test(h); });
+      var ths = t.querySelectorAll('thead th');
+      var headers = Array.prototype.map.call(ths, function (th) { return clean(th.textContent) || '#'; });
+      var keep = headers.map(function (h, i) { return mode !== 'simple' || !(DETAIL.test(h) || ths[i].hasAttribute('data-detail')); });
       headers = headers.filter(function (h, i) { return keep[i]; });
       var rows = Array.prototype.map.call(t.querySelectorAll('tbody tr'), function (tr) {
         return Array.prototype.map.call(tr.children, function (td) { return clean(td.textContent); })
