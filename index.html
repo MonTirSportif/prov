@@ -44,12 +44,21 @@
 <main class="view on" id="accueil" style="--acc:#c8102e">
 <div class="hero"><div><div class="home-tools"><a class="print-btn nav-site-btn" href="plan-du-site.html" title="Toutes les pages du site Prov"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>Naviguer dans le site</a><button type="button" class="print-btn" onclick="window.print()" title="Imprimer cette page ou l’enregistrer en PDF"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer</button></div><div class="kicker">Les matchs en Provence</div>
 <div class="hero-title"><h1>Prov, les matchs de tir <em>en Provence</em></h1><img class="hero-logo" src="img/matchs-en-provence-logo.png" alt="Matchs en Provence" width="260" height="146"></div>
-<p class="maj" style="font-size:.85rem;color:var(--mut,#5a6676);margin:.2rem 0 .6rem"><time datetime="2026-12-12">Mis à jour le 12 décembre 2026</time></p>
+<p class="maj" style="font-size:.85rem;color:var(--mut,#5a6676);margin:.2rem 0 .6rem"><time datetime="2026-12-23">Mis à jour le 23 décembre 2026</time></p>
 <p class="lead">Avec la ligue de tir de Provence et ses clubs, Matchs en Provence met en commun le calendrier, le classement et la mise en valeur des tireurs de la région.</p>
 
-<nav class="somm" aria-label="Sommaire"><p class="somm-t">Sommaire</p><ul><li><a href="resultats.html">Résultats</a><span> — Tous les matchs, triés par date</span></li><li><a href="match-salon-2026.html">Salon</a><span> — Le Challenge National ISSF du CT Salonais</span></li><li><a href="match-apt-2026.html">Apt</a><span> — Les tournois APT 2026</span></li><li><a href="match-departemental-13-2026.html">Dptx 13</a><span> — Le match départemental 13 (pistolet, carabine et para-tir 10 m)</span></li><li><a href="match-sat-2026.html">Avignon</a><span> — Le match de la Société Avignonnaise de Tir</span></li><li><a href="match-arbalete-rgx-2026.html">Arbalète Rgx</a><span> — Le Championnat Régional Arbalète Field</span></li><li><a href="match-pertuis-2026.html">Pertuis</a><span> — Les résultats du Challenge Pertuisien 2026</span></li><li><a href="classements.html">Classements</a><span> — Tireurs, finale, plan de tir, assiduité et clubs</span></li><li><a href="a-propos.html">À propos</a><span> — Le projet Matchs en Provence et ses partenaires</span></li><li><a href="c-est-nouveau.html">C’est nouveau</a><span> — Les nouveautés du site</span></li><li><a href="#sites">Tous nos sites</a><span> — Aussi chez MonTirSportif</span></li></ul></nav></div>
+<nav class="somm" aria-label="Sommaire"><p class="somm-t">Sommaire</p><ul><li><a href="#resultats">Résultats</a><span> — Match par match, du plus récent au plus ancien</span></li><li><a href="#classements">Classements</a><span> — Tireurs, finale, plan de tir, assiduité et clubs</span></li><li><a href="#sites">Tous nos sites</a><span> — Aussi chez MonTirSportif</span></li><li><a href="a-propos.html">À propos</a><span> — Le projet Matchs en Provence et ses partenaires</span></li><li><a href="c-est-nouveau.html">C’est nouveau</a><span> — Les nouveautés du site</span></li><li><a href="plan-du-site.html">Plan du site</a><span> — Toutes les pages du site Prov</span></li></ul></nav></div>
 </div>
 
+
+<style>#accueil .tuiles{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}#accueil .tuiles .tile{--t:var(--acc)}#accueil .tuiles .tu-date{font-size:.85rem;font-weight:600;color:var(--mut)}#accueil .tuiles .tu-tout{background:var(--acc);border-color:var(--acc)}#accueil .tuiles .tu-tout b,#accueil .tuiles .tu-tout small{color:#fff}@media(max-width:520px){#accueil .tuiles{grid-template-columns:1fr 1fr;gap:.6rem}#accueil .tuiles .tile{padding:.8rem}}</style>
+<section id="resultats"><div class="kicker">Match par match</div><h2>Les résultats</h2>
+<div class="tiles tuiles" id="tuiles-resultats"><a class="tile tu-tout" href="resultats.html"><b>Tous les résultats</b><small>Tous les matchs sur une page, avec la recherche d’un tireur</small></a></div>
+</section>
+
+<section id="classements"><div class="kicker" id="saison-classements">La saison</div><h2>Les classements</h2>
+<div class="tiles tuiles"><a class="tile" href="classements.html#cl-classement"><b>Classement des tireurs</b><small>Par discipline et par catégorie</small></a><a class="tile" href="classements.html#cl-finale"><b>Finale</b><small>Les tireurs éligibles</small></a><a class="tile" href="classements.html#cl-plan"><b>Plan de tir</b><small>Les séries de la finale</small></a><a class="tile" href="classements.html#as-classement"><b>Assiduité des tireurs</b><small>Le nombre de matchs disputés</small></a><a class="tile" href="classements.html#as-clubs"><b>Participations des clubs</b><small>Tireurs et participations par club</small></a><a class="tile" href="classements.html#cl-principe"><b>Comment lire les classements</b><small>Les règles</small></a></div>
+</section>
 
 <section id="sites"><div class="kicker">Aussi chez MonTirSportif</div><h2>Tous nos sites</h2>
 <p>MonTirSportif, ce sont des sites complémentaires, gratuits et sans publicité, pour tous les tireurs, les jeunes, les entraîneurs et les clubs.</p>
@@ -70,5 +79,6 @@
 <script src="js/listen.js?v=20261223"></script>
 <script src="js/mts-ref.js?v=20261223saison"></script>
 <script src="js/calendrier.js?v=20261221p"></script>
+<script src="js/accueil.js?v=20261223tuiles"></script>
 </body>
 </html>
