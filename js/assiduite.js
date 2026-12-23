@@ -63,6 +63,11 @@
     var fReset = document.getElementById('as-reset');
     var nb = document.getElementById('as-nb');
 
+    /* les 10 premiers (et leurs ex æquo, tant que cela tient en 20 lignes), la suite se déplie à la demande ; tout est affiché pendant une recherche.
+       L'impression et les PDF restent complets (styles .replie / .suite de la page). */
+    var TOP = 10, ouvert = false;
+    function libPlus(n) { return ouvert ? 'Réduire aux ' + TOP + ' premiers ▲' : n > 1 ? 'Voir les ' + n + ' suivants ▼' : 'Voir le suivant ▼'; }
+
     function renderTireurs() {
       var q = fNom ? norm(fNom.value) : '';
       var rows = list.filter(function (t) { return !q || norm(t.nom + ' ' + t.prenom).indexOf(q) >= 0; });
@@ -70,24 +75,37 @@
         box.innerHTML = '<p class="tip">Le classement se remplira au fil des matchs.</p>';
         return;
       }
-      if (nb) nb.textContent = rows.length + ' tireur' + (rows.length > 1 ? 's' : '') + ' affiché' + (rows.length > 1 ? 's' : '');
+      if (nb) nb.textContent = rows.length + ' tireur' + (rows.length > 1 ? 's' : '') + ' au classement';
       if (!rows.length) {
         box.innerHTML = '<p class="apt-note">Aucun tireur ne correspond à cette recherche.</p>';
         return;
       }
-      var h = '<div class="apt-table-wrap"><table class="apt"><thead><tr>' +
+      var coupe = TOP;
+      if (list.length > TOP) { while (coupe < list.length && list[coupe].n === list[TOP - 1].n) coupe++; if (coupe > 2 * TOP) coupe = TOP; }
+      var suite = q ? 0 : Math.max(0, rows.length - coupe), vus = 0;
+      var h = '<div class="apt-table-wrap"><table class="apt' + (suite && !ouvert ? ' replie' : '') + '" id="as-table"><thead><tr>' +
         '<th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th><th scope="col">Matchs</th>' +
         '</tr></thead><tbody>';
       var rank = 0, prev = null;
       list.forEach(function (t, i) {
         if (t.n !== prev) { rank = i + 1; prev = t.n; }
         if (rows.indexOf(t) < 0) return;
-        h += '<tr><td>' + rank + '</td><td>' + esc(nameOf(t)) + '</td><td>' + esc(t.club) + '</td>' +
+        vus++;
+        h += '<tr' + (suite && vus > coupe ? ' class="suite"' : '') + '><td>' + rank + '</td><td>' + esc(nameOf(t)) + '</td><td>' + esc(t.club) + '</td>' +
           '<td class="ass-n"><button type="button" class="ass-tir-btn ass-match-btn" data-t="' + i + '" aria-haspopup="dialog" title="Voir la liste des matchs">' + t.n + '</button></td></tr>';
       });
-      h += '</tbody></table></div>';
+      h += '</tbody></table></div>' + (suite ? '<p class="cl-plus"><button type="button" class="apt-btn-sec" data-n="' + suite + '" aria-controls="as-table" aria-expanded="' + ouvert + '">' + libPlus(suite) + '</button></p>' : '');
       box.innerHTML = h;
     }
+
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('.cl-plus button'); if (!b) return;
+      var avant = b.getBoundingClientRect().top;
+      ouvert = !ouvert;
+      document.getElementById('as-table').classList.toggle('replie', !ouvert);
+      b.setAttribute('aria-expanded', String(ouvert)); b.textContent = libPlus(+b.getAttribute('data-n'));
+      if (!ouvert) window.scrollBy(0, b.getBoundingClientRect().top - avant);  /* en repliant, le bouton reste sous le doigt */
+    });
 
     /* fenêtre : liste des matchs d'un tireur, ouverte en touchant son nombre de matchs */
     var mdlg = document.createElement('dialog');
