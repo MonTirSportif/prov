@@ -4,7 +4,6 @@
 (function () {
   var box = document.getElementById('tous-matchs');
   if (!box) return;
-  var PAS = 1000;  /* la base renvoie au plus 1000 lignes à la fois */
   var REF = null, M = [], OUVERTS = {};
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -29,12 +28,8 @@
     return nb === 1 ? deb + ' et ' + j(f) + ' ' + mo(f) + ' ' + an : 'du ' + deb + ' au ' + j(f) + ' ' + mo(f) + ' ' + an;
   }
 
-  function lireTout(debut, acc) {
-    return window.MTS_SB.get('resultats_publics?select=nom,prenom,club,discipline,categorie,tournoi,serie_1,serie_2,serie_3,serie_4,serie_5,serie_6,serie_7,serie_8,total,ligue' +
-      '&total=not.is.null&order=tournoi,discipline,categorie,nom,prenom,total,serie_1,serie_2&limit=' + PAS + '&offset=' + debut).then(function (l) {
-      acc = acc.concat(l);
-      return l.length < PAS ? acc : lireTout(debut + PAS, acc);
-    });
+  function lireTout() {
+    return window.MTS_SB.getTout('resultats_publics?select=nom,prenom,club,discipline,categorie,tournoi,serie_1,serie_2,serie_3,serie_4,serie_5,serie_6,serie_7,serie_8,total,ligue&total=not.is.null');
   }
 
   function preparer(lignes) {
@@ -128,6 +123,6 @@
     rendre();
   }
 
-  Promise.all([window.mtsRef(), lireTout(0, [])]).then(function (r) { REF = r[0]; start(preparer(r[1])); })
+  Promise.all([window.mtsRef(), lireTout()]).then(function (r) { REF = r[0]; start(preparer(r[1])); })
     .catch(function () { box.innerHTML = '<p class="apt-note">Résultats indisponibles pour le moment.</p>'; });
 })();

@@ -121,7 +121,7 @@
     render();
   }
 
-  Promise.all([window.mtsRef(), window.MTS_SB.get(URL.replace(window.MTS_SB.BASE, '')),
+  Promise.all([window.mtsRef(), window.MTS_SB.getTout(URL.replace(window.MTS_SB.BASE, '')),
       window.MTS_SB.get('reglages?select=cle,valeur&cle=in.(finale_matchs_min,finale_places)').catch(function () { return []; })])
     .then(function (r) {
       REF = r[0];

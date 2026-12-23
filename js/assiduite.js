@@ -185,7 +185,7 @@
   }
   }
 
-  Promise.all([window.mtsRef(), window.MTS_SB.get(URL.replace(window.MTS_SB.BASE, ''))])
+  Promise.all([window.mtsRef(), window.MTS_SB.getTout(URL.replace(window.MTS_SB.BASE, ''))])
     .then(function (r) { run(build(r[1], r[0])); })
     .catch(function () {
       var b = document.getElementById('assiduite-list'); if (b) b.innerHTML = '<p class="apt-note">Résultats indisponibles pour le moment.</p>';

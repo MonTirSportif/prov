@@ -7,8 +7,21 @@
   var KEY = 'sb_publishable_K7MWp9iGclMyA-8Yn6VYOg_p5vDq3f7';
   var BASE = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/';
   function get(q) { return fetch(BASE + q, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  /* La base renvoie au plus 1000 lignes par lecture : getTout lit page par page jusqu'au bout.
+     Tri sur toutes les colonnes demandées, pour ne sauter ni répéter aucune ligne entre deux pages. */
+  var PAS = 1000;
+  function getTout(q) {
+    var ordre = '&order=' + /[?&]select=([^&]+)/.exec(q)[1];
+    function suite(debut, acc) {
+      return get(q + ordre + '&limit=' + PAS + '&offset=' + debut).then(function (l) {
+        acc = acc.concat(l);
+        return l.length < PAS ? acc : suite(debut + PAS, acc);
+      });
+    }
+    return suite(0, []);
+  }
   var P = null;
-  window.MTS_SB = { KEY: KEY, BASE: BASE, get: get };
+  window.MTS_SB = { KEY: KEY, BASE: BASE, get: get, getTout: getTout };
   window.mtsRef = function () {
     if (P) return P;
     P = Promise.all([
