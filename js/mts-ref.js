@@ -165,6 +165,28 @@
       }
     }, function () {});
   }
-  function pret() { remplir(); saisons(); }
+  /* Classements provisoires : <section data-provisoire> reçoit la mention tant qu'un match qualificatif de la saison
+     (matchs.qualificatif) reste à disputer ou attend ses résultats (matchs.page vide). Elle disparaît toute seule ensuite. */
+  function provisoire() {
+    var z = document.querySelectorAll('[data-provisoire]');
+    if (!z.length) return;
+    window.mtsRef().then(function (R) {
+      var n = new Date(), auj = n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2);
+      function fin(m) { return m.date_fin || m.date_debut; }
+      var r = R.matchsSaison.filter(function (m) { return m.qualificatif && !m.annule && (fin(m) >= auj || !m.page); }).sort(function (a, b) { return fin(a) < fin(b) ? -1 : 1; });
+      if (!r.length) return;
+      var m = r[r.length - 1], d = new Date(fin(m) + 'T12:00:00'), le = (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      var t = fin(m) >= auj ? 'Classement provisoire jusqu’au ' + le + '. Dernier match qualificatif : ' + m.titre + (m.ville ? ', à ' + m.ville : '') + '.'
+        : 'Classement provisoire, en attente des résultats du dernier match qualificatif : ' + m.titre + (m.ville ? ', à ' + m.ville : '') + '.';
+      window.mtsProvisoire = t;
+      Array.prototype.forEach.call(z, function (s) {
+        var h = s.querySelector('h2'); if (!h) return;
+        h.insertAdjacentHTML('beforeend', ' <span class="prov-badge">provisoire</span>');
+        var p = document.createElement('p'); p.className = 'prov-note'; p.textContent = t;
+        h.parentNode.insertBefore(p, h.nextSibling);
+      });
+    }, function () {});
+  }
+  function pret() { remplir(); saisons(); provisoire(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pret); else pret();
 })();

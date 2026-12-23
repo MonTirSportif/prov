@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-23-calpart';
+var VERSION = 'mts-prov-2026-12-23-prov';
 var PRECACHE = [
   "./",
   "index.html",
@@ -23,15 +23,15 @@ var PRECACHE = [
   "podiums-arbalete.html",
   "js/podiums-arbalete.js?v=20261223arb",
   "js/podiums.js?v=20261223liens",
-  "js/podiums-pdf.js?v=20261223logo",
+  "js/podiums-pdf.js?v=20261223prov",
   "js/accueil.js?v=20261223rappel",
   "js/resultats-tous.js?v=20261223rgx2",
-  "js/mts-ref.js?v=20261223clubfin",
+  "js/mts-ref.js?v=20261223prov",
   "js/resultats.js?v=20261223clublogo2",
   "js/classement.js?v=20261223pdclub",
   "js/assiduite.js?v=20261223pdclub",
   "js/plan-tir.js?v=20261223trois",
-  "js/pdf-liste.js?v=20261223clubpdf",
+  "js/pdf-liste.js?v=20261223prov",
   "img/apt-logo.png",
   "img/pertuis-logo.png",
   "img/avignon-logo.png",
@@ -42,7 +42,7 @@ var PRECACHE = [
   "img/aubagne-logo.png",
   "offline.html",
   "css/site.css?v=20261221menu",
-  "css/prov.css?v=20261223clublogo2",
+  "css/prov.css?v=20261223prov",
   "fonts/barlow-condensed-latin-600-normal.woff2",
   "fonts/barlow-condensed-latin-700-normal.woff2",
   "fonts/inter-latin-400-normal.woff2",

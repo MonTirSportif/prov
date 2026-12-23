@@ -80,3 +80,7 @@ body.pdf-complet abbr.club-ab{text-decoration:none}
 .apt-hero .apt-club img{display:block;width:auto;height:auto;max-width:170px;max-height:155px;margin:0 auto;padding:.4rem;background:#fff;border-radius:12px;box-sizing:border-box}
 .apt-hero .apt-club .apt-ext{display:block;font-size:.875rem;line-height:1.3;margin-top:.3rem;text-align:center}
 .apt-hero .apt-club~div{flex:1 1 300px}
+/* classements provisoires (js/mts-ref.js) */
+.prov-badge{display:inline-block;margin-left:.4rem;padding:.1rem .55rem;border-radius:99px;background:#fff3cd;color:#7a5a00;font-size:.8rem;font-weight:600;border:1px solid #e6c65c}
+h2 .prov-badge{font-family:Inter,system-ui,sans-serif;font-size:.85rem;line-height:1.5;letter-spacing:0;vertical-align:middle}
+.prov-note{margin:.2rem 0 .8rem;padding:.5rem .8rem;border-left:5px solid #ffcf33;border-radius:8px;background:#fff8dd;color:#1b2430;font-size:.95rem}

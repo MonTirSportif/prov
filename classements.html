@@ -31,7 +31,7 @@
 <meta name="twitter:image" content="https://prov.montirsportif.com/img/partage/matchs-en-provence.jpg">
 <link rel="preload" href="https://pistol.montirsportif.com/fonts/luciole-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css?v=20261221menu">
-<link rel="stylesheet" href="css/prov.css?v=20261223clublogo2">
+<link rel="stylesheet" href="css/prov.css?v=20261223prov">
 <link rel="stylesheet" href="https://pistol.montirsportif.com/css/mts-commun.css">
 <style>.home-tools{margin:0 0 1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.home-tools .print-btn{margin-left:0;display:inline-flex;text-decoration:none}.nav-site-btn{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:600}@media print{.home-tools{display:none}}</style>
 <style>
@@ -213,7 +213,7 @@
   <p id="nb" class="apt-note" aria-live="polite"></p>
 </form>
 </div>
-<section id="cl-classement"><div class="kicker">Par discipline et par catégorie</div><h2>Classement des tireurs</h2>
+<section id="cl-classement" data-provisoire><div class="kicker">Par discipline et par catégorie</div><h2>Classement des tireurs</h2>
 <div class="fin-tools"><a class="print-btn" href="podiums.html#p-tireurs" title="Voir les podiums : classement des tireurs">Podiums</a><button type="button" class="print-btn" data-pdf="cl-classement" data-name="classement-tireurs" title="Générer le PDF du classement">PDF</button><button type="button" class="print-btn" data-share="cl-classement" title="Partager le lien du classement">Partager le lien</button></div>
 <p class="apt-note"><b class="rg-leg">En rouge</b>, sous le rang : le nombre de matchs qualificatifs (hors régional). Sous le total : la moyenne.</p>
 <p class="apt-note">Le total additionne les <b><span data-retenus>4</span> meilleurs scores</b><span data-exc-ret> (2 en vitesse)</span>, régional compris : ils sont <b class="cl-leg-ret">en gras</b>. Les scores <s>barrés</s> ne sont pas retenus. <b>NQ</b> : non qualifié, moins de <span data-finale-min>4</span> matchs qualificatifs<span data-exc-min> (2 en vitesse)</span>.</p>
@@ -221,7 +221,7 @@
 <p class="apt-note">Classement calculé à partir des résultats publiés des matchs de Provence. Une erreur&nbsp;? <a href="mailto:contact@MonTirSportif.fr?subject=Prov%20-%20classement">écrivez-nous</a>.</p>
 </section>
 
-<section id="cl-finale"><div class="kicker">Les tireurs éligibles</div><h2>Finale</h2>
+<section id="cl-finale" data-provisoire><div class="kicker">Les tireurs éligibles</div><h2>Finale</h2>
 <div class="fin-tools"><a class="print-btn" href="podiums.html#p-finale" title="Voir les podiums : la finale">Podiums</a><button type="button" class="print-btn" data-pdf="cl-finale" data-name="tireurs-eligibles-finale" title="Générer le PDF de la liste des tireurs éligibles">PDF</button><button type="button" class="print-btn" data-share="cl-finale" title="Partager le lien de la liste des tireurs éligibles">Partager le lien</button></div>
 <p class="apt-note">Sont éligibles à la finale les tireurs qui ont disputé au moins <b><span data-finale-min>4</span> matchs qualificatifs</b> de Provence dans une même discipline. Le championnat régional ne compte pas dans ces matchs. Ils sont classés entre eux, par discipline et par catégorie, selon le total de leurs meilleurs scores, régional compris. Les filtres ci-dessus s’appliquent aussi ici.</p>
 <p class="apt-note">Seuls les premiers de chaque catégorie sont en finale : <b><span data-finale-places>8 au maximum</span></b>. Les autres, en grisé, sont repêchables en cas de désistement d’un finaliste. Le trait rouge sépare les finalistes des repêchables. Seules les disciplines affichées ci-dessous ont une finale.</p>
@@ -232,7 +232,7 @@
 
 <section id="cl-plan"><div class="kicker">Les séries de la finale</div><h2>Plan de tir</h2><div class="fin-tools"><button type="button" class="print-btn" data-pdf="cl-plan" data-name="plan-de-tir" title="Générer le PDF du plan de tir">PDF</button><button type="button" class="print-btn" data-share="cl-plan" title="Partager le lien du plan de tir">Partager le lien</button></div><p class="apt-note"><span class="prov-badge">provisoire</span> Ce plan de tir est une proposition, il peut encore changer. La pastille (1, 2, 3) ou le chiffre entre parenthèses est le rang du tireur dans sa catégorie.</p><div id="plan-tir"><p class="apt-note">Chargement…</p></div></section>
 
-<section id="as-classement"><div class="kicker">Nombre de matchs disputés</div><h2>Assiduité des tireurs</h2>
+<section id="as-classement" data-provisoire><div class="kicker">Nombre de matchs disputés</div><h2>Assiduité des tireurs</h2>
 <div class="fin-tools"><a class="print-btn" href="podiums.html#p-assiduite" title="Voir les podiums : assiduité des tireurs">Podiums</a><button type="button" class="print-btn" data-share="as-classement" title="Partager le lien : assiduité des tireurs">Partager le lien</button></div>
 <p class="apt-note">Les tireurs sont classés par nombre de matchs disputés. Touchez le nombre de matchs d’un tireur pour en voir la liste. Voir aussi l’<a href="#as-categories">assiduité par catégorie</a>.</p>
 <form class="apt-recherche" id="as-form" data-pdf-zone="#as-classement" data-pdf-titre="Classement par assiduité" role="search" aria-label="Rechercher un tireur dans l’assiduité" onsubmit="return false">
@@ -243,7 +243,7 @@
 <div id="assiduite-list"><noscript><p class="tip">Le classement nécessite JavaScript.</p></noscript></div>
 </section>
 
-<section id="as-categories"><div class="kicker">Nombre de matchs disputés</div><h2>Assiduité par catégorie</h2>
+<section id="as-categories" data-provisoire><div class="kicker">Nombre de matchs disputés</div><h2>Assiduité par catégorie</h2>
 <div class="fin-tools"><a class="print-btn" href="podiums.html#p-categories" title="Voir les podiums : assiduité par catégorie">Podiums</a><button type="button" class="print-btn" data-share="as-categories" title="Partager le lien : assiduité par catégorie">Partager le lien</button></div>
 <p class="apt-note">Dans chaque catégorie, les tireurs sont classés par nombre de matchs disputés. Touchez le nombre de matchs d’un tireur pour en voir la liste.</p>
 <form class="apt-recherche" id="ag-form" data-pdf-zone="#as-categories" data-pdf-titre="Assiduité par catégorie" role="search" aria-label="Rechercher un tireur dans l’assiduité par catégorie" onsubmit="return false">
@@ -256,7 +256,7 @@
 <div id="assiduite-cat"></div>
 </section>
 
-<section id="as-clubs"><div class="kicker">Classement par club</div><h2>Participations des clubs</h2>
+<section id="as-clubs" data-provisoire><div class="kicker">Classement par club</div><h2>Participations des clubs</h2>
 <div class="fin-tools"><a class="print-btn" href="podiums.html#p-clubs" title="Voir les podiums : participations des clubs">Podiums</a><button type="button" class="print-btn" data-share="as-clubs" title="Partager le lien : participations des clubs">Partager le lien</button></div>
 <p class="ass-note">Une participation est un tireur d’un club qui a pris part à un match. Un tireur compte une fois par match, même s’il a tiré dans deux armes. La colonne « Hors départementaux » ne compte pas les matchs départementaux ; c’est elle qui donne le rang. Touchez un nombre encadré pour voir le détail : les tireurs du club, ou ses participations match par match.</p>
 <form class="apt-recherche" id="ac-form" data-pdf-zone="#as-clubs" data-pdf-titre="Participations des clubs" aria-label="Imprimer ou partager les participations des clubs" onsubmit="return false">
@@ -346,10 +346,10 @@ montre();addEventListener("load",function(){cale();setTimeout(cale,300);});setTi
 <script src="js/nav.js?v=20261223cal" defer></script>
 <script src="js/search.js?v=20261221nav" data-base=""></script>
 <script src="js/listen.js?v=20261223"></script>
-<script src="js/mts-ref.js?v=20261223clubfin"></script>
+<script src="js/mts-ref.js?v=20261223prov"></script>
 <script src="js/classement.js?v=20261223pdclub"></script>
 <script src="js/assiduite.js?v=20261223pdclub"></script>
 <script src="js/plan-tir.js?v=20261223trois"></script>
-<script src="js/pdf-liste.js?v=20261223clubpdf"></script>
+<script src="js/pdf-liste.js?v=20261223prov"></script>
 </body>
 </html>

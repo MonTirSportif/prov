@@ -35,9 +35,9 @@
           }) };
         }) });
       });
-      P.push({ titre: net(z.closest('section').querySelector('h2').textContent), groupes: groupes });
+      P.push({ titre: net(z.closest('section').querySelector('h2').firstChild.textContent), groupes: groupes });
     });
-    return { titre: barre.getAttribute('data-titre') || 'Les podiums de Provence', saison: barre.getAttribute('data-soustitre') || (nom ? net(nom.textContent) : ''), parties: P };
+    return { titre: barre.getAttribute('data-titre') || 'Les podiums de Provence', saison: barre.getAttribute('data-soustitre') || (nom ? net(nom.textContent) : ''), prov: window.mtsProvisoire ? window.mtsProvisoire.replace('Classement provisoire', 'Classements provisoires') : '', parties: P };
   }
 
   /* ---- dessin ---- */
@@ -119,9 +119,10 @@
     var tx = M;
     if (logo) { var lh = 17, lw = lh * logo.w / logo.h; doc.addImage(logo.data, 'PNG', M, y, lw, lh, 'logo', 'FAST'); tx = M + lw + 5; }
     noir(); police(true, 17); doc.text(D.titre, tx, y + 6.5);
-    police(true, 11); encre(200, 16, 46); doc.text(D.saison, tx, y + 12);
+    police(true, 11); encre(200, 16, 46); doc.text(D.saison + (D.prov ? ' · provisoire' : ''), tx, y + 12);
     police(false, 9); encre(90, 102, 118); doc.text('Au ' + new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er '), tx, y + 16.5);
     y += 22;
+    if (D.prov) { police(false, 9); noir(); var pl = doc.splitTextToSize(D.prov, W); doc.text(pl, M, y + 1); y += pl.length * 4 + 2; }
 
     D.parties.forEach(function (p) {
       var debut = true;

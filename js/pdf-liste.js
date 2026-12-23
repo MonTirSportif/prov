@@ -59,7 +59,8 @@
     if (mode !== 'simple' && form && form.pdfExtra) blocks = blocks.concat(form.pdfExtra());
     var lo = document.querySelector('.ligue-only');
     var note = form && form.getAttribute('data-pdf-note');
-    return { title: title, note: note || '', kpis: kpis, blocks: blocks, url: location.href.split('#')[0], mode: mode, ligue: lo ? clean(lo.textContent) : '' };
+    var prov = window.mtsProvisoire || '';  /* classements provisoires (js/mts-ref.js) */
+    return { title: title + (prov ? ' (provisoire)' : ''), note: [prov, note].filter(Boolean).join(' '), kpis: kpis, blocks: blocks, url: location.href.split('#')[0], mode: mode, ligue: lo ? clean(lo.textContent) : '' };
   }
 
   var SITE = 'https://prov.montirsportif.com/';
