@@ -44,7 +44,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     'match-pertuis-2026.html': ['Pertuis 26', 'resultats.html'],
     'match-apt-2026.html': ['Apt 26', 'resultats.html'],
     'match-sat-2026.html': ['Avignon 26', 'resultats.html'],
-    'match-departemental-13-2026.html': ['Dptx 26', 'resultats.html'],
+    'match-departemental-13-2026.html': ['Dptx 13', 'resultats.html'],
     'match-rognac-2026.html': ['Rognac 26', 'resultats.html'],
     'match-vitrolles-2026.html': ['Vitrolles 26', 'resultats.html'],
     'match-aix-2026.html': ['Aix 26', 'resultats.html'],
