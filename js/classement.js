@@ -1,7 +1,7 @@
 /* MonTirSportif – site Prov : classement sportif des tireurs.
    Lit tous les résultats publiés (vue resultats_publics de la base Matchs en Provence),
    puis classe les tireurs par discipline et par catégorie (disciplines et catégories lues dans la base) sur le total de leurs scores de la saison
-   (à égalité : meilleur score). Colonnes : un score par match, total, moyenne ; le nombre de matchs est entre parenthèses après le rang. */
+   (à égalité : meilleur score). Colonnes : un score par match, total, moyenne ; le nombre de matchs est sous le rang, en rouge. */
 (function () {
   var KEY = 'sb_publishable_K7MWp9iGclMyA-8Yn6VYOg_p5vDq3f7';
   var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,discipline,categorie,tournoi,total&ligue=eq.PRO&total=gt.0';
@@ -132,7 +132,7 @@
             '<th scope="col">Total</th><th scope="col">Moyenne</th></tr></thead><tbody>';
           vis.forEach(function (t) {
             var cls = fin ? (t.pos <= places(w, c) ? 'fin-in' + (t.rang <= 3 ? ' podium' : '') : 'fin-rep') + (t.pos === places(w, c) + 1 ? ' fin-sep' : '') : (t.rang <= 3 ? 'podium' : 'suite');
-            out += '<tr class="' + cls + '"><td>' + window.mtsRang(t.rang) + ' <span class="rg-n" title="' + t.n + (t.n > 1 ? ' matchs disputés' : ' match disputé') + '">(' + t.n + ')</span></td><td>' + esc(nameOf(t)) + '</td><td class="club">' + window.mtsClub(t.club) + '</td>' +
+            out += '<tr class="' + cls + '"><td>' + window.mtsRang(t.rang) + '<span class="sr-only"> – </span><span class="rg-n" title="' + t.n + (t.n > 1 ? ' matchs disputés' : ' match disputé') + '">' + t.n + '<span class="sr-only"> match' + (t.n > 1 ? 's' : '') + '</span></span></td><td>' + esc(nameOf(t)) + '</td><td class="club">' + window.mtsClub(t.club) + '</td>' +
               tw.map(function (x) { return t.sc[x] == null ? '<td class="vide">–</td>' : '<td>' + fmt(t.sc[x], dec) + '</td>'; }).join('') +
               '<td class="tot best">' + fmt(t.tot, dec) + '</td><td>' + fmt(t.moy, dec) + '</td></tr>';
           });

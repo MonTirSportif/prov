@@ -88,7 +88,8 @@
   table.apt td:nth-child(n+4),table.apt th:nth-child(n+4){white-space:nowrap}
   table.apt tr td.best{font-weight:700}
   #cl-classement table.apt,#cl-finale table.apt{min-width:0}
-  .rg-n{color:var(--mut,#5a6676)}
+  .rg-leg{color:var(--rouge,#c8102e)}
+  .rg-n{display:block;margin-top:.15rem;color:var(--rouge,#c8102e);font-weight:700;line-height:1.2}
   table.apt td.vide{color:var(--mut,#5a6676)}
   .cl-regles{margin:.4rem 0 0;padding-left:1.2rem}
   .cl-regles li{margin:.25rem 0}
@@ -177,7 +178,7 @@
 </div>
 <section id="cl-classement"><div class="kicker">Par discipline et par catégorie</div><h2>Classement des tireurs</h2>
 <div class="fin-tools"><button type="button" class="print-btn" data-pdf="cl-classement" data-name="classement-tireurs" title="Générer le PDF du classement">PDF</button><button type="button" class="print-btn" data-share="cl-classement" title="Partager le lien du classement">Partager le lien</button></div>
-<p class="apt-note">Entre parenthèses après le rang : le nombre de matchs disputés.</p>
+<p class="apt-note"><b class="rg-leg">En rouge</b>, sous le rang : le nombre de matchs disputés.</p>
 <div id="tables"><p class="apt-note">Chargement du classement…</p></div>
 <p class="apt-note">Classement calculé à partir des résultats publiés des matchs de Provence. Une erreur&nbsp;? <a href="mailto:contact@MonTirSportif.fr?subject=Prov%20-%20classement">écrivez-nous</a>.</p>
 </section>
@@ -215,7 +216,7 @@
 <ul class="cl-regles">
 <li>Les tireurs sont classés <b>par discipline</b> (<span data-disc-liste>Carabine 10 m (104), Pistolet 10 m (100), Pistolet standard 10 m (103) et Pistolet vitesse 5 cibles 10 m (102)</span>) et <b>par catégorie</b>, comme sur les feuilles de résultats des matchs.</li>
 <li>Le rang se fait sur le <b>total</b> des scores obtenus dans l’ensemble des matchs de Provence de la saison. En cas d’égalité, le meilleur score passe devant.</li>
-<li>Le nombre <b>entre parenthèses</b> après le rang est le nombre de matchs disputés : « 1 (5) » veut dire premier, avec 5 matchs. Le tableau donne aussi la moyenne et le score de chaque match ; un match où personne de la catégorie n’a tiré n’est pas affiché.</li>
+<li>Le nombre <b>en rouge, sous le rang</b>, est le nombre de matchs disputés. Le tableau donne aussi la moyenne et le score de chaque match ; un match où personne de la catégorie n’a tiré n’est pas affiché.</li>
 <li>Les catégories ne tirent pas toutes le même nombre de plombs : les scores ne se comparent qu’à l’intérieur d’une même catégorie.</li>
 <li>Pour être <b>éligible à la finale</b>, il faut avoir disputé au moins <span data-finale-min>4</span> matchs dans une même discipline (voir la <a href="#cl-finale">finale</a>).</li>
 </ul>
@@ -254,7 +255,7 @@ montre();addEventListener("load",function(){cale();setTimeout(cale,300);});setTi
 <script src="js/search.js?v=20261221nav" data-base=""></script>
 <script src="js/listen.js?v=20261223"></script>
 <script src="js/mts-ref.js?v=20261223rgx2"></script>
-<script src="js/classement.js?v=20261223cols"></script>
+<script src="js/classement.js?v=20261223sous"></script>
 <script src="js/assiduite.js?v=20261223clubs2"></script>
 <script src="js/plan-tir.js?v=20261223trois"></script>
 <script src="js/pdf-liste.js?v=20261223classements"></script>
