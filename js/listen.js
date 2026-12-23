@@ -85,8 +85,7 @@
     try { var sv = localStorage.getItem('mts-lis-rate'); if (sv) { sel.value = sv; rate = parseFloat(sv) || 1; } } catch (e) {}
     sel.addEventListener('change', function () { rate = parseFloat(sel.value) || 1; try { localStorage.setItem('mts-lis-rate', sel.value); } catch (e) {} if (state === 'play') { synth.cancel(); speakNext(); } });
     ctl.appendChild(pauseBtn); ctl.appendChild(stopBtn); ctl.appendChild(sel);
-    var bt = document.createElement('span'); bt.className = 'lis-bt'; bt.textContent = 'Pour une écoute confortable, essayez avec une enceinte Bluetooth.';
-    wrap.appendChild(btn); wrap.appendChild(ctl); wrap.appendChild(bt);
+    wrap.appendChild(btn); wrap.appendChild(ctl);
     setUI();
     return wrap;
   }
