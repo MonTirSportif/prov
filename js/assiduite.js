@@ -159,7 +159,12 @@
     if (!cl.length) {
       clubBox.innerHTML = '<p class="tip">Le classement par club se remplira au fil des matchs.</p>';
     } else {
-      var hc = '<div class="apt-table-wrap"><table class="apt"><thead><tr>' +
+      /* les 10 premiers clubs (et leurs ex æquo, tant que cela tient en 20 lignes), la suite à la demande */
+      var CTOP = 10, cOuvert = false, cCoupe = CTOP;
+      if (cl.length > CTOP) { while (cCoupe < cl.length && cl[cCoupe].partsHd === cl[CTOP - 1].partsHd) cCoupe++; if (cCoupe > 2 * CTOP) cCoupe = CTOP; }
+      var cSuite = Math.max(0, cl.length - cCoupe);
+      var cLib = function () { return cOuvert ? 'Réduire aux ' + CTOP + ' premiers ▲' : cSuite > 1 ? 'Voir les ' + cSuite + ' suivants ▼' : 'Voir le suivant ▼'; };
+      var hc = '<div class="apt-table-wrap"><table class="apt' + (cSuite ? ' replie' : '') + '" id="as-clubs-table"><thead><tr>' +
         '<th scope="col">Rang</th><th scope="col">Club</th><th scope="col">Tireurs</th><th scope="col">Participations</th><th scope="col">Hors départementaux</th>' +
         '</tr></thead><tbody>';
       var rk = 0, pv = null;
@@ -168,11 +173,12 @@
         var nomClub = SITES[c.key]
           ? '<a href="' + esc(SITES[c.key]) + '" target="_blank" rel="noopener">' + esc(c.name) + ' ↗</a>'
           : esc(c.name);
-        hc += '<tr><td>' + rk + '</td><td>' + nomClub + '</td>' +
+        hc += '<tr' + (i >= cCoupe ? ' class="suite"' : '') + '><td>' + rk + '</td><td>' + nomClub + '</td>' +
           '<td class="ass-n"><button type="button" class="ass-tir-btn" data-club="' + i + '" aria-haspopup="dialog" title="Voir la liste des tireurs">' + c.tireurs.length + '</button></td>' +
           '<td class="ass-n">' + c.parts + '</td><td class="ass-n">' + c.partsHd + '</td></tr>';
       });
       hc += '</tbody></table></div>' +
+        (cSuite ? '<p class="cl-plus"><button type="button" class="apt-btn-sec" aria-controls="as-clubs-table" aria-expanded="false">' + cLib() + '</button></p>' : '') +
         '<dialog class="ass-dlg" id="ass-dlg" aria-labelledby="ass-dlg-t">' +
         '<div class="ass-dlg-head"><h3 id="ass-dlg-t"></h3><button type="button" class="ass-dlg-x" aria-label="Fermer">×</button></div>' +
         '<ul class="ass-dlg-list" id="ass-dlg-l"></ul></dialog>';
@@ -182,6 +188,15 @@
       var dt = document.getElementById('ass-dlg-t');
       var dl = document.getElementById('ass-dlg-l');
       clubBox.addEventListener('click', function (e) {
+        var p = e.target.closest('.cl-plus button');
+        if (p) {
+          var avant = p.getBoundingClientRect().top;
+          cOuvert = !cOuvert;
+          document.getElementById('as-clubs-table').classList.toggle('replie', !cOuvert);
+          p.setAttribute('aria-expanded', String(cOuvert)); p.textContent = cLib();
+          if (!cOuvert) window.scrollBy(0, p.getBoundingClientRect().top - avant);
+          return;
+        }
         var b = e.target.closest('button.ass-tir-btn');
         if (!b) return;
         var c = cl[+b.dataset.club];
