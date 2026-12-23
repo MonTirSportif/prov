@@ -30,7 +30,7 @@
             return { bas: net(e.querySelector('em').textContent), qui: Array.prototype.map.call(e.querySelectorAll('.pdm-qui b'), function (b) {
               var s = b.nextElementSibling && b.nextElementSibling.tagName === 'SPAN' ? b.nextElementSibling : null, a = s && s.querySelector('small');
               var ab = a ? net(a.textContent) : '', l2 = s ? net(s.textContent) : '';
-              return { l1: net(b.textContent), l2: ab ? net(l2.slice(0, l2.length - ab.length)) : l2, ab: ab };
+              return { l1: net(b.textContent), club: b.className === 'pdm-club', l2: ab ? net(l2.slice(0, l2.length - ab.length)) : l2, ab: ab };
             }) };
           }) };
         }) });
@@ -65,9 +65,9 @@
         if (!m) return null;
         var h = [];
         m.qui.forEach(function (q, i) {
-          police(true, 8.5); lignes(q.l1, lw).forEach(function (t, k) { h.push({ g: 1, t: t, sep: i && !k }); });
+          police(!q.club, 8.5); lignes(q.l1, lw).forEach(function (t, k) { h.push({ g: 1, club: q.club, t: t, sep: i && !k }); });
           if (!q.l2 && !q.ab) return;
-          police(true, 8); var wa = q.ab ? doc.getTextWidth(q.ab) : 0;
+          police(false, 8); var wa = q.ab ? doc.getTextWidth(q.ab) : 0;
           police(false, 8.5); var ls = q.l2 ? lignes(q.l2, lw) : [''];
           ls.forEach(function (t, k) {
             var der = k === ls.length - 1, tient = der && wa && doc.getTextWidth(t + ' ') + wa <= lw;
@@ -75,7 +75,7 @@
             if (der && wa && !tient) h.push({ g: 0, t: '', ab: q.ab });
           });
         });
-        police(true, 7.5);
+        police(false, 7.5);
         return { h: h, b: lignes(m.bas, lw), hh: h.reduce(function (s, x) { return s + LH + (x.sep ? 1.2 : 0); }, 0) };
       });
       /* hauteur des marches : assez pour le nom du club, en gardant 1 > 2 > 3 */
@@ -98,15 +98,15 @@
         l.h.forEach(function (t) {
           if (t.sep) yy += 1.2;
           yy += LH;
-          if (t.g) { police(true, 8.5); doc.text(t.t, cx, yy - .9, { align: 'center' }); return; }
+          if (t.g) { police(!t.club, 8.5); doc.text(t.t, cx, yy - .9, { align: 'center' }); return; }
           police(false, 8.5); var w1 = doc.getTextWidth(t.t + (t.t && t.ab ? ' ' : ''));
-          police(true, 8); var w2 = t.ab ? doc.getTextWidth(t.ab) : 0, xx = cx - (w1 + w2) / 2;
+          police(false, 8); var w2 = t.ab ? doc.getTextWidth(t.ab) : 0, xx = cx - (w1 + w2) / 2;
           if (t.ab) doc.text(t.ab, xx + w1, yy - .9);
           police(false, 8.5); if (t.t) doc.text(t.t, xx, yy - .9);
         });
         var hb = 6 + l.b.length * 3.1, yb = ym + (c.hm[n] - hb) / 2;
         police(true, 16); doc.text(String(n), cx, yb + 5, { align: 'center' });
-        police(true, 7.5); l.b.forEach(function (t, i) { doc.text(t, cx, yb + 8.6 + i * 3.1, { align: 'center' }); });
+        police(false, 7.5); l.b.forEach(function (t, i) { doc.text(t, cx, yb + 8.6 + i * 3.1, { align: 'center' }); });
       });
     }
 

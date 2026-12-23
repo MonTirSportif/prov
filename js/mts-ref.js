@@ -84,7 +84,7 @@
       var n = i + 1, ex = g.length > 1;
       dit.push((n === 1 ? '1er' : n + 'e') + (ex ? ' ex æquo' : '') + ' : ' + g.map(function (x) { return [x.l1, x.l2, x.club && (x.l1 ? '(' + x.club + ')' : x.club)].filter(Boolean).join(' '); }).join(', '));
       return '<div class="pdm-' + n + '"><div class="pdm-qui">' + g.map(function (x) {
-        if (!x.l1) return ex ? '<b>' + window.mtsClub(x.club) + '</b>' : '';
+        if (!x.l1) return ex ? '<b class="pdm-club">' + window.mtsClub(x.club) + '</b>' : '';
         return '<b>' + escH(x.l1) + '</b><span>' + escH(x.l2 || '') + (ex && x.club ? ' <small>' + window.mtsClub(x.club) + '</small>' : '') + '</span>';
       }).join('') + '</div><div class="pdm-m"><i>' + n + '</i><em>' + (ex ? 'ex æquo' : escH(g[0].club || '')) + '</em></div></div>';
     }).join('');
