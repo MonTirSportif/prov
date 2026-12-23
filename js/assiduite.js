@@ -4,7 +4,7 @@
    Pour un club : une participation = un tireur qui a pris part à un match sous ce club. */
 (function () {
   var KEY = 'sb_publishable_K7MWp9iGclMyA-8Yn6VYOg_p5vDq3f7';
-  var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,discipline,tournoi&ligue=eq.PRO&total=gt.0';
+  var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,discipline,categorie,tournoi&ligue=eq.PRO&total=gt.0';
 
   /* Une ligne par tireur, par arme et par match : les résultats viennent de la base,
      la date et le titre du match de la table matchs (clé : nom du tournoi). */
@@ -13,12 +13,13 @@
     dbRows.forEach(function (r) {
       var m = REF.match[r.tournoi];
       if (!m || m.saison !== REF.saison.code || m.classement === false) return;  /* match exclu des classements (colonne classement de la table matchs) */
-      ROWS.push({ match: m.titre, date: m.date_debut, fin: m.date_fin || '', dep: m.niveau === 'departemental', nom: r.nom, prenom: r.prenom, club: r.club, arme: REF.discLib(r.discipline) });
+      ROWS.push({ match: m.titre, date: m.date_debut, fin: m.date_fin || '', dep: m.niveau === 'departemental', nom: r.nom, prenom: r.prenom, club: r.club, arme: REF.discLib(r.discipline), cat: r.categorie || 'Autre',
+        para: /^Para-tir/.test((REF.disc[r.discipline] || {}).description || '') });
     });
     return ROWS;
   }
 
-  function run(ROWS, CLUBS) {
+  function run(ROWS, CLUBS, REF) {
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); }
@@ -43,8 +44,9 @@
     var byKey = {};
     ROWS.forEach(function (r) {
       var key = norm(r.nom + ' ' + r.prenom);
-      var t = byKey[key] || (byKey[key] = { nom: r.nom, prenom: r.prenom, club: r.club, matchs: {} });
+      var t = byKey[key] || (byKey[key] = { nom: r.nom, prenom: r.prenom, club: r.club, matchs: {}, cats: {} });
       var mk = r.date + '|' + r.match;
+      var kc = (r.para ? 'p|' : 'a|') + r.cat; (t.cats[kc] = t.cats[kc] || {})[mk] = 1;
       var m = t.matchs[mk] || (t.matchs[mk] = { match: r.match, date: r.date, fin: r.fin || '', armes: [] });
       if (r.arme && m.armes.indexOf(r.arme) < 0) m.armes.push(r.arme);
     });
@@ -53,7 +55,11 @@
       var t = byKey[k];
       var ms = Object.keys(t.matchs).map(function (mk) { return t.matchs[mk]; })
         .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
-      return { nom: t.nom, prenom: t.prenom, club: t.club, matchs: ms, n: ms.length };
+      /* une seule catégorie par tireur : celle de ses résultats hors para-tir (où tout le monde est en Seniors 1),
+         à défaut celle du para-tir ; s'il en a plusieurs, celle du plus grand nombre de matchs */
+      var cc = Object.keys(t.cats), hors = cc.filter(function (c) { return c.charAt(0) === 'a'; });
+      var cat = (hors.length ? hors : cc).sort(function (a, b) { return Object.keys(t.cats[b]).length - Object.keys(t.cats[a]).length || a.localeCompare(b); })[0].slice(2);
+      return { nom: t.nom, prenom: t.prenom, club: t.club, matchs: ms, n: ms.length, cat: cat };
     });
     list.sort(function (a, b) {
       return b.n - a.n || a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr');
@@ -98,6 +104,52 @@
       box.innerHTML = h;
     }
 
+    /* ---- le même classement, catégorie par catégorie : les 3 premiers (et leurs ex æquo, tant que cela tient en 10 lignes), la suite à la demande ---- */
+    var catBox = document.getElementById('assiduite-cat'), fCat = document.getElementById('as-cat'), CO = {}, CATS = [];
+    function catNom(c) { return (REF.cat[c] || c) + (REF.cat[c] && REF.cat[c] !== c ? ' · ' + c : ''); }
+    function libCat(n, o) { return o ? 'Réduire aux 3 premiers ▲' : n > 1 ? 'Voir les ' + n + ' suivants ▼' : 'Voir le suivant ▼'; }
+    if (catBox) {
+      CATS = REF.catOrdre.slice(); list.forEach(function (t) { if (CATS.indexOf(t.cat) < 0) CATS.push(t.cat); });
+      CATS = CATS.filter(function (c) { return list.some(function (t) { return t.cat === c; }); });
+      if (fCat) CATS.forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = catNom(c); fCat.appendChild(o); });
+      catBox.addEventListener('click', function (e) {
+        var b = e.target.closest('.cl-plus button'); if (!b) return;
+        var c = b.getAttribute('data-c'), avant = b.getBoundingClientRect().top;
+        CO[c] = !CO[c];
+        document.getElementById(b.getAttribute('aria-controls')).classList.toggle('replie', !CO[c]);
+        b.setAttribute('aria-expanded', String(CO[c])); b.textContent = libCat(+b.getAttribute('data-n'), CO[c]);
+        b.setAttribute('aria-label', b.textContent.replace(/ [▲▼]$/, '') + ' : ' + catNom(c));
+        if (!CO[c]) window.scrollBy(0, b.getBoundingClientRect().top - avant);
+      });
+    }
+    function renderCat() {
+      if (!catBox) return;
+      var q = fNom ? norm(fNom.value) : '', c0 = fCat ? fCat.value : '';
+      box.hidden = !!c0;  /* une catégorie choisie : seul son classement s'affiche */
+      var h = '', vus = 0;
+      CATS.forEach(function (c) {
+        if (c0 && c !== c0) return;
+        var g = list.filter(function (t) { return t.cat === c; }), rank = 0, prev = null, lignes = '', coupe = 3, k = 0;
+        while (coupe < g.length && g[coupe].n === g[2].n) coupe++;
+        if (coupe > 10) coupe = 3;
+        var suite = q ? 0 : Math.max(0, g.length - coupe), id = 'as-cat-' + c.replace(/[^\w-]/g, '_');
+        g.forEach(function (t, i) {
+          if (t.n !== prev) { rank = i + 1; prev = t.n; }
+          if (q && norm(t.nom + ' ' + t.prenom).indexOf(q) < 0) return;
+          k++;
+          lignes += '<tr class="' + (rank <= 3 ? 'podium' : '') + (suite && k > coupe ? ' suite' : '') + '"><td>' + window.mtsRang(rank) + '</td><td>' + esc(nameOf(t)) + '</td><td>' + window.mtsClub(t.club) + '</td>' +
+            '<td class="ass-n"><button type="button" class="ass-tir-btn ass-match-btn" data-t="' + list.indexOf(t) + '" aria-haspopup="dialog" title="Voir la liste des matchs">' + t.n + '</button></td></tr>';
+        });
+        if (!k) return;
+        vus += k;
+        h += '<div class="apt-bloc"><h4 class="apt-cat">' + esc(catNom(c)) + '</h4><span class="apt-note">' + g.length + ' tireur' + (g.length > 1 ? 's' : '') + '</span></div>' +
+          '<div class="apt-table-wrap"><table class="apt' + (suite && !CO[c] ? ' replie' : '') + '" id="' + esc(id) + '"><thead><tr><th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th><th scope="col">Matchs</th></tr></thead><tbody>' + lignes + '</tbody></table></div>' +
+          (suite ? '<p class="cl-plus"><button type="button" class="apt-btn-sec" data-c="' + esc(c) + '" data-n="' + suite + '" aria-controls="' + esc(id) + '" aria-expanded="' + !!CO[c] + '" aria-label="' + esc(libCat(suite, CO[c]).replace(/ [▲▼]$/, '') + ' : ' + catNom(c)) + '">' + libCat(suite, CO[c]) + '</button></p>' : '');
+      });
+      catBox.innerHTML = h ? '<h3 id="as-par-categorie">Assiduité par catégorie</h3>' + h : c0 ? '<p class="apt-note">Aucun tireur ne correspond à cette recherche.</p>' : '';
+      if (nb && c0) nb.textContent = vus + ' tireur' + (vus > 1 ? 's' : '') + ' au classement';
+    }
+
     box.addEventListener('click', function (e) {
       var b = e.target.closest('.cl-plus button'); if (!b) return;
       var avant = b.getBoundingClientRect().top;
@@ -112,7 +164,7 @@
     mdlg.className = 'ass-dlg'; mdlg.id = 'ass-mdlg'; mdlg.setAttribute('aria-labelledby', 'ass-mdlg-t');
     mdlg.innerHTML = '<div class="ass-dlg-head"><h3 id="ass-mdlg-t"></h3><button type="button" class="ass-dlg-x" aria-label="Fermer">×</button></div><ul class="ass-dlg-list ass-list" id="ass-mdlg-l"></ul>';
     document.body.appendChild(mdlg);
-    box.addEventListener('click', function (e) {
+    [box, catBox].forEach(function (z) { if (z) z.addEventListener('click', function (e) {
       var bt = e.target.closest('button.ass-match-btn'); if (!bt) return;
       var t = list[+bt.dataset.t];
       document.getElementById('ass-mdlg-t').textContent = nameOf(t) + ' – ' + t.n + ' match' + (t.n > 1 ? 's' : '');
@@ -121,13 +173,15 @@
           (m.armes.length ? ' <span class="ass-armes">· ' + esc(m.armes.join(', ')) + '</span>' : '') + '</li>';
       }).join('');
       if (mdlg.showModal) mdlg.showModal(); else mdlg.setAttribute('open', '');
-    });
+    }); });
     mdlg.querySelector('.ass-dlg-x').addEventListener('click', function () { mdlg.close(); });
     mdlg.addEventListener('click', function (e) { if (e.target === mdlg) mdlg.close(); });
 
-    if (fNom) fNom.addEventListener('input', renderTireurs);
-    if (fReset) fReset.addEventListener('click', function () { if (fNom) fNom.value = ''; renderTireurs(); });
-    renderTireurs();
+    function rendre() { renderTireurs(); renderCat(); }
+    if (fNom) fNom.addEventListener('input', rendre);
+    if (fCat) fCat.addEventListener('change', rendre);
+    if (fReset) fReset.addEventListener('click', function () { if (fNom) fNom.value = ''; if (fCat) fCat.value = ''; rendre(); });
+    rendre();
   }
 
   /* ---- Par club ---- */
@@ -214,7 +268,7 @@
 
   Promise.all([window.mtsRef(), window.MTS_SB.getTout(URL.replace(window.MTS_SB.BASE, '')),
       window.MTS_SB.get('clubs?select=nom,site&site=not.is.null').catch(function () { return []; })])
-    .then(function (r) { run(build(r[1], r[0]), r[2]); })
+    .then(function (r) { run(build(r[1], r[0]), r[2], r[0]); })
     .catch(function () {
       var b = document.getElementById('assiduite-list'); if (b) b.innerHTML = '<p class="apt-note">Résultats indisponibles pour le moment.</p>';
     });

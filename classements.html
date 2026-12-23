@@ -123,6 +123,7 @@
   .cl-regles{margin:.4rem 0 0;padding-left:1.2rem}
   .cl-regles li{margin:.25rem 0}
   .cl-plus{margin:.5rem 0 0}
+  #as-par-categorie{margin:2.2rem 0 0;font-size:1.5rem}
   .fg-tag{font-size:.85rem;font-weight:600;padding:.15rem .6rem;border-radius:99px;background:var(--jaune);color:#1b2430}
   table.apt.fg{min-width:0}
   table.apt.fg th:first-child,table.apt.fg td:first-child{width:auto;text-align:left!important;white-space:normal;padding-left:.55rem}
@@ -225,13 +226,15 @@
 
 <section id="as-classement"><div class="kicker">Nombre de matchs disputés</div><h2>Assiduité des tireurs</h2>
 <div class="fin-tools"><button type="button" class="print-btn" data-share="as-classement" title="Partager le lien : assiduité des tireurs">Partager le lien</button></div>
-<p class="apt-note">Les tireurs sont classés par nombre de matchs disputés. Touchez le nombre de matchs d’un tireur pour en voir la liste.</p>
+<p class="apt-note">Les tireurs sont classés par nombre de matchs disputés. Touchez le nombre de matchs d’un tireur pour en voir la liste. Le classement général est suivi d’un <b>classement par catégorie</b>.</p>
 <form class="apt-recherche" id="as-form" data-pdf-zone="#as-classement,#as-clubs" data-pdf-titre="Classement par assiduité" role="search" aria-label="Rechercher un tireur dans l’assiduité" onsubmit="return false">
   <div class="apt-champ"><label for="as-nom">Nom ou prénom</label><input id="as-nom" type="search" autocomplete="off"></div>
+  <div class="apt-champ"><label for="as-cat">Catégorie</label><select id="as-cat"><option value="">Toutes les catégories</option></select></div>
   <div class="apt-actions"><button type="button" id="as-reset" class="apt-btn-sec">Réinitialiser</button></div>
   <p id="as-nb" class="apt-note" aria-live="polite"></p>
 </form>
 <div id="assiduite-list"><noscript><p class="tip">Le classement nécessite JavaScript.</p></noscript></div>
+<div id="assiduite-cat"></div>
 </section>
 
 <section id="as-clubs"><div class="kicker">Classement par club</div><h2>Participations des clubs</h2>
@@ -285,7 +288,7 @@ montre();addEventListener("load",function(){cale();setTimeout(cale,300);});setTi
 <script src="js/listen.js?v=20261223"></script>
 <script src="js/mts-ref.js?v=20261223rgx2"></script>
 <script src="js/classement.js?v=20261223simple"></script>
-<script src="js/assiduite.js?v=20261223clubs2"></script>
+<script src="js/assiduite.js?v=20261223cat"></script>
 <script src="js/plan-tir.js?v=20261223trois"></script>
 <script src="js/pdf-liste.js?v=20261223simple"></script>
 </body>
