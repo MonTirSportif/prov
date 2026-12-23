@@ -1,7 +1,7 @@
 /* MonTirSportif – site Prov : classement sportif des tireurs.
    Lit tous les résultats publiés (vue resultats_publics de la base Matchs en Provence),
    puis classe les tireurs par discipline et par catégorie (disciplines et catégories lues dans la base) sur le total de leurs scores de la saison
-   (à égalité : meilleur score). Colonnes : un score par match, total, moyenne, nombre de matchs. */
+   (à égalité : meilleur score). Colonnes : un score par match, total, moyenne ; le nombre de matchs est entre parenthèses après le rang. */
 (function () {
   var KEY = 'sb_publishable_K7MWp9iGclMyA-8Yn6VYOg_p5vDq3f7';
   var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,discipline,categorie,tournoi,total&ligue=eq.PRO&total=gt.0';
@@ -127,14 +127,14 @@
           var dec = group.some(function (t) { return Object.keys(t.sc).some(function (x) { return t.sc[x] % 1; }); });
           var cle = w + '|' + c, suite = fin || q || club !== 'Tous' ? 0 : vis.filter(function (t) { return t.rang > 3; }).length, id = 'cl-t-' + (w + '-' + c).replace(/[^\w-]/g, '_');
           out += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(LABEL[c] || c) + (LABEL[c] && LABEL[c] !== c ? ' · ' + esc(c) : '') + '</h3><h4 class="apt-arme">' + esc(dNom(w)) + '</h4>' + (fin && groupeDe(w, c) && groupeDe(w, c).categories.length > 1 ? ' <span class="fg-tag">Finale ' + esc(groupeDe(w, c).nom) + '</span>' : '') + '</div>' +
-            '<div class="apt-table-wrap"><table class="apt' + (suite && !OUVERTS[cle] ? ' replie' : '') + '"' + (suite ? ' id="' + esc(id) + '"' : '') + '><thead><tr><th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th>' +
+            '<div class="apt-table-wrap"><table class="apt' + (suite && !OUVERTS[cle] ? ' replie' : '') + '"' + (suite ? ' id="' + esc(id) + '"' : '') + '><thead><tr><th scope="col">Rang<span class="sr-only"> (matchs)</span></th><th scope="col">Tireur</th><th scope="col">Club</th>' +
             tw.map(function (x) { return '<th scope="col">' + esc(court(x)) + '</th>'; }).join('') +
-            '<th scope="col">Total</th><th scope="col">Moyenne</th><th scope="col">Matchs</th></tr></thead><tbody>';
+            '<th scope="col">Total</th><th scope="col">Moyenne</th></tr></thead><tbody>';
           vis.forEach(function (t) {
             var cls = fin ? (t.pos <= places(w, c) ? 'fin-in' + (t.rang <= 3 ? ' podium' : '') : 'fin-rep') + (t.pos === places(w, c) + 1 ? ' fin-sep' : '') : (t.rang <= 3 ? 'podium' : 'suite');
-            out += '<tr class="' + cls + '"><td>' + window.mtsRang(t.rang) + '</td><td>' + esc(nameOf(t)) + '</td><td class="club">' + window.mtsClub(t.club) + '</td>' +
+            out += '<tr class="' + cls + '"><td>' + window.mtsRang(t.rang) + ' <span class="rg-n" title="' + t.n + (t.n > 1 ? ' matchs disputés' : ' match disputé') + '">(' + t.n + ')</span></td><td>' + esc(nameOf(t)) + '</td><td class="club">' + window.mtsClub(t.club) + '</td>' +
               tw.map(function (x) { return t.sc[x] == null ? '<td class="vide">–</td>' : '<td>' + fmt(t.sc[x], dec) + '</td>'; }).join('') +
-              '<td class="tot best">' + fmt(t.tot, dec) + '</td><td>' + fmt(t.moy, dec) + '</td><td>' + t.n + '</td></tr>';
+              '<td class="tot best">' + fmt(t.tot, dec) + '</td><td>' + fmt(t.moy, dec) + '</td></tr>';
           });
           out += '</tbody></table></div>' + (suite ? '<p class="cl-plus"><button type="button" class="apt-btn-sec" data-cle="' + esc(cle) + '" data-n="' + suite + '" aria-controls="' + esc(id) + '" aria-expanded="' + (OUVERTS[cle] ? 'true' : 'false') + '" aria-label="' + esc(libPlus(suite, OUVERTS[cle]).replace(/ [▲▼]$/, '') + ' : ' + (LABEL[c] || c) + ', ' + dNom(w)) + '">' + libPlus(suite, OUVERTS[cle]) + '</button></p>' : '');
         });
