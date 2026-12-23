@@ -19,8 +19,7 @@
     });
     box.innerHTML = out;
   }
-  var go = window.mtsRef ? window.mtsRef() : Promise.resolve();
-  go.then(function () { return window.MTS_SB.get('plan_tir?select=*&order=plan.asc,ordre.asc'); })
+  window.mtsRef().then(function (R) { return window.MTS_SB.get('plan_tir?select=*&saison=eq.' + encodeURIComponent(R.saison.code) + '&order=plan.asc,ordre.asc'); })
     .then(fill)
     .catch(function () { box.innerHTML = '<p class="apt-note">Plan de tir indisponible pour le moment.</p>'; });
 })();

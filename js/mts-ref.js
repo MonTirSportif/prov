@@ -1,6 +1,7 @@
 /* MonTirSportif – site Prov : référentiels lus dans la base (disciplines et catégories).
    window.mtsRef() renvoie une promesse { disc: {code: {nom, libelle, description}}, discOrdre: [codes],
-   cat: {code: libellé}, catOrdre: [codes], matchs: [ … ], match: {tournoi: { … }} }.
+   cat: {code: libellé}, catOrdre: [codes], matchs: [ … ], match: {tournoi: { … }},
+   saisons: [ … ], saison: { la saison affichée }, matchsSaison: [ ses matchs ] }.
    disc[code].libelle = « nom (code) », par ex. « Carabine 10 m (104) ».
    Rien n'est écrit en dur : la base fait foi. */
 (function () {
@@ -27,8 +28,13 @@
     P = Promise.all([
       get('disciplines?select=code,nom,description&order=code'),
       get('categories?select=code,libelle,sexe,naissance_min,naissance_max'),
-      get('matchs?select=*&order=date_debut')
+      get('matchs?select=*&order=date_debut'),
+      get('saisons?select=code,nom,courante,finale_matchs_min,finale_places&order=ordre')
     ]).then(function (r) {
+      /* saison affichée : celle de l'adresse (?saison=code), sinon la saison courante de la base */
+      var sais = r[3], voulue = (/[?&]saison=([^&#]+)/.exec(location.search) || [])[1];
+      voulue = voulue && decodeURIComponent(voulue);
+      var S = sais.filter(function (s) { return s.code === voulue; })[0] || sais.filter(function (s) { return s.courante; })[0] || sais[0];
       var disc = {}, discOrdre = [];
       /* disciplines dans l'ordre de leur code (100, 102, 103, 104, 171…) */
       r[0].sort(function (a, b) { return a.code.localeCompare(b.code); })
@@ -42,12 +48,13 @@
       var match = {};
       r[2].forEach(function (m) { match[m.tournoi] = m; });
       return { disc: disc, discOrdre: discOrdre, cat: cat, catOrdre: catOrdre, matchs: r[2], match: match,
+        saisons: sais, saison: S, matchsSaison: r[2].filter(function (m) { return m.saison === S.code; }),
         discLib: function (c) { return (disc[c] && disc[c].libelle) || c; } };
     });
     return P;
   };
 
-  /* Textes des pages : <span data-disc-liste> (toutes les disciplines) et
+  /* Textes des pages : <span data-disc-liste> (toutes les disciplines de la saison affichée) et
      <span data-disc-tournoi="nom du tournoi"> (celles d'un match) sont remplis depuis la base. */
   function liste(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1]; }
   function remplir() {
@@ -57,10 +64,41 @@
       Array.prototype.forEach.call(els, function (el) {
         var codes = el.hasAttribute('data-disc-tournoi')
           ? ((R.match[el.getAttribute('data-disc-tournoi')] || {}).disciplines || []).slice().sort(function (x, y) { return String(x).localeCompare(String(y)); })
-          : R.discOrdre;
+          : R.discOrdre.filter(function (d) { return R.matchsSaison.some(function (m) { return (m.disciplines || []).indexOf(d) >= 0; }); });
         if (codes.length) el.textContent = liste(codes.map(R.discLib));
       });
     }, function () {});
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', remplir); else remplir();
+  /* Pages à saisons (Résultats, Classements) : <nav data-saisons> reçoit le choix de la saison,
+     [data-saison-nom] le nom de la saison. Une saison sans match affiche un message à la place des tableaux. */
+  function saisons() {
+    var nav = document.querySelector('[data-saisons]');
+    if (!nav) return;
+    window.mtsRef().then(function (R) {
+      var S = R.saison, main = document.querySelector('main');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-saison-nom]'), function (e) { e.textContent = S.nom; });
+      document.title = document.title.replace(' – ', ' – ' + S.nom + ' – ');
+      /* titre des PDF : avec la saison */
+      Array.prototype.forEach.call(document.querySelectorAll('form.apt-recherche'), function (f) {
+        f.setAttribute('data-pdf-titre', (f.getAttribute('data-pdf-titre') || document.querySelector('h1').textContent) + ' – ' + S.nom);
+      });
+      nav.innerHTML = '';
+      R.saisons.forEach(function (s) {
+        var a = document.createElement('a'), n = R.matchs.filter(function (m) { return m.saison === s.code; }).length;
+        a.href = location.pathname.split('/').pop() + '?saison=' + encodeURIComponent(s.code);
+        a.textContent = s.nom + (n ? '' : ' (à venir)');
+        if (s === S) a.setAttribute('aria-current', 'page');
+        nav.appendChild(a);
+      });
+      nav.hidden = R.saisons.length < 2;
+      if (!R.matchsSaison.length) {
+        main.classList.add('saison-vide');
+        var p = document.createElement('p'); p.className = 'saison-msg'; p.setAttribute('role', 'status');
+        p.textContent = 'La ' + S.nom.charAt(0).toLowerCase() + S.nom.slice(1) + ' n’a pas encore de match. Les résultats et les classements apparaîtront ici dès le premier match.';
+        nav.parentNode.insertBefore(p, nav.nextSibling);
+      }
+    }, function () {});
+  }
+  function pret() { remplir(); saisons(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pret); else pret();
 })();

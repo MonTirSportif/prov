@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-23-clubs';
+var VERSION = 'mts-prov-2026-12-23-saisons';
 var PRECACHE = [
   "./",
   "index.html",
@@ -14,12 +14,12 @@ var PRECACHE = [
   "match-arbalete-rgx-2026.html",
   "resultats.html",
   "classements.html",
-  "js/resultats-tous.js?v=20261223tout",
-  "js/mts-ref.js?v=20261223tout",
+  "js/resultats-tous.js?v=20261223saison",
+  "js/mts-ref.js?v=20261223saison",
   "js/resultats.js?v=20261222disc",
-  "js/classement.js?v=20261223tout",
-  "js/assiduite.js?v=20261223clubs",
-  "js/plan-tir.js?v=20261222plan",
+  "js/classement.js?v=20261223saison",
+  "js/assiduite.js?v=20261223saison",
+  "js/plan-tir.js?v=20261223saison",
   "js/pdf-liste.js?v=20261223classements",
   "img/apt-logo.png",
   "offline.html",

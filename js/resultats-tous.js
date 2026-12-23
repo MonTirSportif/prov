@@ -1,4 +1,4 @@
-/* MonTirSportif – site Prov : page « Résultats » (tous les matchs, triés par date).
+/* MonTirSportif – site Prov : page « Résultats » (tous les matchs d'une saison, triés par date).
    Matchs, résultats, disciplines et catégories sont lus dans la base (js/mts-ref.js) :
    un match ajouté dans la base, avec ses résultats, apparaît ici sans toucher à la page. */
 (function () {
@@ -123,6 +123,6 @@
     rendre();
   }
 
-  Promise.all([window.mtsRef(), lireTout()]).then(function (r) { REF = r[0]; start(preparer(r[1])); })
+  Promise.all([window.mtsRef(), lireTout()]).then(function (r) { REF = r[0]; start(preparer(r[1].filter(function (x) { var m = REF.match[x.tournoi]; return m && m.saison === REF.saison.code; }))); })
     .catch(function () { box.innerHTML = '<p class="apt-note">Résultats indisponibles pour le moment.</p>'; });
 })();
