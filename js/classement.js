@@ -122,8 +122,8 @@
           var vis = group.filter(function (t) { return (club === 'Tous' || t.club === club) && (!q || norm(t.nom + ' ' + t.prenom).indexOf(q) >= 0); });
           if (!vis.length) return;
           shown += vis.length;
-          /* matchs où cette discipline a été tirée, et décimales ou non */
-          var tw = tournois.filter(function (x) { return L.some(function (t) { return t.disc === w && t.sc[x] != null; }); });
+          /* seulement les matchs où au moins un tireur de ce tableau (discipline et catégorie) a participé, et décimales ou non */
+          var tw = tournois.filter(function (x) { return group.some(function (t) { return t.sc[x] != null; }); });
           var dec = group.some(function (t) { return Object.keys(t.sc).some(function (x) { return t.sc[x] % 1; }); });
           var cle = w + '|' + c, suite = fin || q || club !== 'Tous' ? 0 : vis.filter(function (t) { return t.rang > 3; }).length, id = 'cl-t-' + (w + '-' + c).replace(/[^\w-]/g, '_');
           out += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(LABEL[c] || c) + (LABEL[c] && LABEL[c] !== c ? ' · ' + esc(c) : '') + '</h3><h4 class="apt-arme">' + esc(dNom(w)) + '</h4>' + (fin && groupeDe(w, c) && groupeDe(w, c).categories.length > 1 ? ' <span class="fg-tag">Finale ' + esc(groupeDe(w, c).nom) + '</span>' : '') + '</div>' +

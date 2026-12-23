@@ -87,6 +87,7 @@
   table.apt tr td{font-weight:400}
   table.apt td:nth-child(n+4),table.apt th:nth-child(n+4){white-space:nowrap}
   table.apt tr td.best{font-weight:700}
+  #cl-classement table.apt,#cl-finale table.apt{min-width:0}
   .rg-n{color:var(--mut,#5a6676)}
   table.apt td.vide{color:var(--mut,#5a6676)}
   .cl-regles{margin:.4rem 0 0;padding-left:1.2rem}
@@ -214,7 +215,7 @@
 <ul class="cl-regles">
 <li>Les tireurs sont classés <b>par discipline</b> (<span data-disc-liste>Carabine 10 m (104), Pistolet 10 m (100), Pistolet standard 10 m (103) et Pistolet vitesse 5 cibles 10 m (102)</span>) et <b>par catégorie</b>, comme sur les feuilles de résultats des matchs.</li>
 <li>Le rang se fait sur le <b>total</b> des scores obtenus dans l’ensemble des matchs de Provence de la saison. En cas d’égalité, le meilleur score passe devant.</li>
-<li>Le nombre <b>entre parenthèses</b> après le rang est le nombre de matchs disputés : « 1 (5) » veut dire premier, avec 5 matchs. Le tableau donne aussi le score de chaque match et la moyenne.</li>
+<li>Le nombre <b>entre parenthèses</b> après le rang est le nombre de matchs disputés : « 1 (5) » veut dire premier, avec 5 matchs. Le tableau donne aussi la moyenne et le score de chaque match ; un match où personne de la catégorie n’a tiré n’est pas affiché.</li>
 <li>Les catégories ne tirent pas toutes le même nombre de plombs : les scores ne se comparent qu’à l’intérieur d’une même catégorie.</li>
 <li>Pour être <b>éligible à la finale</b>, il faut avoir disputé au moins <span data-finale-min>4</span> matchs dans une même discipline (voir la <a href="#cl-finale">finale</a>).</li>
 </ul>
@@ -253,7 +254,7 @@ montre();addEventListener("load",function(){cale();setTimeout(cale,300);});setTi
 <script src="js/search.js?v=20261221nav" data-base=""></script>
 <script src="js/listen.js?v=20261223"></script>
 <script src="js/mts-ref.js?v=20261223rgx2"></script>
-<script src="js/classement.js?v=20261223rang"></script>
+<script src="js/classement.js?v=20261223cols"></script>
 <script src="js/assiduite.js?v=20261223clubs2"></script>
 <script src="js/plan-tir.js?v=20261223trois"></script>
 <script src="js/pdf-liste.js?v=20261223classements"></script>
