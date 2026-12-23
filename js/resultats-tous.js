@@ -98,7 +98,7 @@
       });
       box.innerHTML = '';
       vus.forEach(function (v) {
-        var m = v.x.m, d = document.createElement('details'); d.className = 'rm';
+        var m = v.x.m, d = document.createElement('details'); d.className = 'rm'; d.id = 'rm-' + M.indexOf(v.x);
         var ou = [m.ville, m.organisateur].filter(Boolean).join(' · ');
         d.innerHTML = '<summary><span class="rm-date"><time datetime="' + esc(m.date_debut) + '">' + esc(dates(m.date_debut, m.date_fin)) + '</time></span>' +
           '<h2 class="rm-titre">' + esc(m.titre) + '</h2>' + (ou ? '<span class="rm-ou">' + esc(ou) + '</span>' : '') +
@@ -118,6 +118,15 @@
     function tous() { return Array.prototype.slice.call(box.querySelectorAll('details.rm')); }
     function libelle() { var t = tous(); bTout.hidden = !t.length; bTout.textContent = t.every(function (d) { return d.open; }) ? 'Tout refermer' : 'Tout ouvrir'; }
     bTout.addEventListener('click', function () { var t = tous(), v = !t.every(function (d) { return d.open; }); t.forEach(function (d) { d.open = v; }); });
+    /* sommaire : un match par entrée, du plus récent au plus ancien ; il ouvre le match */
+    function sommaire() {
+      window.mtsSommaire(M.map(function (x, i) { return { m: x.m, i: i }; }).sort(function (a, b) { return b.m.date_debut.localeCompare(a.m.date_debut); }).map(function (x) { return ['rm-' + x.i, x.m.nom_court || x.m.titre]; }));
+    }
+    if (window.mtsSommaire) setTimeout(sommaire, 0); else addEventListener('load', function () { if (window.mtsSommaire) sommaire(); });
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('.somm a[href^="#rm-"],.sp-bar a[href^="#rm-"]'); if (!a) return;
+      var d = document.getElementById(a.getAttribute('href').slice(1)); if (d) d.open = true;
+    });
     form.addEventListener('input', rendre);
     form.addEventListener('submit', function (e) { e.preventDefault(); });
     el('f-reset').addEventListener('click', function () { form.reset(); OUVERTS = {}; rendre(); });

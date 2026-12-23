@@ -2,11 +2,10 @@
    Génère un PDF des tableaux affichés (filtres appliqués), puis propose :
    imprimer, enregistrer, partager (e-mail, WhatsApp… selon l’appareil). */
 (function () {
-  var LABEL_BTN = 'PDF et partage';
+  var ICO = window.MTS_ICO || function () { return ''; }, LABEL_BTN = ICO('pdf') + 'Partager le PDF';
   var css = '' +
     '.pdf-wrap{position:relative;display:inline-block}' +
-    '.pdf-btn{font:inherit;min-height:44px;padding:.4rem 1rem;border:2px solid var(--rouge,#c8102e);background:var(--rouge,#c8102e);color:#fff;border-radius:8px;cursor:pointer;font-weight:600}' +
-    '.pdf-btn:hover{filter:brightness(1.08)}' +
+    '.pdf-t{margin:.2rem .6rem .1rem;font-size:.85rem;color:var(--mut,#5a6676)}' +
     '.pdf-menu{position:absolute;z-index:50;top:calc(100% + .35rem);left:0;min-width:240px;background:var(--card,#fff);color:var(--txt,#1b2430);border:1px solid var(--line,#d5dbe3);border-radius:12px;box-shadow:0 8px 24px rgba(27,36,48,.14);padding:.35rem;display:flex;flex-direction:column}' +
     '.pdf-menu[hidden]{display:none}' +
     '.pdf-menu button{display:flex;align-items:center;gap:.55rem;padding:.5rem .6rem;border:0;background:none;border-radius:8px;font:inherit;font-size:.92rem;color:inherit;text-align:left;cursor:pointer}' +
@@ -181,7 +180,7 @@
     if (!reset || form.querySelector('.pdf-wrap')) return;
     var wrap = document.createElement('div'); wrap.className = 'pdf-wrap'; 
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pdf-btn';
-    btn.textContent = LABEL_BTN; btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = LABEL_BTN; btn.title = 'Créer le PDF des tableaux affichés, puis l’enregistrer ou l’envoyer'; btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
     var menu = document.createElement('div'); menu.className = 'pdf-menu'; menu.hidden = true; menu.setAttribute('role', 'menu');
     var msg = document.createElement('p'); msg.className = 'pdf-msg'; msg.hidden = true;
 
@@ -198,22 +197,23 @@
         .catch(function () { busy(false); say('Impossible de créer le PDF pour le moment.'); });
     }
 
+    menu.innerHTML = '<p class="pdf-t">Le fichier PDF des tableaux</p>';
     item('Enregistrer le PDF', function () { go(download); });
-    item('Partager (e-mail, WhatsApp…)', function () {
+    item('Envoyer le PDF dans une application…', function () {
       go(function (f) {
         if (canShareFile(f)) { navigator.share({ files: [f.file], title: f.title, text: f.title + '\n' + f.url }).catch(function () {}); return; }
         download(f); say('Le partage direct n’est pas disponible ici : le PDF a été téléchargé, joignez-le à votre message.');
         menu.hidden = false;
       });
     });
-    item('Envoyer par e-mail', function () {
+    item('E-mail (joindre le PDF)', function () {
       go(function (f) {
         if (canShareFile(f)) { navigator.share({ files: [f.file], title: f.title, text: f.title + '\n' + f.url }).catch(function () {}); return; }
         download(f);
         location.href = 'mailto:?subject=' + encodeURIComponent(f.title) + '&body=' + encodeURIComponent(f.title + '\n' + f.url + '\n\nLe PDF est joint.');
       });
     });
-    item('Envoyer par WhatsApp', function () {
+    item('WhatsApp (joindre le PDF)', function () {
       go(function (f) {
         if (canShareFile(f)) { navigator.share({ files: [f.file], title: f.title, text: f.title + '\n' + f.url }).catch(function () {}); return; }
         download(f);
@@ -227,7 +227,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     wrap.appendChild(btn); wrap.appendChild(menu);
     function direct(label, mode) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'apt-btn-sec'; b.textContent = label;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'apt-btn-sec'; b.innerHTML = ICO('imprimer') + label;
       b.addEventListener('click', function () {
         b.disabled = true;
         makeFile(mode, form).then(function (f) { b.disabled = false; printPdf(f); }, function () { b.disabled = false; alert('Impression impossible pour le moment.'); });

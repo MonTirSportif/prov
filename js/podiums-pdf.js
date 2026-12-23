@@ -224,7 +224,7 @@
     titre('Le fichier PDF');
     if (test) bouton('Envoyer le PDF dans une application…', function (f) { fermer(); appareil(f); });
     bouton('Enregistrer le PDF', function (f) { fermer(); enregistrer(f); });
-    titre('Le lien de la page');
+    titre('Le lien de la page (sans le PDF)');
     Array.prototype.forEach.call(document.querySelectorAll('.share-menu a'), function (a) { var c = a.cloneNode(true); c.removeAttribute('role'); c.addEventListener('click', fermer); menu.appendChild(c); });
   }
   bPar.addEventListener('click', function () {

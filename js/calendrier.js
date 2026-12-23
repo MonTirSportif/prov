@@ -96,7 +96,7 @@
       p || m.annule || clos ? '' : lien(m.inscription, 'S’inscrire').replace('<a ', '<a class="cal-b" '),
       p ? '' : lien(m.mandat, 'Voir le mandat'),
       p || m.annule ? '' : '<button type="button" class="ics" data-i="' + i + '">Ajouter à mon agenda</button>',
-      '<span class="cal-pw"><button type="button" class="ics part" data-i="' + i + '" aria-expanded="false" aria-label="' + esc('Partager : ' + m.titre) + '">Partager</button></span>'].filter(Boolean).join('');
+      '<span class="cal-pw"><button type="button" class="ics part" data-i="' + i + '" aria-expanded="false" aria-label="' + esc('Partager le lien : ' + m.titre) + '">' + (window.MTS_ICO ? window.MTS_ICO('lien') : '') + 'Partager le lien</button></span>'].filter(Boolean).join('');
     return '<article id="' + ancre(m) + '" class="match card' + (m.annule ? ' annule' : '') + (p ? ' passe' : '') + '"><div class="m-date" aria-hidden="true">' + pastille(m) + '</div>' +
       '<div class="m-body"><h4>' + esc(m.titre) + (m.annule ? ' <span class="niv niv-ann">Annulé</span>' : '') + (n ? ' <span class="niv ' + n[1] + '">' + n[0] + '</span>' : '') + '</h4>' +
       '<p class="m-when">' + quand(m) + '</p>' +

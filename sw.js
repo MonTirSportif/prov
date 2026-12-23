@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-23-prov';
+var VERSION = 'mts-prov-2026-12-23-harmo';
 var PRECACHE = [
   "./",
   "index.html",
@@ -19,19 +19,19 @@ var PRECACHE = [
   "classements.html",
   "podiums.html",
   "calendrier.html",
-  "js/calendrier.js?v=20261223part",
+  "js/calendrier.js?v=20261223harmo",
   "podiums-arbalete.html",
-  "js/podiums-arbalete.js?v=20261223arb",
+  "js/podiums-arbalete.js?v=20261223harmo",
   "js/podiums.js?v=20261223liens",
-  "js/podiums-pdf.js?v=20261223prov",
+  "js/podiums-pdf.js?v=20261223harmo",
   "js/accueil.js?v=20261223rappel",
-  "js/resultats-tous.js?v=20261223rgx2",
+  "js/resultats-tous.js?v=20261223harmo",
   "js/mts-ref.js?v=20261223prov",
-  "js/resultats.js?v=20261223clublogo2",
+  "js/resultats.js?v=20261223harmo",
   "js/classement.js?v=20261223pdclub",
   "js/assiduite.js?v=20261223pdclub",
   "js/plan-tir.js?v=20261223trois",
-  "js/pdf-liste.js?v=20261223prov",
+  "js/pdf-liste.js?v=20261223harmo",
   "img/apt-logo.png",
   "img/pertuis-logo.png",
   "img/avignon-logo.png",
@@ -41,8 +41,11 @@ var PRECACHE = [
   "img/salon-logo.png",
   "img/aubagne-logo.png",
   "offline.html",
+  "reglement-10m-2026-2027.html",
+  "js/plan.js?v=20261223harmo",
+  "img/matchs-en-provence-logo.png",
   "css/site.css?v=20261221menu",
-  "css/prov.css?v=20261223prov",
+  "css/prov.css?v=20261223harmo",
   "fonts/barlow-condensed-latin-600-normal.woff2",
   "fonts/barlow-condensed-latin-700-normal.woff2",
   "fonts/inter-latin-400-normal.woff2",
@@ -57,9 +60,9 @@ var PRECACHE = [
   "img/picto-prov.png",
   "img/icones.svg",
   "js/listen.js?v=20261223",
-  "js/nav.js?v=20261223cal",
-  "js/search.js?v=20261221nav",
-  "js/share.js?v=20261221nav",
+  "js/nav.js?v=20261223harmo",
+  "js/search.js?v=20261223harmo",
+  "js/share.js?v=20261223harmo",
   "manifest.webmanifest"
 ];
 

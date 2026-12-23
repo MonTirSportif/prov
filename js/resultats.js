@@ -57,7 +57,7 @@
     }
     function tables() {
       var d0 = fDisc.value, c0 = fCat.value, cl0 = fClub.value, q = fNom.value.trim();
-      var out = '', n = 0;
+      var out = '', n = 0, vu = {};
       /* discipline par discipline (ordre des codes), puis catégorie par catégorie */
       present.forEach(function (d) {
         if (d0 !== 'Tous' && d !== d0) return;
@@ -71,8 +71,9 @@
           var dec = aDec(group);
           var nbs = group.reduce(function (m, r) { return Math.max(m, r.series.length); }, 0);
           var th = ''; for (var i = 1; i <= nbs; i++) th += '<th>S' + i + '</th>';
-          out += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(catNom(cat)) + (catNom(cat) !== cat ? ' · ' + esc(cat) : '') + '</h3><h4 class="apt-arme">' + esc(discNom(d)) + '</h4></div>' + podium(group) +
+          out += '<div class="apt-bloc"' + (vu[d] ? '' : ' id="d-' + esc(d) + '"') + '><h3 class="apt-cat">' + esc(catNom(cat)) + (catNom(cat) !== cat ? ' · ' + esc(cat) : '') + '</h3><h4 class="apt-arme">' + esc(discNom(d)) + '</h4></div>' + podium(group) +
             '<div class="apt-table-wrap"><table class="apt"><thead><tr><th><span class="sr-only">Rang</span></th><th>Tireur</th><th>Club</th>' + th + '<th>Total</th></tr></thead><tbody>';
+          vu[d] = 1;
           group.forEach(function (r) {
             var s = ''; for (var j = 0; j < nbs; j++) { var v = r.series[j]; s += '<td>' + (v == null ? '–' : fmt(v, dec)) + '</td>'; }
             var nc = !(r.total > 0);  /* 0 point : non classé */
@@ -86,12 +87,16 @@
       document.getElementById('nb').textContent = n + (n > 1 ? ' résultats affichés' : ' résultat affiché');
     }
     var form = document.getElementById('form');
+    /* sommaire : une entrée par discipline du match */
+    if (window.mtsSommaire || document.querySelector('nav.somm[data-auto]')) quandPret(function () { if (present.length > 1) window.mtsSommaire(present.map(function (d) { return ['d-' + d, discNom(d)]; }), true); else window.mtsSommaire([], true); });
     form.addEventListener('input', tables);
     form.addEventListener('change', tables);
     form.addEventListener('submit', function (e) { e.preventDefault(); tables(); });
     document.getElementById('f-reset').addEventListener('click', function () { form.reset(); tables(); });
     tables();
   }
+
+  function quandPret(f) { if (window.mtsSommaire) setTimeout(f, 0); else addEventListener('load', function () { if (window.mtsSommaire) f(); }); }
 
   /* logo et site du club organisateur : table clubs, par le numéro FFTir du match (matchs.club_numero) */
   function clubOrganisateur(m) {

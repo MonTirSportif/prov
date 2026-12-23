@@ -55,10 +55,12 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     'classements.html': ['Classements', 'index.html'],
     'calendrier.html': ['Calendrier', 'index.html'],
     'podiums.html': ['Podiums', 'classements.html'],
-    'podiums-arbalete.html': ['Podiums arbalète', 'index.html'],
-    'c-est-nouveau.html': ["C'est nouveau", 'index.html'],
-    'plan-du-site.html': ['Plan du site', 'index.html'],
-    'a-propos.html': ['À propos', 'index.html']
+    'podiums-arbalete.html': ['Podiums de l’arbalète', 'classements.html'],
+    'calendrier.html': ['Calendrier', 'index.html'],
+    'a-propos.html': ['À propos', 'index.html'],
+    'reglement-10m-2026-2027.html': ['Règlement 10 m', 'a-propos.html'],
+    'c-est-nouveau.html': ["C'est nouveau", 'a-propos.html'],
+    'plan-du-site.html': ['Plan du site', 'a-propos.html']
   };
   window.MTS_T = T; window.MTS_KEY = key; window.MTS_BASE = base;
 
@@ -101,10 +103,11 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
 
   /* ---------- Fil d'Ariane + bouton Retour vers la page parente ---------- */
   function crumbs() {
+    var acts = document.querySelector('main .actions');  /* prov : même place sur toutes les pages, au-dessus des boutons */
     var back = document.querySelector('.back');
     var fil = !back ? document.querySelector('.apt-fil') : null;  /* pages de résultats (APT, Pertuis, assiduité) */
     var hero = !back && !fil ? document.querySelector('.hero > div') : null;  /* accueil et pages sur son modèle (classement) */
-    if ((!back && !hero && !fil) || !T[key]) return;
+    if ((!acts && !back && !hero && !fil) || !T[key]) return;
     var chain = [], k = key, guard = 0;
     while (k && T[k] && guard++ < 8) { chain.unshift(k); k = T[k][1]; }
     var d = document.createElement('div');
@@ -122,6 +125,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
         var a = document.createElement('a'); a.href = rel(c); a.textContent = T[c][0]; d.appendChild(a);
       }
     });
+    if (acts) { acts.parentNode.insertBefore(d, acts); if (fil) { fil.hidden = true; fil.style.display = 'none'; } return; }
     if (hero) { hero.insertBefore(d, hero.firstChild); return; }
     if (fil) { fil.parentNode.insertBefore(d, fil); fil.hidden = true; fil.style.display = 'none'; return; }
     back.parentNode.insertBefore(d, back);
@@ -165,9 +169,6 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
       h(el.textContent.replace('▾', '').trim());
       Array.prototype.forEach.call(mm.querySelectorAll('a'), function (a) { add(a.getAttribute('href'), a.innerHTML, 'sub'); });
     });
-    h(MTS_L('Se repérer', 'Find your way'));
-    add(rel('c-est-nouveau.html'), ico('star') + MTS_L("C'est nouveau", 'What’s new'));
-    add(rel('plan-du-site.html'), ico('map') + MTS_L('Plan du site', 'Site map'));
     h(MTS_L('Aussi chez MonTirSportif', 'More from MonTirSportif'));
     var rgd = add('https://guide.montirsportif.com/' + ((document.documentElement.lang || 'fr').slice(0, 2) === 'fr' ? '' : (document.documentElement.lang || 'fr').slice(0, 2) + '/'), ({ fr: 'Le guide', en: 'The guide', de: 'Wegweiser', es: 'La guía', it: 'La guida', pt: 'O guia' }[(document.documentElement.lang || 'fr').slice(0, 2)] || 'Le guide') + ' ↗'); rgd.target = '_blank'; rgd.rel = 'noopener';
     var rp = add('https://pistol.montirsportif.com/', MTS_L('Le site Pistolet ↗', 'The Pistol site ↗')); rp.target = '_blank'; rp.rel = 'noopener';
@@ -729,7 +730,11 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 
-/* MonTirSportif – Sommaire en pastilles : section en cours allumée, barre de lecture, barre collante pendant la lecture */
+/* MonTirSportif – Sommaire en pastilles : section en cours allumée, barre de lecture, barre collante pendant la lecture.
+   prov : window.mtsSommaire([[id, libellé]…], après) remplit le sommaire quand la page dépend de la base (matchs, disciplines) ;
+   « après » : garder les entrées écrites dans la page et ajouter celles-ci après la première.
+   data-onglets : la page a déjà sa barre d'onglets (Classements), pas de deuxième barre.
+   Sur téléphone, un sommaire de plus de 6 entrées est replié (« Sommaire ▾ »). */
 (function () {
   var LG = (document.documentElement.lang || 'fr').slice(0, 2);
   var TX = {
@@ -758,15 +763,28 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
       'html{scroll-padding-top:7.5rem}@media print{.sp-bar,.sp-prog,.somm-btn{display:none!important}.somm.sp li.sp-hide{display:flex!important}.somm.sp .somm-grp.sp-hide{display:block!important}}';
     document.head.appendChild(st);
   }
+  var maj = function () {}, pret = false;
   function init() {
-    var somms = Array.prototype.filter.call(document.querySelectorAll('nav.somm'), function (s) {
+    Array.prototype.forEach.call(document.querySelectorAll('.sp-bar,.sp-prog'), function (e) { e.remove(); }); maj = function () {};
+    if (!pret) {
+      pret = true; var tk = false;
+      var rq = function () { if (!tk) { tk = true; requestAnimationFrame(function () { tk = false; maj(); }); } };
+      addEventListener('scroll', rq, { passive: true }); addEventListener('resize', rq);
+    }
+    var somms = Array.prototype.filter.call(document.querySelectorAll('nav.somm:not([hidden])'), function (s) {
       return s.querySelectorAll('li a').length >= 1;
     });
-    if (!somms.length) return;
     css();
+    if (!somms.length) return;
     var targets = [], seen = {};
     somms.forEach(function (s, k) {
       s.classList.add('sp'); s.classList.remove('somm-more', 'somm-open');
+      var tt = s.querySelector('.somm-t');
+      if (s.querySelectorAll('li').length > 6 && tt && !tt.querySelector('button')) {
+        s.classList.add('sp-replie');
+        tt.innerHTML = '<button type="button" aria-expanded="false">' + tt.textContent + ' (' + s.querySelectorAll('li').length + ')</button>';
+        tt.firstChild.addEventListener('click', function () { var o = s.classList.toggle('sp-deplie'); this.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+      }
       Array.prototype.forEach.call(s.querySelectorAll('.somm-btn'), function (b) { b.remove(); });
       var lis = Array.prototype.slice.call(s.querySelectorAll('li')), grps = Array.prototype.slice.call(s.querySelectorAll('.somm-grp'));
       lis.forEach(function (li, i) {
@@ -787,7 +805,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
         if (el && !seen[id]) { seen[id] = 1; targets.push({ id: id, el: el, label: a.textContent.trim(), title: a.title }); }
       });
     });
-    if (targets.length < 2) return;
+    if (targets.length < 2 || somms[0].hasAttribute('data-onglets')) return;
     targets.sort(function (x, y) { return x.el.compareDocumentPosition(y.el) & 2 ? 1 : -1; });
     var main = somms[0];
     var p0 = document.createElement('div'); p0.className = 'sp-prog'; p0.setAttribute('aria-hidden', 'true'); p0.innerHTML = '<i></i>'; main.appendChild(p0);
@@ -799,14 +817,14 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     var bp = document.createElement('div'); bp.className = 'sp-prog'; bp.innerHTML = '<i></i>'; bar.appendChild(bp);
     var acc = getComputedStyle(main).getPropertyValue('--acc'); if (acc) bar.style.setProperty('--acc', acc.trim());
     document.body.appendChild(bar);
-    var hdr = document.querySelector('header'), last = '', tick = false;
+    var hdr = document.querySelector('header'), last = '';
+    function pos(t) { if (!t.el.isConnected) t.el = document.getElementById(t.id) || t.el; return t.el.isConnected ? t.el.getBoundingClientRect() : null; }  /* tableaux redessinés par un filtre */
     function update() {
-      tick = false;
       var top = hdr && getComputedStyle(hdr).position !== 'static' ? hdr.getBoundingClientRect().bottom : 0;
       if (top < 0) top = 0;
       bar.style.top = top + 'px';
       var off = top + bar.offsetHeight + 24, cur = '';
-      for (var i = 0; i < targets.length; i++) { if (targets[i].el.getBoundingClientRect().top - off <= 0) cur = targets[i].id; else break; }
+      for (var i = 0; i < targets.length; i++) { var pp = pos(targets[i]); if (!pp) continue; if (pp.top - off <= 0) cur = targets[i].id; else break; }
       var mb = main.getBoundingClientRect().bottom;
       bar.classList.toggle('show', mb < top);
       var first = targets[0].el.getBoundingClientRect().top + scrollY, lastEl = targets[targets.length - 1].el;
@@ -822,9 +840,18 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
         });
       }
     }
-    function req() { if (!tick) { tick = true; requestAnimationFrame(update); } }
-    addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); update();
+    maj = update; update();
   }
+  window.mtsSommaire = function (l, apres) {
+    var s = document.querySelector('nav.somm[data-auto]'); if (!s) return;
+    var ul = s.querySelector('ul');
+    Array.prototype.forEach.call(ul.querySelectorAll('li[data-a]'), function (x) { x.remove(); });
+    var ref = apres ? (ul.children[0] || null) && ul.children[0].nextSibling : null;
+    l.forEach(function (x) { var li = document.createElement('li'), a = document.createElement('a'); li.setAttribute('data-a', ''); a.href = '#' + x[0]; a.textContent = x[1]; li.appendChild(a); ul.insertBefore(li, ref); });
+    s.hidden = ul.children.length < 2;
+    Array.prototype.forEach.call(s.querySelectorAll('.somm-btn'), function (b) { b.remove(); });
+    if (document.readyState !== 'loading') init();
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 })();
 

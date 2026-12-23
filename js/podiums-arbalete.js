@@ -34,6 +34,8 @@
           (m.page ? '<p class="pod-note"><a href="' + esc(m.page) + '">Voir tous les résultats</a></p>' : '') + '<div class="pod-zone">' + g + '</div></section>';
       }).join('');
       box.innerHTML = h || '<p class="pod-note">Pas encore de podium.</p>';
+      var som = function () { if (window.mtsSommaire) window.mtsSommaire(Array.prototype.map.call(box.querySelectorAll('section'), function (s) { return [s.id, s.querySelector('h2').textContent]; })); };
+      if (window.mtsSommaire) som(); else addEventListener('load', som);
     });
   }).catch(function () { box.innerHTML = '<p class="pod-note">Podiums indisponibles pour le moment.</p>'; });
 })();
