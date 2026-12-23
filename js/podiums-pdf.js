@@ -80,7 +80,7 @@
       });
       /* hauteur des marches : assez pour le nom du club, en gardant 1 > 2 > 3 */
       c.hm = {}; var plus = 0;
-      [1, 2, 3].forEach(function (n) { if (c.l[n - 1]) plus = Math.max(plus, 10.5 + c.l[n - 1].b.length * 3.1 - HM[n]); });
+      [1, 2, 3].forEach(function (n) { if (c.l[n - 1]) plus = Math.max(plus, 10.5 + (n === 1 ? 5.5 : 0) + c.l[n - 1].b.length * 3.1 - HM[n]); });
       [1, 2, 3].forEach(function (n) { c.hm[n] = HM[n] + plus; });
       c.h = 9 + Math.max.apply(null, [1, 2, 3].map(function (n) { var l = c.l[n - 1]; return l ? l.hh + 1.5 + c.hm[n] : 0; }));
     }
@@ -104,7 +104,12 @@
           if (t.ab) doc.text(t.ab, xx + w1, yy - .9);
           police(false, 8.5); if (t.t) doc.text(t.t, xx, yy - .9);
         });
-        var hb = 6 + l.b.length * 3.1, yb = ym + (c.hm[n] - hb) / 2;
+        var hb = 6 + l.b.length * 3.1, yb = ym + (c.hm[n] - hb - (n === 1 && logo ? 5.5 : 0)) / 2;
+        if (n === 1 && logo) {  /* petit logo au pied de la marche 1 */
+          var lgh = 4.4, lgw = lgh * logo.w / logo.h, yl = ym + c.hm[n] - 6;
+          doc.setFillColor(250, 246, 232); doc.roundedRect(cx - lgw / 2 - .5, yl - .3, lgw + 1, lgh + .6, .8, .8, 'F');
+          doc.addImage(logo.data, 'PNG', cx - lgw / 2, yl, lgw, lgh, 'logo', 'FAST');
+        }
         police(true, 16); doc.text(String(n), cx, yb + 5, { align: 'center' });
         police(false, 7.5); l.b.forEach(function (t, i) { doc.text(t, cx, yb + 8.6 + i * 3.1, { align: 'center' }); });
       });
@@ -112,7 +117,7 @@
 
     /* en-tête */
     var tx = M;
-    if (logo) { var lh = 17, lw = lh * logo.w / logo.h; doc.addImage(logo.data, 'PNG', M, y, lw, lh, undefined, 'FAST'); tx = M + lw + 5; }
+    if (logo) { var lh = 17, lw = lh * logo.w / logo.h; doc.addImage(logo.data, 'PNG', M, y, lw, lh, 'logo', 'FAST'); tx = M + lw + 5; }
     noir(); police(true, 17); doc.text(D.titre, tx, y + 6.5);
     police(true, 11); encre(200, 16, 46); doc.text(D.saison, tx, y + 12);
     police(false, 9); encre(90, 102, 118); doc.text('Au ' + new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er '), tx, y + 16.5);

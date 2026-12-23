@@ -63,7 +63,10 @@ table.apt tr.podium td:first-child{font-weight:700}
 .pdm-2 .pdm-m{min-height:7.2rem;background:linear-gradient(#d5dae0,#aab2bb)}
 .pdm-3 .pdm-m{min-height:6.2rem;background:linear-gradient(#e3b48a,#cd8b52)}
 .pdm-1 .pdm-m i{font-size:1.9rem}
-@media print{.pdm-m{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* petit logo Matchs en Provence au pied de la marche 1 */
+.pdm-1 .pdm-m{position:relative;padding-bottom:1.75rem;box-sizing:border-box}
+.pdm-1 .pdm-m::after{content:"";position:absolute;left:50%;bottom:.3rem;width:2.5rem;height:1.4rem;transform:translateX(-50%);border-radius:4px;background:rgba(255,255,255,.88) url(../img/matchs-en-provence-mini.webp) center/auto 1.2rem no-repeat}
+@media print{.pdm-m,.pdm-1 .pdm-m::after{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 /* Clubs : abréviation dans les tableaux, nom complet en la touchant (js : window.mtsClub) */
 abbr.club-ab{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
