@@ -29,7 +29,7 @@
   }
 
   function lireTout() {
-    return window.MTS_SB.getTout('resultats_publics?select=nom,prenom,club,discipline,categorie,tournoi,serie_1,serie_2,serie_3,serie_4,serie_5,serie_6,serie_7,serie_8,total,ligue&total=not.is.null');
+    return window.MTS_SB.getTout('resultats_publics?select=nom,prenom,club,discipline,categorie,tournoi,serie_1,serie_2,serie_3,serie_4,serie_5,serie_6,serie_7,serie_8,total,ligue,place&total=not.is.null');
   }
 
   function preparer(lignes) {
@@ -37,7 +37,7 @@
     lignes.forEach(function (x) {
       var se = [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { var v = x['serie_' + i]; return v == null ? null : Number(v); });
       while (se.length && se[se.length - 1] == null) se.pop();
-      (par[x.tournoi] = par[x.tournoi] || []).push({ disc: x.discipline, nom: x.nom || '', prenom: x.prenom || '', club: x.club || '', cat: x.categorie || 'Autre', series: se, total: Number(x.total), ligue: x.ligue || 'PRO' });
+      (par[x.tournoi] = par[x.tournoi] || []).push({ disc: x.discipline, nom: x.nom || '', prenom: x.prenom || '', club: x.club || '', cat: x.categorie || 'Autre', series: se, total: Number(x.total), ligue: x.ligue || 'PRO', place: x.place || '' });
     });
     var DORD = REF.discOrdre.slice(), CORD = REF.catOrdre.slice();
     lignes.forEach(function (x) { var c = x.categorie || 'Autre'; if (DORD.indexOf(x.discipline) < 0) DORD.push(x.discipline); if (CORD.indexOf(c) < 0) CORD.push(c); });
@@ -45,7 +45,7 @@
       var g = [], uniq = {}, dd = [];
       DORD.forEach(function (d) {
         CORD.forEach(function (c) {
-          var l = par[m.tournoi].filter(function (r) { return r.disc === d && r.cat === c; }).sort(function (a, b) { return b.total - a.total; });
+          var l = par[m.tournoi].filter(function (r) { return r.disc === d && r.cat === c; }).sort(window.mtsTri);
           if (!l.length) return;
           /* le rang est celui du match entier : il ne change pas quand on filtre */
           l.forEach(window.mtsRanger());

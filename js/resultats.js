@@ -47,7 +47,7 @@
 
     /* rang dans le match entier (discipline et catégorie) : il ne change pas quand on filtre */
     present.forEach(function (d) { CORD.forEach(function (c) {
-      ROWS.filter(function (r) { return r.disc === d && r.cat === c; }).sort(function (a, b) { return b.total - a.total; }).forEach(window.mtsRanger());
+      ROWS.filter(function (r) { return r.disc === d && r.cat === c; }).sort(window.mtsTri).forEach(window.mtsRanger());
     }); });
 
     function tables() {
@@ -60,7 +60,7 @@
           if (c0 !== 'Toutes' && cat !== c0) return;
           var group = ROWS.filter(function (r) {
             return r.cat === cat && r.disc === d && (cl0 === 'Tous' || r.club === cl0) && (!q || norm(r.nom + ' ' + r.prenom).indexOf(norm(q)) >= 0);
-          }).sort(function (a, b) { return b.total - a.total; });
+          }).sort(window.mtsTri);
           if (!group.length) return;
           n += group.length;
           var dec = aDec(group);
@@ -90,13 +90,13 @@
 
   Promise.all([
     window.mtsRef(),
-    window.MTS_SB.get('resultats_publics?select=nom,prenom,club,discipline,categorie,serie_1,serie_2,serie_3,serie_4,serie_5,serie_6,serie_7,serie_8,total,ligue&tournoi=eq.' + encodeURIComponent(TOURNOI))
+    window.MTS_SB.get('resultats_publics?select=nom,prenom,club,discipline,categorie,serie_1,serie_2,serie_3,serie_4,serie_5,serie_6,serie_7,serie_8,total,ligue,place&tournoi=eq.' + encodeURIComponent(TOURNOI))
   ]).then(function (r) {
     REF = r[0];
     ROWS = r[1].filter(function (x) { return x.total != null; }).map(function (x) {
       var se = [x.serie_1, x.serie_2, x.serie_3, x.serie_4, x.serie_5, x.serie_6, x.serie_7, x.serie_8].map(function (v) { return v == null ? null : Number(v); });
       while (se.length && se[se.length - 1] == null) se.pop();
-      return { disc: x.discipline, nom: x.nom || '', prenom: x.prenom || '', club: x.club || '', cat: x.categorie || 'Autre', series: se, total: Number(x.total), ligue: x.ligue || 'PRO' };
+      return { disc: x.discipline, nom: x.nom || '', prenom: x.prenom || '', club: x.club || '', cat: x.categorie || 'Autre', series: se, total: Number(x.total), ligue: x.ligue || 'PRO', place: x.place || '' };
     });
     start();
   }).catch(function () { box.innerHTML = '<p class="apt-note">Résultats indisponibles pour le moment.</p>'; });
