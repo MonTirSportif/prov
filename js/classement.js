@@ -126,7 +126,8 @@
           var tw = tournois.filter(function (x) { return group.some(function (t) { return t.sc[x] != null; }); });
           var dec = group.some(function (t) { return Object.keys(t.sc).some(function (x) { return t.sc[x] % 1; }); });
           var cle = w + '|' + c, suite = fin || q || club !== 'Tous' ? 0 : vis.filter(function (t) { return t.rang > 3; }).length, id = 'cl-t-' + (w + '-' + c).replace(/[^\w-]/g, '_');
-          out += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(LABEL[c] || c) + (LABEL[c] && LABEL[c] !== c ? ' · ' + esc(c) : '') + '</h3><h4 class="apt-arme">' + esc(dNom(w)) + '</h4>' + (fin && groupeDe(w, c) && groupeDe(w, c).categories.length > 1 ? ' <span class="fg-tag">Finale ' + esc(groupeDe(w, c).nom) + '</span>' : '') + '</div>' +
+          out += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(LABEL[c] || c) + (LABEL[c] && LABEL[c] !== c ? ' · ' + esc(c) : '') + '</h3><h4 class="apt-arme">' + esc(dNom(w)) + '</h4>' + (fin && groupeDe(w, c) && groupeDe(w, c).categories.length > 1 ? ' <span class="fg-tag">Finale ' + esc(groupeDe(w, c).nom) + '</span>' : '') +
+            '<button type="button" class="cl-pe-btn" aria-haspopup="dialog" aria-label="' + esc('Plein écran : ' + (LABEL[c] || c) + ', ' + dNom(w)) + '"></button></div>' +
             '<div class="apt-table-wrap"><table class="apt cl' + (suite && !OUVERTS[cle] ? ' replie' : '') + '"' + (suite ? ' id="' + esc(id) + '"' : '') + '><thead><tr><th scope="col">Rang<span class="sr-only"> (matchs)</span></th><th scope="col">Tireur<span class="sr-only"> – club</span></th><th scope="col">Total<span class="sr-only"> / </span><span class="cl-s">moyenne</span></th>' +
             tw.map(function (x) { return '<th scope="col">' + esc(court(x)) + '</th>'; }).join('') + '</tr></thead><tbody>';
           vis.forEach(function (t) {
@@ -162,11 +163,46 @@
       b.setAttribute('aria-label', libPlus(n, o).replace(/ [▲▼]$/, '') + b.getAttribute('aria-label').replace(/^.*? : /, ' : '));
       if (!o) window.scrollBy(0, b.getBoundingClientRect().top - avant);  /* en repliant, le bouton reste sous le doigt */
     });
+    pleinEcran();
     var form = document.getElementById('form');
     form.addEventListener('input', render);
     form.addEventListener('change', render);
     document.getElementById('f-reset').addEventListener('click', function () { form.reset(); render(); });
     render();
+  }
+
+  /* Téléphone : un tableau en plein écran, complet (sans « Voir les suivants »).
+     Plein écran du navigateur quand il existe ; sinon (iPhone) le tableau couvre toute la page. */
+  function pleinEcran() {
+    var vue = null, bouton = null, caches = [], natif = false;
+    function fermer() {
+      if (!vue) return;
+      vue.remove(); vue = null;
+      caches.forEach(function (e) { e.inert = false; }); caches = [];
+      document.documentElement.classList.remove('cl-pe-on');
+      if (natif && document.fullscreenElement) document.exitFullscreen().catch(function () {});
+      natif = false;
+      if (bouton && bouton.isConnected) bouton.focus({ preventScroll: true });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.cl-pe-btn'); if (!b || vue) return;
+      var bloc = b.closest('.apt-bloc'), wrap = bloc.nextElementSibling;
+      var titre = bloc.cloneNode(true), tab = wrap.cloneNode(true), t = tab.querySelector('table');
+      titre.querySelector('.cl-pe-btn').remove(); t.removeAttribute('id'); t.classList.remove('replie');
+      bouton = b;
+      vue = document.createElement('div'); vue.className = 'cl-pe'; vue.setAttribute('role', 'dialog'); vue.setAttribute('aria-modal', 'true');
+      vue.setAttribute('aria-label', b.getAttribute('aria-label'));
+      var tete = document.createElement('div'); tete.className = 'cl-pe-tete';
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'cl-pe-x'; x.textContent = 'Fermer ✕'; x.addEventListener('click', fermer);
+      tete.appendChild(titre); tete.appendChild(x); vue.appendChild(tete); vue.appendChild(tab);
+      caches = Array.prototype.filter.call(document.body.children, function (n) { return !n.inert; });
+      caches.forEach(function (n) { n.inert = true; });
+      document.body.appendChild(vue); document.documentElement.classList.add('cl-pe-on'); x.focus();
+      var de = document.documentElement, v = vue;
+      if (de.requestFullscreen) de.requestFullscreen().then(function () { if (vue === v) natif = true; else if (document.fullscreenElement) document.exitFullscreen(); }).catch(function () {});
+    });
+    document.addEventListener('fullscreenchange', function () { if (natif && !document.fullscreenElement) fermer(); });  /* touche Retour d'Android */
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermer(); });
   }
 
   Promise.all([window.mtsRef(), window.MTS_SB.getTout(URL.replace(window.MTS_SB.BASE, '')),
