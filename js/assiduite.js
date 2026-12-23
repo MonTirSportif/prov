@@ -82,9 +82,10 @@
       return window.mtsPodium(g.map(function (t, i) { if (t.n !== p) { r = i + 1; p = t.n; } return { rang: r, l1: t.nom.toUpperCase(), l2: nameOf(t).slice(t.nom.length + 1), club: t.club }; }));
     }
 
+    var filtreN = null;  /* null : tous les tireurs ; un nombre : seulement ceux qui ont disputé ce nombre de matchs */
     function renderTireurs() {
       var q = fNom ? norm(fNom.value) : '';
-      var rows = list.filter(function (t) { return !q || norm(t.nom + ' ' + t.prenom).indexOf(q) >= 0; });
+      var rows = list.filter(function (t) { return (!q || norm(t.nom + ' ' + t.prenom).indexOf(q) >= 0) && (filtreN === null || t.n === filtreN); });
       if (!list.length) {
         box.innerHTML = '<p class="tip">Le classement se remplira au fil des matchs.</p>';
         return;
@@ -96,8 +97,8 @@
       }
       var coupe = TOP;
       if (list.length > TOP) { while (coupe < list.length && list[coupe].n === list[TOP - 1].n) coupe++; if (coupe > 2 * TOP) coupe = TOP; }
-      var suite = q ? 0 : Math.max(0, rows.length - coupe), vus = 0;
-      var h = (q ? '' : podium(list)) + '<div class="apt-table-wrap"><table class="apt' + (suite && !ouvert ? ' replie' : '') + '" id="as-table"><thead><tr>' +
+      var suite = q || filtreN !== null ? 0 : Math.max(0, rows.length - coupe), vus = 0;
+      var h = (q || filtreN !== null ? '' : podium(list)) + '<div class="apt-table-wrap"><table class="apt' + (suite && !ouvert ? ' replie' : '') + '" id="as-table"><thead><tr>' +
         '<th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th><th scope="col">Matchs</th><th scope="col" data-detail hidden>Liste des matchs</th>' +
         '</tr></thead><tbody>';
       var rank = 0, prev = null;
@@ -185,12 +186,29 @@
     mdlg.addEventListener('click', function (e) { if (e.target === mdlg) mdlg.close(); });
 
     if (fNom) fNom.addEventListener('input', renderTireurs);
-    if (fReset) fReset.addEventListener('click', function () { if (fNom) fNom.value = ''; renderTireurs(); });
+    if (fReset) fReset.addEventListener('click', function () { if (fNom) fNom.value = ''; filtreN = null; renderX(); renderTireurs(); });
     if (fCNom) fCNom.addEventListener('input', renderCat);
     if (fCat) fCat.addEventListener('change', renderCat);
     var gReset = document.getElementById('ag-reset');
     if (gReset) gReset.addEventListener('click', function () { if (fCNom) fCNom.value = ''; if (fCat) fCat.value = ''; renderCat(); });
-    renderTireurs(); renderCat();
+    /* boutons « x matchs » : un clic affiche les tireurs qui ont disputé x matchs ; un nouveau clic sur le même bouton revient à tous */
+    var boxX = document.getElementById('as-x');
+    function renderX() {
+      if (!boxX) return;
+      var ns = [];
+      list.forEach(function (t) { if (ns.indexOf(t.n) < 0) ns.push(t.n); });
+      ns.sort(function (a, b) { return a - b; });
+      boxX.innerHTML = '<span class="apt-note">Tireurs ayant disputé :</span> ' +
+        '<button type="button" class="apt-btn-sec" data-x="all" aria-pressed="' + (filtreN === null) + '">Tous</button> ' +
+        ns.map(function (n) { return '<button type="button" class="apt-btn-sec" data-x="' + n + '" aria-pressed="' + (filtreN === n) + '">' + n + ' match' + (n > 1 ? 's' : '') + '</button>'; }).join(' ');
+    }
+    if (boxX) boxX.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-x]'); if (!b) return;
+      var v = b.getAttribute('data-x');
+      filtreN = v === 'all' || filtreN === Number(v) ? null : Number(v);
+      renderX(); renderTireurs();
+    });
+    renderX(); renderTireurs(); renderCat();
   }
 
   /* ---- Par club ---- */
