@@ -18,7 +18,7 @@
     return ROWS;
   }
 
-  function run(ROWS) {
+  function run(ROWS, CLUBS) {
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); }
@@ -33,17 +33,9 @@
   // Un club = son nom tel qu’il figure dans la table des matchs (noms de la table des partenaires)
   function clubKey(c) { return norm(c); }
 
-  // Sites des clubs partenaires (page Matchs en Provence), par clé de club
+  // Sites des clubs, lus dans la base (table clubs, colonne site)
   var SITES = {};
-  [
-    ['Tir Sportif Aptésien', 'https://www.tsa-apt.com/'],
-    ['Club de Tir de Pertuis', 'https://clubtirpertuis.fr/'],
-    ['CTPN - CLUB DE TIR PROVENCE NEMROD', 'https://www.ctpn-marseille.com/'],
-    ['Club de tir Salonais', 'https://www.clubdetirsalonais.fr/'],
-    ["ECOLE DE TIR DU PAYS D'AUBAGNE", 'https://etpaubagne.org/'],
-    ['Société Avignonnaise de Tir', 'https://www.satavignon.fr/'],
-    ['Vitrolles Sport Tir', 'https://vitrolles-sport-tir.org/']
-  ].forEach(function (x) { SITES[clubKey(x[0])] = x[1]; });
+  (CLUBS || []).forEach(function (c) { if (/^https?:\/\//.test(c.site || '')) SITES[clubKey(c.nom)] = c.site; });
 
   /* ---- Par tireur ---- */
   var box = document.getElementById('assiduite-list');
@@ -185,8 +177,9 @@
   }
   }
 
-  Promise.all([window.mtsRef(), window.MTS_SB.getTout(URL.replace(window.MTS_SB.BASE, ''))])
-    .then(function (r) { run(build(r[1], r[0])); })
+  Promise.all([window.mtsRef(), window.MTS_SB.getTout(URL.replace(window.MTS_SB.BASE, '')),
+      window.MTS_SB.get('clubs?select=nom,site&site=not.is.null').catch(function () { return []; })])
+    .then(function (r) { run(build(r[1], r[0]), r[2]); })
     .catch(function () {
       var b = document.getElementById('assiduite-list'); if (b) b.innerHTML = '<p class="apt-note">Résultats indisponibles pour le moment.</p>';
     });
