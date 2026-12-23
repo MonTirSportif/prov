@@ -31,7 +31,7 @@
 <meta name="twitter:image" content="https://prov.montirsportif.com/img/partage/matchs-en-provence.jpg">
 <link rel="preload" href="https://pistol.montirsportif.com/fonts/luciole-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css?v=20261221menu">
-<link rel="stylesheet" href="css/prov.css?v=20261212">
+<link rel="stylesheet" href="css/prov.css?v=20261223rang">
 <link rel="stylesheet" href="https://pistol.montirsportif.com/css/mts-commun.css">
 <style>.home-tools{margin:0 0 1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.home-tools .print-btn{margin-left:0;display:inline-flex;text-decoration:none}.nav-site-btn{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:600}@media print{.home-tools{display:none}}</style>
 <style>
@@ -124,7 +124,7 @@
 
 <style>.fin-tools{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .75rem}@media print{body.print-finale header,body.print-finale footer,body.print-finale .hero,body.print-finale .somm,body.print-finale .print-src,body.print-finale main>section:not(#cl-finale){display:none!important}body.print-finale .fin-tools{display:none!important}body.print-classement header,body.print-classement footer,body.print-classement .hero,body.print-classement .somm,body.print-classement .print-src,body.print-classement main>section:not(#cl-classement){display:none!important}body.print-classement .fin-tools{display:none!important}}</style>
 
-<style>tr.fin-rep td{color:#8a8f98;background:#f4f5f7}tr.fin-sep td{border-top:3px solid #c8102e}tr.podium td{background:linear-gradient(90deg,rgba(212,175,55,.10),transparent 60%)}tr.podium td:first-child{font-weight:700}.pod{display:inline-grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;color:#fff;font-weight:700;font-size:.9rem;box-shadow:0 1px 3px rgba(0,0,0,.25)}.pod-1{background:#d4af37}.pod-2{background:#9aa3ad}.pod-3{background:#b87333}@media print{.pod{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
+<style>tr.fin-rep td{color:#8a8f98;background:#f4f5f7}tr.fin-sep td{border-top:3px solid #c8102e}</style>
 
 <style>.prov-badge{display:inline-block;margin-left:.4rem;padding:.1rem .55rem;border-radius:99px;background:#fff3cd;color:#7a5a00;font-size:.8rem;font-weight:600;border:1px solid #e6c65c}</style>
 
@@ -182,7 +182,7 @@
 <div id="finale-tables"><p class="apt-note">Chargement…</p></div>
 </section>
 
-<section id="cl-plan"><div class="kicker">Les séries de la finale</div><h2>Plan de tir</h2><div class="fin-tools"><button type="button" class="print-btn" data-pdf="cl-plan" data-name="plan-de-tir" title="Générer le PDF du plan de tir">PDF</button><button type="button" class="print-btn" data-share="cl-plan" title="Partager le lien du plan de tir">Partager le lien</button></div><p class="apt-note"><span class="prov-badge">provisoire</span> Ce plan de tir est une proposition, il peut encore changer. Le chiffre entre parenthèses est le rang du tireur dans sa catégorie.</p><div id="plan-tir"><p class="apt-note">Chargement…</p></div></section>
+<section id="cl-plan"><div class="kicker">Les séries de la finale</div><h2>Plan de tir</h2><div class="fin-tools"><button type="button" class="print-btn" data-pdf="cl-plan" data-name="plan-de-tir" title="Générer le PDF du plan de tir">PDF</button><button type="button" class="print-btn" data-share="cl-plan" title="Partager le lien du plan de tir">Partager le lien</button></div><p class="apt-note"><span class="prov-badge">provisoire</span> Ce plan de tir est une proposition, il peut encore changer. La pastille (1, 2, 3) ou le chiffre entre parenthèses est le rang du tireur dans sa catégorie.</p><div id="plan-tir"><p class="apt-note">Chargement…</p></div></section>
 
 <section id="as-classement"><div class="kicker">Nombre de matchs disputés</div><h2>Assiduité des tireurs</h2>
 <div class="fin-tools"><button type="button" class="print-btn" data-share="as-classement" title="Partager le lien : assiduité des tireurs">Partager le lien</button></div>
@@ -244,10 +244,10 @@ montre();addEventListener("load",function(){cale();setTimeout(cale,300);});setTi
 <script src="js/nav.js?v=20261223classements" defer></script>
 <script src="js/search.js?v=20261221nav" data-base=""></script>
 <script src="js/listen.js?v=20261223"></script>
-<script src="js/mts-ref.js?v=20261223saison"></script>
-<script src="js/classement.js?v=20261223top3"></script>
-<script src="js/assiduite.js?v=20261223top10c"></script>
-<script src="js/plan-tir.js?v=20261223saison"></script>
+<script src="js/mts-ref.js?v=20261223rang"></script>
+<script src="js/classement.js?v=20261223rang"></script>
+<script src="js/assiduite.js?v=20261223rang"></script>
+<script src="js/plan-tir.js?v=20261223rang"></script>
 <script src="js/pdf-liste.js?v=20261223classements"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@
       out += '<div class="apt-bloc"><h3 class="apt-cat">Plan de tir ' + esc(k) + ' · ' + esc(p.heure) + (p.prov ? ' <span class="prov-badge">provisoire</span>' : '') + '</h3></div>' +
         '<div class="apt-table-wrap"><table class="apt"><thead><tr><th scope="col">Poste</th><th scope="col">Tireur</th><th scope="col">Catégorie</th><th scope="col">Arme</th></tr></thead><tbody>';
       p.rows.forEach(function (r) {
-        out += '<tr><td>' + esc(r.poste) + '</td><td>' + esc(r.prenom + ' ' + r.nom) + (r.rang ? ' (' + esc(r.rang) + ')' : '') + '</td><td>' + esc(r.categorie) + '</td><td>' + esc(r.arme) + '</td></tr>';
+        out += '<tr><td>' + esc(r.poste) + '</td><td>' + esc(r.prenom + ' ' + r.nom) + (!r.rang ? '' : r.rang <= 3 ? ' <span class="sr-only">(</span>' + window.mtsRang(r.rang) + '<span class="sr-only">)</span>' : ' (' + esc(r.rang) + ')') + '</td><td>' + esc(r.categorie) + '</td><td>' + esc(r.arme) + '</td></tr>';
       });
       out += '</tbody></table></div>';
     });

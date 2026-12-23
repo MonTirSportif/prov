@@ -54,6 +54,9 @@
     return P;
   };
 
+  /* Rang : pastille or, argent ou bronze pour les 3 premiers, chiffre simple ensuite (styles .pod de css/prov.css) */
+  window.mtsRang = function (n) { return n >= 1 && n <= 3 ? '<span class="pod pod-' + n + '">' + n + '</span>' : String(n); };
+
   /* Textes des pages : <span data-disc-liste> (toutes les disciplines de la saison affichée) et
      <span data-disc-tournoi="nom du tournoi"> (celles d'un match) sont remplis depuis la base. */
   function liste(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1]; }

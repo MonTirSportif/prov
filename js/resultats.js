@@ -45,6 +45,11 @@
     ROWS.map(function (r) { return r.club; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort(function (a, b) { return a.localeCompare(b, 'fr'); })
       .forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; fClub.appendChild(o); });
 
+    /* rang dans le match entier (discipline et catégorie) : il ne change pas quand on filtre */
+    present.forEach(function (d) { CORD.forEach(function (c) {
+      ROWS.filter(function (r) { return r.disc === d && r.cat === c; }).sort(function (a, b) { return b.total - a.total; }).forEach(function (r, i, g) { r.rang = i && g[i - 1].total === r.total ? g[i - 1].rang : i + 1; });  /* même total : même rang */
+    }); });
+
     function tables() {
       var d0 = fDisc.value, c0 = fCat.value, cl0 = fClub.value, q = fNom.value.trim();
       var out = '', n = 0;
@@ -63,11 +68,11 @@
           var th = ''; for (var i = 1; i <= nbs; i++) th += '<th>S' + i + '</th>';
           out += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(catNom(cat)) + (catNom(cat) !== cat ? ' · ' + esc(cat) : '') + '</h3><h4 class="apt-arme">' + esc(discNom(d)) + '</h4></div>' +
             '<div class="apt-table-wrap"><table class="apt"><thead><tr><th><span class="sr-only">Rang</span></th><th>Tireur</th><th>Club</th>' + th + '<th>Total</th></tr></thead><tbody>';
-          group.forEach(function (r, i) {
+          group.forEach(function (r) {
             var s = ''; for (var j = 0; j < nbs; j++) { var v = r.series[j]; s += '<td>' + (v == null ? '–' : fmt(v, dec)) + '</td>'; }
             var nc = !(r.total > 0);  /* 0 point : non classé */
             var lg = r.ligue !== 'PRO' ? ' <span class="lig-ext" title="Tireur d’une autre ligue : hors classement Provence">' + esc(r.ligue) + '</span>' : '';
-            out += '<tr class="' + (i < 3 && !nc ? 'podium' : '') + (r.ligue !== 'PRO' ? ' hors-lig' : '') + '"><td>' + (nc ? '–' : i + 1) + '</td><td>' + esc(nameOf(r)) + lg + '</td><td class="club">' + esc(r.club) + '</td>' + s + '<td class="tot">' + (nc ? 'NC' : fmt(r.total, dec)) + '</td></tr>';
+            out += '<tr class="' + (r.rang <= 3 && !nc ? 'podium' : '') + (r.ligue !== 'PRO' ? ' hors-lig' : '') + '"><td>' + (nc ? '–' : window.mtsRang(r.rang)) + '</td><td>' + esc(nameOf(r)) + lg + '</td><td class="club">' + esc(r.club) + '</td>' + s + '<td class="tot">' + (nc ? 'NC' : fmt(r.total, dec)) + '</td></tr>';
           });
           out += '</tbody></table></div>';
         });

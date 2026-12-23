@@ -99,8 +99,8 @@
             tw.map(function (x) { return '<th scope="col">' + esc(court(x)) + '</th>'; }).join('') +
             '<th scope="col">Total</th><th scope="col">Moyenne</th><th scope="col">Matchs</th></tr></thead><tbody>';
           vis.forEach(function (t) {
-            var cls = fin ? (t.pos <= FINALE_N ? 'fin-in' : 'fin-rep') + (t.pos === FINALE_N + 1 ? ' fin-sep' : '') : (t.rang <= 3 ? 'podium' : 'suite');
-            out += '<tr class="' + cls + '"><td>' + (!fin && t.rang <= 3 ? '<span class="pod pod-' + t.rang + '">' + t.rang + '</span>' : t.rang) + '</td><td>' + esc(nameOf(t)) + '</td><td class="club">' + esc(t.club) + '</td>' +
+            var cls = fin ? (t.pos <= FINALE_N ? 'fin-in' + (t.rang <= 3 ? ' podium' : '') : 'fin-rep') + (t.pos === FINALE_N + 1 ? ' fin-sep' : '') : (t.rang <= 3 ? 'podium' : 'suite');
+            out += '<tr class="' + cls + '"><td>' + window.mtsRang(t.rang) + '</td><td>' + esc(nameOf(t)) + '</td><td class="club">' + esc(t.club) + '</td>' +
               tw.map(function (x) { return t.sc[x] == null ? '<td class="vide">–</td>' : '<td>' + fmt(t.sc[x], dec) + '</td>'; }).join('') +
               '<td class="tot best">' + fmt(t.tot, dec) + '</td><td>' + fmt(t.moy, dec) + '</td><td>' + t.n + '</td></tr>';
           });

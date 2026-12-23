@@ -91,7 +91,7 @@
         if (t.n !== prev) { rank = i + 1; prev = t.n; }
         if (rows.indexOf(t) < 0) return;
         vus++;
-        h += '<tr' + (suite && vus > coupe ? ' class="suite"' : '') + '><td>' + rank + '</td><td>' + esc(nameOf(t)) + '</td><td>' + esc(t.club) + '</td>' +
+        h += '<tr class="' + (rank <= 3 ? 'podium' : '') + (suite && vus > coupe ? ' suite' : '') + '"><td>' + window.mtsRang(rank) + '</td><td>' + esc(nameOf(t)) + '</td><td>' + esc(t.club) + '</td>' +
           '<td class="ass-n"><button type="button" class="ass-tir-btn ass-match-btn" data-t="' + i + '" aria-haspopup="dialog" title="Voir la liste des matchs">' + t.n + '</button></td></tr>';
       });
       h += '</tbody></table></div>' + (suite ? '<p class="cl-plus"><button type="button" class="apt-btn-sec" data-n="' + suite + '" aria-controls="as-table" aria-expanded="' + ouvert + '">' + libPlus(suite) + '</button></p>' : '');
@@ -173,7 +173,7 @@
         var nomClub = SITES[c.key]
           ? '<a href="' + esc(SITES[c.key]) + '" target="_blank" rel="noopener">' + esc(c.name) + ' ↗</a>'
           : esc(c.name);
-        hc += '<tr' + (i >= cCoupe ? ' class="suite"' : '') + '><td>' + rk + '</td><td>' + nomClub + '</td>' +
+        hc += '<tr class="' + (rk <= 3 ? 'podium' : '') + (i >= cCoupe ? ' suite' : '') + '"><td>' + window.mtsRang(rk) + '</td><td>' + nomClub + '</td>' +
           '<td class="ass-n"><button type="button" class="ass-tir-btn" data-club="' + i + '" aria-haspopup="dialog" title="Voir la liste des tireurs">' + c.tireurs.length + '</button></td>' +
           '<td class="ass-n">' + c.parts + '</td><td class="ass-n">' + c.partsHd + '</td></tr>';
       });
