@@ -216,7 +216,7 @@
 <section id="cl-classement"><div class="kicker">Par discipline et par catégorie</div><h2>Classement des tireurs</h2>
 <div class="fin-tools"><button type="button" class="print-btn" data-pdf="cl-classement" data-name="classement-tireurs" title="Générer le PDF du classement">PDF</button><button type="button" class="print-btn" data-share="cl-classement" title="Partager le lien du classement">Partager le lien</button></div>
 <p class="apt-note"><b class="rg-leg">En rouge</b>, sous le rang : le nombre de matchs qualificatifs (hors régional). Sous le total : la moyenne.</p>
-<p class="apt-note">Le total additionne les <b><span data-retenus>4</span> meilleurs scores</b>, régional compris : ils sont <b class="cl-leg-ret">en gras</b>. Les scores <s>barrés</s> ne sont pas retenus. <b>NQ</b> : non qualifié, moins de <span data-finale-min>4</span> matchs qualificatifs.</p>
+<p class="apt-note">Le total additionne les <b><span data-retenus>4</span> meilleurs scores</b><span data-exc-ret> (2 en vitesse)</span>, régional compris : ils sont <b class="cl-leg-ret">en gras</b>. Les scores <s>barrés</s> ne sont pas retenus. <b>NQ</b> : non qualifié, moins de <span data-finale-min>4</span> matchs qualificatifs<span data-exc-min> (2 en vitesse)</span>.</p>
 <div id="tables"><p class="apt-note">Chargement du classement…</p></div>
 <p class="apt-note">Classement calculé à partir des résultats publiés des matchs de Provence. Une erreur&nbsp;? <a href="mailto:contact@MonTirSportif.fr?subject=Prov%20-%20classement">écrivez-nous</a>.</p>
 </section>
@@ -274,8 +274,8 @@
 <li><b>Un classement par discipline et par catégorie.</b> Il concerne les tireurs licenciés dans un club de la Ligue de tir de Provence.</li>
 <li><b>Matchs qualificatifs.</b> Ce sont les matchs amicaux du circuit, les championnats départementaux et les étapes du Challenge national organisées en Provence.<span data-qualif hidden> Matchs pris en compte à ce jour : <span data-qualif-liste></span>.</span></li>
 <li><b>Championnat régional.</b> Ce n’est pas un match qualificatif, mais son score peut être retenu dans le total, comme un bonus.</li>
-<li><b>Être classé.</b> Il faut au moins <span data-finale-min>4</span> matchs qualificatifs dans la discipline. Sinon, le tireur est affiché comme non qualifié (NQ), sans rang.</li>
-<li><b>Total.</b> C’est la somme des <span data-retenus>4</span> meilleurs scores de la saison, régional compris. Les autres scores ne sont pas pris en compte.</li>
+<li><b>Être classé.</b> Il faut au moins <span data-finale-min>4</span> matchs qualificatifs dans la discipline<span data-exc-min> (2 en vitesse)</span>. Sinon, le tireur est affiché comme non qualifié (NQ), sans rang.</li>
+<li><b>Total.</b> C’est la somme des <span data-retenus>4</span> meilleurs scores de la saison<span data-exc-ret> (2 en vitesse)</span>, régional compris. Les autres scores ne sont pas pris en compte.</li>
 <li><b>Égalité.</b> À total égal, le tireur qui a le meilleur score passe devant. Si ce score est aussi le même, les tireurs ont le même rang.</li>
 </ol>
 <h3>2. La finale</h3>
@@ -305,8 +305,8 @@
 <h3>Le classement des tireurs et la finale</h3>
 <ul class="cl-regles">
 <li>Les tireurs sont classés <b>par discipline</b> (<span data-disc-liste>Carabine 10 m (104), Pistolet 10 m (100), Pistolet standard 10 m (103) et Pistolet vitesse 5 cibles 10 m (102)</span>) et <b>par catégorie</b>, comme sur les feuilles de résultats des matchs.</li>
-<li>Pour avoir un rang, il faut avoir disputé au moins <span data-finale-min>4</span> <b>matchs qualificatifs</b> dans la discipline. Le championnat régional n’en est pas un. Sinon, le tireur est affiché à la suite, <b>non qualifié (NQ)</b>.</li>
-<li>Le rang se fait sur le <b>total des <span data-retenus>4</span> meilleurs scores</b> de la saison. Le score du régional peut en faire partie. En cas d’égalité, le meilleur score passe devant.</li>
+<li>Pour avoir un rang, il faut avoir disputé au moins <span data-finale-min>4</span> <b>matchs qualificatifs</b> dans la discipline<span data-exc-min> (2 en vitesse)</span>. Le championnat régional n’en est pas un. Sinon, le tireur est affiché à la suite, <b>non qualifié (NQ)</b>.</li>
+<li>Le rang se fait sur le <b>total des <span data-retenus>4</span> meilleurs scores</b> de la saison<span data-exc-ret> (2 en vitesse)</span>. Le score du régional peut en faire partie. En cas d’égalité, le meilleur score passe devant.</li>
 <li>Les scores retenus sont <b>en gras</b>, les autres sont <s>barrés</s>. La moyenne porte sur les scores retenus.</li>
 <li>Le nombre <b>en rouge, sous le rang</b>, est le nombre de matchs qualificatifs disputés. Le club est sous le nom du tireur, la moyenne sous le total. Viennent ensuite les scores de chaque match ; un match où personne de la catégorie n’a tiré n’est pas affiché.</li>
 <li>Les catégories ne tirent pas toutes le même nombre de plombs : les scores ne se comparent qu’à l’intérieur d’une même catégorie.</li>
@@ -347,7 +347,7 @@ montre();addEventListener("load",function(){cale();setTimeout(cale,300);});setTi
 <script src="js/search.js?v=20261221nav" data-base=""></script>
 <script src="js/listen.js?v=20261223"></script>
 <script src="js/mts-ref.js?v=20261223podium"></script>
-<script src="js/classement.js?v=20261223regl"></script>
+<script src="js/classement.js?v=20261223vitesse"></script>
 <script src="js/assiduite.js?v=20261223somm"></script>
 <script src="js/plan-tir.js?v=20261223trois"></script>
 <script src="js/pdf-liste.js?v=20261223clubpdf"></script>

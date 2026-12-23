@@ -2,12 +2,12 @@
    Lit tous les résultats publiés (vue resultats_publics de la base Matchs en Provence),
    puis classe les tireurs par discipline et par catégorie (disciplines et catégories lues dans la base) sur la somme de leurs meilleurs scores
    (saisons.scores_retenus ; à égalité : meilleur score). Un match non qualificatif (matchs.qualificatif = faux : le régional) ne compte pas dans le
-   quota (saisons.finale_matchs_min), mais son score peut être retenu. Quota non atteint : non qualifié (NQ), affiché après les classés, sans rang. Colonnes : rang, tireur (club dessous), total (moyenne dessous), puis un score par match ; le nombre de matchs est sous le rang, en rouge. */
+   quota (saisons.finale_matchs_min ; exceptions par discipline, comme la vitesse : table classement_regles), mais son score peut être retenu. Quota non atteint : non qualifié (NQ), affiché après les classés, sans rang. Colonnes : rang, tireur (club dessous), total (moyenne dessous), puis un score par match ; le nombre de matchs est sous le rang, en rouge. */
 (function () {
   var KEY = 'sb_publishable_K7MWp9iGclMyA-8Yn6VYOg_p5vDq3f7';
   var URL = 'https://jxubyokjdhvrdthnpaze.supabase.co/rest/v1/resultats_publics?select=nom,prenom,club,discipline,categorie,tournoi,total&ligue=eq.PRO&total=gt.0';
   var ORDER = [], LABEL = {}, REF = null, MIN_FINALE = null, FINALE_N = null, RETENUS = null;  /* règles de la finale : table saisons ; vides = pas encore fixées */  /* remplis depuis la base (js/mts-ref.js) */
-  var GROUPES = [];
+  var GROUPES = [], REGLES = [];
   var box = document.getElementById('tables');
   if (!box) return;
 
@@ -19,6 +19,8 @@
   function nameOf(t) { return t.nom.toUpperCase() + ' ' + cap(t.prenom); }
   function court(t) { var m = REF && REF.match[t]; return (m && (m.nom_court || m.titre)) || t; }  /* nom court lu dans la table matchs */
 
+  /* règle d'une discipline : son exception (table classement_regles), sinon celle de la saison */
+  function regle(d) { var e = REGLES.filter(function (x) { return x.discipline === d; })[0]; return e ? { min: e.matchs_min, ret: e.scores_retenus } : { min: MIN_FINALE, ret: RETENUS }; }
   function qualificatif(x) { var m = REF.match[x]; return !m || m.qualificatif !== false; }
 
   function start(rows) {
@@ -38,12 +40,12 @@
       if (r.club) t.club = r.club;
     });
     var L = Object.keys(G).map(function (k) {
-      var t = G[k], xs = Object.keys(t.sc);
+      var t = G[k], xs = Object.keys(t.sc), R = regle(t.disc);
       t.n = xs.filter(qualificatif).length;  /* matchs qualificatifs */
-      t.qual = !(MIN_FINALE > 0) || t.n >= MIN_FINALE;
+      t.qual = !(R.min > 0) || t.n >= R.min;
       /* meilleurs scores retenus, régional compris (à score égal, le match qualificatif d'abord) */
       var ret = xs.sort(function (a, b) { return t.sc[b] - t.sc[a] || qualificatif(b) - qualificatif(a); });
-      if (RETENUS > 0) ret = ret.slice(0, RETENUS);
+      if (R.ret > 0) ret = ret.slice(0, R.ret);
       t.ret = {}; ret.forEach(function (x) { t.ret[x] = 1; });
       t.best = t.sc[ret[0]]; t.tot = Math.round(ret.reduce(function (s, x) { return s + t.sc[x]; }, 0) * 10) / 10; t.moy = t.tot / ret.length;
       return t;
@@ -53,8 +55,16 @@
     if (!REGLE) Array.prototype.forEach.call(document.querySelectorAll('[data-finale-min],[data-finale-places]'), function (e) { var b = e.closest('p,li'); if (b) b.style.display = 'none'; });
     if (!(MIN_FINALE > 0 && RETENUS > 0)) Array.prototype.forEach.call(document.querySelectorAll('[data-retenus]'), function (e) { var b = e.closest('p,li'); if (b) b.style.display = 'none'; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-retenus]'), function (e) { e.textContent = RETENUS; });
-    var fPdf = document.getElementById('form');
-    if (MIN_FINALE > 0 && RETENUS > 0) fPdf.setAttribute('data-pdf-note', 'Total des ' + RETENUS + ' meilleurs scores, régional compris. Entre parenthèses : score non retenu. NQ : non qualifié, moins de ' + MIN_FINALE + ' matchs qualificatifs (hors régional).');
+    /* exceptions : « (2 en vitesse) », seulement pour les disciplines tirées cette saison */
+    function exceptions(champ, defaut) {
+      var par = {}; REGLES.forEach(function (x) { if (x[champ] !== defaut && rows.some(function (r) { return r.disc === x.discipline; })) { var l = x.libelle || REF.discLib(x.discipline), p = par[x[champ]] = par[x[champ]] || []; if (p.indexOf(l) < 0) p.push(l); } });
+      return Object.keys(par).map(function (n) { return n + ' en ' + par[n].sort().join(' et '); }).join(' ; ');
+    }
+    [['[data-exc-min]', exceptions('matchs_min', MIN_FINALE)], ['[data-exc-ret]', exceptions('scores_retenus', RETENUS)]].forEach(function (x) {
+      Array.prototype.forEach.call(document.querySelectorAll(x[0]), function (e) { e.textContent = x[1] ? ' (' + x[1] + ')' : ''; });
+    });
+    var fPdf = document.getElementById('form'), xm = exceptions('matchs_min', MIN_FINALE), xr = exceptions('scores_retenus', RETENUS);
+    if (MIN_FINALE > 0 && RETENUS > 0) fPdf.setAttribute('data-pdf-note', 'Total des ' + RETENUS + ' meilleurs scores' + (xr ? ' (' + xr + ')' : '') + ', régional compris. Entre parenthèses : score non retenu. NQ : non qualifié, moins de ' + MIN_FINALE + ' matchs qualificatifs hors régional' + (xm ? ' (' + xm + ')' : '') + '.');
     /* règles de la finale (table saisons) dans les textes de la page */
     Array.prototype.forEach.call(document.querySelectorAll('[data-finale-min]'), function (e) { e.textContent = MIN_FINALE; });
     /* finale : seules les disciplines qui ont des groupes (table finale_groupes) ; sans aucun groupe, toutes.
@@ -230,9 +240,11 @@
   }
 
   Promise.all([window.mtsRef(), window.MTS_SB.getTout(URL.replace(window.MTS_SB.BASE, '')),
-    window.MTS_SB.get('finale_groupes?select=saison,discipline,ordre,nom,categories,places').catch(function () { return []; })])
+    window.MTS_SB.get('finale_groupes?select=saison,discipline,ordre,nom,categories,places').catch(function () { return []; }),
+    window.MTS_SB.get('classement_regles?select=saison,discipline,matchs_min,scores_retenus,libelle')])
     .then(function (r) {
       REF = r[0];
+      REGLES = r[3].filter(function (x) { return x.saison === REF.saison.code; });
       GROUPES = r[2].filter(function (g) { return g.saison === REF.saison.code; });
       MIN_FINALE = REF.saison.finale_matchs_min; FINALE_N = REF.saison.finale_places; RETENUS = REF.saison.scores_retenus;
       ORDER = REF.catOrdre.slice(); LABEL = REF.cat;
