@@ -8,6 +8,7 @@
   function el(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function carte(titre, pdm) { return '<div class="pod-carte"><h4>' + esc(titre) + '</h4>' + pdm + '</div>'; }
+  function cap(p) { return String(p || '').toLowerCase().replace(/(^|[\s\-'])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); }); }
   function vide(t) { return '<p class="pod-note">' + t + '</p>'; }
 
   /* podiums d'une zone : [{ cat, disc, html }] dans l'ordre de la page Classements */
@@ -51,8 +52,7 @@
           var h = gs.map(function (g) {
             var l = ld.filter(function (x) { return g.categories.indexOf(x.categorie) >= 0; }).sort(window.mtsTri);
             l.forEach(window.mtsRanger());
-            var dec = l.some(function (x) { return x.total % 1; });
-            var p = window.mtsPodium(l.map(function (x) { return { rang: x.rang, l1: x.nom.toUpperCase(), l2: x.prenom, club: window.mtsClubAb(x.club), val: dec ? x.total.toFixed(1).replace('.', ',') : String(x.total) }; }));
+            var p = window.mtsPodium(l.map(function (x) { return { rang: x.rang, l1: x.nom.toUpperCase(), l2: cap(x.prenom), club: x.club }; }));
             return p && carte('Finale ' + g.nom, p);
           }).join('');
           return h && '<h3>' + esc(R.discLib(d)) + '</h3><div class="pod-grille">' + h + '</div>';

@@ -79,7 +79,7 @@
     /* podium d'une liste déjà triée par nombre de matchs */
     function podium(g) {
       var r = 0, p = null;
-      return window.mtsPodium(g.map(function (t, i) { if (t.n !== p) { r = i + 1; p = t.n; } return { rang: r, l1: t.nom.toUpperCase(), l2: nameOf(t).slice(t.nom.length + 1), club: window.mtsClubAb(t.club), val: t.n + ' match' + (t.n > 1 ? 's' : '') }; }));
+      return window.mtsPodium(g.map(function (t, i) { if (t.n !== p) { r = i + 1; p = t.n; } return { rang: r, l1: t.nom.toUpperCase(), l2: nameOf(t).slice(t.nom.length + 1), club: t.club }; }));
     }
 
     function renderTireurs() {
@@ -255,7 +255,7 @@
         '<div class="ass-dlg-head"><h3 id="ass-dlg-t"></h3><button type="button" class="ass-dlg-x" aria-label="Fermer">×</button></div>' +
         '<ul class="ass-dlg-list" id="ass-dlg-l"></ul></dialog>';
       var pr = 0, pn = null;
-      hc = window.mtsPodium(cl.filter(function (c) { return c.partsHd > 0; }).map(function (c, i) { if (c.partsHd !== pn) { pr = i + 1; pn = c.partsHd; } return { rang: pr, l1: window.mtsClubAb(c.name), val: c.partsHd }; })) + hc;
+      hc = window.mtsPodium(cl.filter(function (c) { return c.partsHd > 0; }).map(function (c, i) { if (c.partsHd !== pn) { pr = i + 1; pn = c.partsHd; } return { rang: pr, club: c.name }; })) + hc;
       clubBox.innerHTML = hc;
 
       /* impression complète : le tableau, puis le détail hors départementaux de chaque club */

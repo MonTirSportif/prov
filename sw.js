@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-23-vitesse';
+var VERSION = 'mts-prov-2026-12-23-pdclub';
 var PRECACHE = [
   "./",
   "index.html",
@@ -18,19 +18,19 @@ var PRECACHE = [
   "resultats.html",
   "classements.html",
   "podiums.html",
-  "js/podiums.js?v=20261223podiums",
+  "js/podiums.js?v=20261223pdclub",
   "js/accueil.js?v=20261223tuiles",
   "js/resultats-tous.js?v=20261223rgx2",
-  "js/mts-ref.js?v=20261223podium",
+  "js/mts-ref.js?v=20261223pdclub",
   "js/resultats.js?v=20261223rgx2",
-  "js/classement.js?v=20261223regl",
-  "js/assiduite.js?v=20261223somm",
+  "js/classement.js?v=20261223pdclub",
+  "js/assiduite.js?v=20261223pdclub",
   "js/plan-tir.js?v=20261223trois",
   "js/pdf-liste.js?v=20261223clubpdf",
   "img/apt-logo.png",
   "offline.html",
   "css/site.css?v=20261221menu",
-  "css/prov.css?v=20261223podium",
+  "css/prov.css?v=20261223pdclub",
   "fonts/barlow-condensed-latin-600-normal.woff2",
   "fonts/barlow-condensed-latin-700-normal.woff2",
   "fonts/inter-latin-400-normal.woff2",

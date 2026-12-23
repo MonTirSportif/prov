@@ -160,7 +160,7 @@
           var cle = w + '|' + c, suite = fin || q || club !== 'Tous' ? 0 : vis.filter(function (t) { return !haut(t); }).length, id = 'cl-t-' + (w + '-' + c).replace(/[^\w-]/g, '_');
           out += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(LABEL[c] || c) + (LABEL[c] && LABEL[c] !== c ? ' · ' + esc(c) : '') + '</h3><h4 class="apt-arme">' + esc(dNom(w)) + '</h4>' + (fin && groupeDe(w, c) && groupeDe(w, c).categories.length > 1 ? ' <span class="fg-tag">Finale ' + esc(groupeDe(w, c).nom) + '</span>' : '') +
             '<button type="button" class="cl-pe-btn" aria-haspopup="dialog" aria-label="' + esc('Plein écran : ' + (LABEL[c] || c) + ', ' + dNom(w)) + '"></button></div>' +
-            (fin || q || club !== 'Tous' ? '' : window.mtsPodium(group.map(function (t) { return { rang: t.rang, l1: t.nom.toUpperCase(), l2: cap(t.prenom), club: window.mtsClubAb(t.club), val: fmt(t.tot, dec) }; }))) +
+            (fin || q || club !== 'Tous' ? '' : window.mtsPodium(group.map(function (t) { return { rang: t.rang, l1: t.nom.toUpperCase(), l2: cap(t.prenom), club: t.club }; }))) +
             '<div class="apt-table-wrap"><table class="apt cl' + (suite && !OUVERTS[cle] ? ' replie' : '') + '"' + (suite ? ' id="' + esc(id) + '"' : '') + '><thead><tr><th scope="col">Rang<span class="sr-only"> (matchs)</span></th><th scope="col">Tireur<span class="sr-only"> – club</span></th><th scope="col">Total<span class="sr-only"> / </span><span class="cl-s">moyenne</span></th>' +
             tw.map(function (x) { return '<th scope="col" data-detail>' + esc(court(x)) + (qualificatif(x) ? '' : '<span class="sr-only"> – </span><span class="cl-s">bonus</span>') + '</th>'; }).join('') + '</tr></thead><tbody>';
           vis.forEach(function (t) {
