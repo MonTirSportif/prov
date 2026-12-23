@@ -51,6 +51,43 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
   }
 
+  /* ---- partage d'un match : adresse directe de sa carte (calendrier.html#m-…) ---- */
+  function ancre(m) { return 'm-' + m.date_debut + '-' + norm(m.tournoi).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function apercu(m) {
+    var ou = [m.lieu, m.ville].filter(Boolean).join(', ') || deps(m).map(function (x) { return DEPS[x] || x; }).join(', ');
+    return { url: 'https://prov.montirsportif.com/calendrier.html#' + ancre(m), titre: m.titre + (m.annule ? ' (annulé)' : ''),
+      texte: [m.titre + (m.annule ? ' (annulé)' : ''), quand(m), ou].filter(Boolean).join('\n') };
+  }
+  var ouvert = null;
+  function fermer() { if (!ouvert) return; ouvert.menu.remove(); ouvert.b.setAttribute('aria-expanded', 'false'); ouvert = null; }
+  function partager(m, b) {
+    var p = apercu(m), deja = ouvert && ouvert.b === b;
+    fermer();
+    if (deja) return;
+    /* téléphone, tablette : la liste de toutes les applications de l'appareil */
+    if (navigator.share && window.matchMedia('(pointer:coarse)').matches) {
+      navigator.share({ title: p.titre, text: p.texte, url: p.url }).catch(function () {});
+      return;
+    }
+    var u = encodeURIComponent(p.url), t = encodeURIComponent(p.texte), tu = encodeURIComponent(p.texte + '\n' + p.url);
+    var menu = document.createElement('div'); menu.className = 'cal-part';
+    menu.innerHTML = [['E-mail', 'mailto:?subject=' + encodeURIComponent(p.titre) + '&body=' + tu], ['WhatsApp', 'https://wa.me/?text=' + tu],
+      ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + u], ['X (Twitter)', 'https://twitter.com/intent/tweet?url=' + u + '&text=' + t],
+      ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' + u], ['Telegram', 'https://t.me/share/url?url=' + u + '&text=' + t],
+      ['Bluesky', 'https://bsky.app/intent/compose?text=' + tu], ['SMS', 'sms:?&body=' + tu]].map(function (l) {
+      return '<a href="' + esc(l[1]) + '"' + (/^http/.test(l[1]) ? ' target="_blank" rel="noopener"' : '') + '>' + l[0] + '</a>';
+    }).join('') + '<button type="button">Copier le lien</button>';
+    menu.addEventListener('click', function (e) {
+      if (e.target.closest('a')) { setTimeout(fermer, 0); return; }
+      var c = e.target.closest('button'); if (!c) return;
+      function manuel() { window.prompt('Copiez ce lien :', p.url); }
+      if (navigator.clipboard) navigator.clipboard.writeText(p.url).then(function () { c.textContent = 'Lien copié'; setTimeout(fermer, 1200); }, manuel); else manuel();
+    });
+    b.parentNode.appendChild(menu); b.setAttribute('aria-expanded', 'true'); ouvert = { b: b, menu: menu };
+  }
+  document.addEventListener('click', function (e) { if (ouvert && !ouvert.b.parentNode.contains(e.target)) fermer(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ouvert) { var b = ouvert.b; fermer(); b.focus(); } });
+
   function carte(m, i) {
     var p = passe(m), n = NIV[m.niveau], d = deps(m);
     var ou = [m.lieu, m.ville].filter(Boolean).join(', '), dd = d.map(function (x) { return DEPS[x] ? DEPS[x] + ' (' + x + ')' : x; }).join(', ');
@@ -58,8 +95,9 @@
     var act = [m.page && m.date_debut <= AUJ ? '<a class="cal-b" href="' + esc(m.page) + '">Voir les résultats</a>' : '',
       p || m.annule || clos ? '' : lien(m.inscription, 'S’inscrire').replace('<a ', '<a class="cal-b" '),
       p ? '' : lien(m.mandat, 'Voir le mandat'),
-      p || m.annule ? '' : '<button type="button" class="ics" data-i="' + i + '">Ajouter à mon agenda</button>'].filter(Boolean).join('');
-    return '<article class="match card' + (m.annule ? ' annule' : '') + (p ? ' passe' : '') + '"><div class="m-date" aria-hidden="true">' + pastille(m) + '</div>' +
+      p || m.annule ? '' : '<button type="button" class="ics" data-i="' + i + '">Ajouter à mon agenda</button>',
+      '<span class="cal-pw"><button type="button" class="ics part" data-i="' + i + '" aria-expanded="false" aria-label="' + esc('Partager : ' + m.titre) + '">Partager</button></span>'].filter(Boolean).join('');
+    return '<article id="' + ancre(m) + '" class="match card' + (m.annule ? ' annule' : '') + (p ? ' passe' : '') + '"><div class="m-date" aria-hidden="true">' + pastille(m) + '</div>' +
       '<div class="m-body"><h4>' + esc(m.titre) + (m.annule ? ' <span class="niv niv-ann">Annulé</span>' : '') + (n ? ' <span class="niv ' + n[1] + '">' + n[0] + '</span>' : '') + '</h4>' +
       '<p class="m-when">' + quand(m) + '</p>' +
       (ou || dd ? '<p>' + esc([ou, dd].filter(Boolean).join(' – ')) + '</p>' : '') +
@@ -74,7 +112,7 @@
     var M = R.matchs.slice().sort(function (a, b) { return a.date_debut < b.date_debut ? -1 : a.date_debut > b.date_debut ? 1 : fin(a) < fin(b) ? -1 : 1; });
     [liste, next, document.getElementById('cal-passes')].forEach(function (z) {
       if (!z) return;
-      z.addEventListener('click', function (e) { var b = e.target.closest('button.ics'); if (b) agenda(M[+b.getAttribute('data-i')]); });
+      z.addEventListener('click', function (e) { var b = e.target.closest('button.ics'); if (b) (b.classList.contains('part') ? partager : agenda)(M[+b.getAttribute('data-i')], b); });
       z.addEventListener('error', function (e) { var a = e.target.closest && e.target.closest('.m-aff'); if (a) a.remove(); }, true);  /* affiche introuvable */
     });
     function html(l) { return l.map(function (m) { return carte(m, M.indexOf(m)); }).join(''); }
@@ -111,6 +149,13 @@
     form.addEventListener('submit', function (e) { e.preventDefault(); });
     form.addEventListener('reset', function () { setTimeout(dessiner, 0); });
     dessiner();
-    if (/^#(a-venir|passes)$/.test(location.hash)) document.querySelector(location.hash).scrollIntoView();
+    /* lien direct vers une partie ou vers un match partagé */
+    function aller() {
+      var e = document.getElementById(location.hash.slice(1)); if (!e || !(e.id === 'a-venir' || e.id === 'passes' || e.classList.contains('match'))) return;
+      var v = document.querySelector('.match.vise'); if (v) v.classList.remove('vise');
+      if (e.classList.contains('match')) e.classList.add('vise');
+      e.scrollIntoView({ block: e.classList.contains('match') ? 'center' : 'start' });
+    }
+    aller(); addEventListener('load', aller); addEventListener('hashchange', aller);
   }).catch(function () { if (liste) liste.innerHTML = '<p>Calendrier indisponible pour le moment.</p>'; });
 })();
