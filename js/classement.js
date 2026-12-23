@@ -51,7 +51,8 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-finale-places]'), function (e) {
       var par = {}, ordre = [];
       GROUPES.forEach(function (g) { var n = g.places || FINALE_N, d = REF.discLib(g.discipline); if (!par[d]) { par[d] = []; ordre.push(d); } if (par[d].indexOf(n) < 0) par[d].push(n); });
-      e.textContent = ordre.length ? ordre.sort().map(function (d) { return par[d].sort().join(' ou ') + ' en ' + d.charAt(0).toLowerCase() + d.slice(1); }).join(', ') : FINALE_N;
+      var tous = GROUPES.map(function (g) { return g.places || FINALE_N; }), memes = tous.every(function (n) { return n === tous[0]; });
+      e.textContent = memes ? (tous[0] || FINALE_N) + ' au maximum' : ordre.length ? ordre.sort().map(function (d) { return par[d].sort().join(' ou ') + ' en ' + d.charAt(0).toLowerCase() + d.slice(1); }).join(', ') : FINALE_N;
     });
 
     /* chiffres clés */
