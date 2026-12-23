@@ -127,7 +127,7 @@
   .cl-regles{margin:.4rem 0 0;padding-left:1.2rem}
   .cl-regles li{margin:.25rem 0}
   .cl-plus{margin:.5rem 0 0}
-  #as-par-categorie{margin:2.2rem 0 0;font-size:1.5rem}
+  .sp-bar{display:none!important}  /* la barre des rubriques joue déjà ce rôle */
   .fg-tag{font-size:.85rem;font-weight:600;padding:.15rem .6rem;border-radius:99px;background:var(--jaune);color:#1b2430}
   table.apt.fg{min-width:0}
   table.apt.fg th:first-child,table.apt.fg td:first-child{width:auto;text-align:left!important;white-space:normal;padding-left:.55rem}
@@ -144,7 +144,7 @@
   .saisons a{display:inline-flex;align-items:center;min-height:44px;padding:0 1.1rem;border:2px solid #c8102e;border-radius:10px;background:var(--card,#fff);color:var(--txt,#1b2430);font-weight:600;text-decoration:none}
   .saisons a[aria-current]{background:#c8102e;color:#fff}
   .saison-msg{margin:1rem 0;padding:.9rem 1.1rem;border-left:6px solid #ffe36e;border-radius:12px;background:var(--card,#fff)}
-  main.saison-vide>section,main.saison-vide>.cl-rub,main.saison-vide>.cl-filtres,main.saison-vide #kpis,main.saison-vide .home-tools a[href^="#"]{display:none!important}
+  main.saison-vide>section,main.saison-vide>.cl-rub,main.saison-vide .somm,main.saison-vide>.cl-filtres,main.saison-vide #kpis,main.saison-vide .home-tools a[href^="#"]{display:none!important}
   @media print{.saisons{display:none}}
 </style>
 </head>
@@ -152,7 +152,7 @@
 <div class="mts-chantier" role="status" style="background:#F4F5F7;color:#1A1A1A;border-bottom:1px solid #D0D4DA;padding:8px 16px;text-align:center;font-size:16px">Ce site est en cours de construction.</div>
 <a class="skip-link" href="#classements">Aller au contenu</a>
 <header><div class="bar"><a class="logo" href="index.html" aria-label="MonTirSportif Prov — accueil"><img src="img/logo.webp" alt="MonTirSportif" width="700" height="449"></a>
-<nav id="nav"><a data-v="accueil" href="index.html" data-c="#c8102e">Accueil</a><button type="button" class="nav-dd-btn" data-menu="matchs" aria-haspopup="true" aria-expanded="false" aria-controls="res-menu">Résultats ▾</button><button type="button" class="nav-dd-btn" data-menu="classements" aria-haspopup="true" aria-expanded="false" aria-controls="cla-menu">Classements ▾</button><a data-v="a-propos" href="a-propos.html" data-c="#c8102e">À propos</a></nav><div class="nav-pop" id="res-menu" role="menu" hidden><a role="menuitem" href="resultats.html">Tous les résultats<small>par date</small></a><a role="menuitem" href="match-salon-2026.html">Salon<small>26 sept.</small></a><a role="menuitem" href="match-pertuis-2026.html">Pertuis<small>10 oct.</small></a><a role="menuitem" href="match-apt-2026.html">Apt<small>24 oct.</small></a><a role="menuitem" href="match-sat-2026.html">Avignon<small>31 oct.</small></a><a role="menuitem" href="match-departemental-13-2026.html">Dptx 13<small>7 nov.</small></a><a role="menuitem" href="match-departemental-05-2026.html">Dptx 05<small>9 nov.</small></a><a role="menuitem" href="match-departemental-84-2026.html">Dptx 84<small>14 nov.</small></a><a role="menuitem" href="match-rognac-2026.html">Rognac<small>21 nov.</small></a><a role="menuitem" href="match-vitrolles-2026.html">Vitrolles<small>5 déc.</small></a><a role="menuitem" href="match-aix-2026.html">Aix<small>6 déc.</small></a><a role="menuitem" href="match-regional-10m-2026.html">Rgx 10 m<small>12 déc.</small></a><a role="menuitem" href="match-arbalete-rgx-2026.html">Arbalète Rgx<small>18 déc.</small></a></div><div class="nav-pop" id="cla-menu" role="menu" hidden><a role="menuitem" href="classements.html#cl-classement">Classement des tireurs</a><a role="menuitem" href="classements.html#cl-finale">Finale</a><a role="menuitem" href="classements.html#cl-plan">Plan de tir</a><a role="menuitem" href="classements.html#as-classement">Assiduité des tireurs</a><a role="menuitem" href="classements.html#as-clubs">Participations des clubs</a><a role="menuitem" href="classements.html#cl-principe">Comment lire les classements</a></div><button type="button" class="srch-btn" id="srch-btn" aria-label="Rechercher dans le site" title="Rechercher (touche /)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Rechercher</span></button></div></header>
+<nav id="nav"><a data-v="accueil" href="index.html" data-c="#c8102e">Accueil</a><button type="button" class="nav-dd-btn" data-menu="matchs" aria-haspopup="true" aria-expanded="false" aria-controls="res-menu">Résultats ▾</button><button type="button" class="nav-dd-btn" data-menu="classements" aria-haspopup="true" aria-expanded="false" aria-controls="cla-menu">Classements ▾</button><a data-v="a-propos" href="a-propos.html" data-c="#c8102e">À propos</a></nav><div class="nav-pop" id="res-menu" role="menu" hidden><a role="menuitem" href="resultats.html">Tous les résultats<small>par date</small></a><a role="menuitem" href="match-salon-2026.html">Salon<small>26 sept.</small></a><a role="menuitem" href="match-pertuis-2026.html">Pertuis<small>10 oct.</small></a><a role="menuitem" href="match-apt-2026.html">Apt<small>24 oct.</small></a><a role="menuitem" href="match-sat-2026.html">Avignon<small>31 oct.</small></a><a role="menuitem" href="match-departemental-13-2026.html">Dptx 13<small>7 nov.</small></a><a role="menuitem" href="match-departemental-05-2026.html">Dptx 05<small>9 nov.</small></a><a role="menuitem" href="match-departemental-84-2026.html">Dptx 84<small>14 nov.</small></a><a role="menuitem" href="match-rognac-2026.html">Rognac<small>21 nov.</small></a><a role="menuitem" href="match-vitrolles-2026.html">Vitrolles<small>5 déc.</small></a><a role="menuitem" href="match-aix-2026.html">Aix<small>6 déc.</small></a><a role="menuitem" href="match-regional-10m-2026.html">Rgx 10 m<small>12 déc.</small></a><a role="menuitem" href="match-arbalete-rgx-2026.html">Arbalète Rgx<small>18 déc.</small></a></div><div class="nav-pop" id="cla-menu" role="menu" hidden><a role="menuitem" href="classements.html#cl-classement">Classement des tireurs</a><a role="menuitem" href="classements.html#cl-finale">Finale</a><a role="menuitem" href="classements.html#cl-plan">Plan de tir</a><a role="menuitem" href="classements.html#as-classement">Assiduité des tireurs</a><a role="menuitem" href="classements.html#as-categories">Assiduité par catégorie</a><a role="menuitem" href="classements.html#as-clubs">Participations des clubs</a><a role="menuitem" href="classements.html#cl-principe">Comment lire les classements</a></div><button type="button" class="srch-btn" id="srch-btn" aria-label="Rechercher dans le site" title="Rechercher (touche /)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Rechercher</span></button></div></header>
 <main class="view on" id="classements" style="--acc:#c8102e">
 <div class="hero"><div><div class="home-tools"><a class="print-btn" href="#cl-finale" title="Aller à la finale">Finale</a><a class="print-btn" href="#cl-plan" title="Aller au plan de tir">Plan de tir</a><a class="print-btn nav-site-btn" href="plan-du-site.html" title="Toutes les pages du site Prov"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>Naviguer dans le site</a><button type="button" class="print-btn" onclick="window.print()" title="Imprimer cette page ou l’enregistrer en PDF"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer</button></div>
 <div class="kicker" data-saison-nom>Saison 10 m 2026-2027</div>
@@ -161,6 +161,7 @@
 <p class="lead">Tous les classements de la saison sur une seule page : les tireurs par discipline et par catégorie, la finale et son plan de tir, l’assiduité des tireurs et les participations des clubs.</p>
 <p class="ligue-only">Ces classements ne concernent que les tireurs licenciés dans un club de la <b>Ligue de tir de Provence</b>.</p>
 <nav class="saisons" data-saisons aria-label="Choisir la saison" hidden></nav>
+<nav class="somm" aria-label="Sommaire"><p class="somm-t">Sommaire</p><ul><li><a href="#cl-classement">Classement des tireurs</a><span> — Par discipline et par catégorie</span></li><li><a href="#cl-finale">Finale</a><span> — Les tireurs éligibles</span></li><li><a href="#cl-plan">Plan de tir</a><span> — Les séries de la finale</span></li><li><a href="#as-classement">Assiduité des tireurs</a><span> — Le nombre de matchs disputés</span></li><li><a href="#as-categories">Assiduité par catégorie</a><span> — Des plus jeunes aux seniors 3</span></li><li><a href="#as-clubs">Participations des clubs</a><span> — Tireurs et participations par club</span></li><li><a href="#cl-principe">Comment lire les classements</a><span> — Les règles</span></li></ul></nav>
 <div class="apt-kpis" id="kpis"></div>
 </div></div>
 
@@ -171,10 +172,10 @@
 <style>.prov-badge{display:inline-block;margin-left:.4rem;padding:.1rem .55rem;border-radius:99px;background:#fff3cd;color:#7a5a00;font-size:.8rem;font-weight:600;border:1px solid #e6c65c}</style>
 
 <style>
-  #as-classement table.apt th,#as-classement table.apt td,#as-clubs table.apt th,#as-clubs table.apt td{text-align:left;vertical-align:middle}
-  #as-classement table.apt td.ass-n,#as-clubs table.apt tr td.ass-n,#as-classement table.apt th:nth-child(n+4),#as-clubs table.apt th:nth-child(n+3){text-align:center}
+  :is(#as-classement,#as-categories) table.apt th,:is(#as-classement,#as-categories) table.apt td,#as-clubs table.apt th,#as-clubs table.apt td{text-align:left;vertical-align:middle}
+  :is(#as-classement,#as-categories) table.apt td.ass-n,#as-clubs table.apt tr td.ass-n,:is(#as-classement,#as-categories) table.apt th:nth-child(n+4),#as-clubs table.apt th:nth-child(n+3){text-align:center}
   #classements table.apt tr td.ass-n{font-size:1.1rem;font-weight:700}
-  #as-classement table.apt{min-width:0}
+  :is(#as-classement,#as-categories) table.apt{min-width:0}
   .cl-rub{position:sticky;top:0;z-index:15;display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;max-width:1100px;margin:0 auto;padding:.6rem 1rem;background:var(--bg,#e9ecf0);border-bottom:1px solid var(--line,#d5dbe3)}
   .cl-rub::-webkit-scrollbar{display:none}
   .cl-rub a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border:1px solid var(--rouge);border-radius:99px;background:var(--card,#fff);color:var(--txt,#1b2430);font-weight:600;text-decoration:none}
@@ -197,10 +198,10 @@
   .ass-dlg-list{margin:.7rem 0 0;padding-left:1.2rem;max-height:60vh;overflow:auto}
   .ass-dlg-list li{margin:.2rem 0}
   .ass-dlg-list li.ass-hd{margin:.7rem 0}
-  @media (max-width:600px){#as-classement table.apt th:first-child,#as-clubs table.apt th:first-child{width:2.6rem}}
+  @media (max-width:600px){:is(#as-classement,#as-categories) table.apt th:first-child,#as-clubs table.apt th:first-child{width:2.6rem}}
 </style>
 
-<nav class="cl-rub" id="cl-rub" aria-label="Les classements"><a href="#cl-classement">Tireurs</a><a href="#cl-finale">Finale</a><a href="#cl-plan">Plan de tir</a><a href="#as-classement">Assiduité</a><a href="#as-clubs">Clubs</a><a href="#cl-principe">Comment lire</a></nav>
+<nav class="cl-rub" id="cl-rub" aria-label="Les classements"><a href="#cl-classement">Tireurs</a><a href="#cl-finale">Finale</a><a href="#cl-plan">Plan de tir</a><a href="#as-classement">Assiduité</a><a href="#as-categories">Assiduité par catégorie</a><a href="#as-clubs">Clubs</a><a href="#cl-principe">Comment lire</a></nav>
 <div class="cl-filtres" id="cl-filtres">
 <form class="apt-recherche" id="form" data-pdf-zone="#cl-classement,#cl-finale,#cl-plan" data-pdf-titre="Le classement des tireurs" role="search" aria-label="Rechercher dans le classement" onsubmit="return false">
   <div class="apt-champ"><label for="f-nom">Nom ou prénom</label><input id="f-nom" type="search" autocomplete="off"></div>
@@ -232,14 +233,25 @@
 
 <section id="as-classement"><div class="kicker">Nombre de matchs disputés</div><h2>Assiduité des tireurs</h2>
 <div class="fin-tools"><button type="button" class="print-btn" data-share="as-classement" title="Partager le lien : assiduité des tireurs">Partager le lien</button></div>
-<p class="apt-note">Les tireurs sont classés par nombre de matchs disputés. Touchez le nombre de matchs d’un tireur pour en voir la liste. Le classement général est suivi d’un <b>classement par catégorie</b>.</p>
-<form class="apt-recherche" id="as-form" data-pdf-zone="#as-classement,#as-clubs" data-pdf-titre="Classement par assiduité" role="search" aria-label="Rechercher un tireur dans l’assiduité" onsubmit="return false">
+<p class="apt-note">Les tireurs sont classés par nombre de matchs disputés. Touchez le nombre de matchs d’un tireur pour en voir la liste. Voir aussi l’<a href="#as-categories">assiduité par catégorie</a>.</p>
+<form class="apt-recherche" id="as-form" data-pdf-zone="#as-classement" data-pdf-titre="Classement par assiduité" role="search" aria-label="Rechercher un tireur dans l’assiduité" onsubmit="return false">
   <div class="apt-champ"><label for="as-nom">Nom ou prénom</label><input id="as-nom" type="search" autocomplete="off"></div>
-  <div class="apt-champ"><label for="as-cat">Catégorie</label><select id="as-cat"><option value="">Toutes les catégories</option></select></div>
   <div class="apt-actions"><button type="button" id="as-reset" class="apt-btn-sec">Réinitialiser</button></div>
   <p id="as-nb" class="apt-note" aria-live="polite"></p>
 </form>
 <div id="assiduite-list"><noscript><p class="tip">Le classement nécessite JavaScript.</p></noscript></div>
+</section>
+
+<section id="as-categories"><div class="kicker">Nombre de matchs disputés</div><h2>Assiduité par catégorie</h2>
+<div class="fin-tools"><button type="button" class="print-btn" data-share="as-categories" title="Partager le lien : assiduité par catégorie">Partager le lien</button></div>
+<p class="apt-note">Dans chaque catégorie, les tireurs sont classés par nombre de matchs disputés. Touchez le nombre de matchs d’un tireur pour en voir la liste.</p>
+<form class="apt-recherche" id="ag-form" data-pdf-zone="#as-categories" data-pdf-titre="Assiduité par catégorie" role="search" aria-label="Rechercher un tireur dans l’assiduité par catégorie" onsubmit="return false">
+  <div class="apt-champ"><label for="ag-nom">Nom ou prénom</label><input id="ag-nom" type="search" autocomplete="off"></div>
+  <div class="apt-champ"><label for="as-cat">Catégorie</label><select id="as-cat"><option value="">Toutes les catégories</option></select></div>
+  <div class="apt-actions"><button type="button" id="ag-reset" class="apt-btn-sec">Réinitialiser</button></div>
+  <p id="ag-nb" class="apt-note" aria-live="polite"></p>
+  <p class="apt-note">L’impression simple donne les tableaux. L’impression complète et le PDF ajoutent la liste des matchs de chaque tireur. Pour une seule catégorie, choisissez-la d’abord.</p>
+</form>
 <div id="assiduite-cat"></div>
 </section>
 
@@ -300,7 +312,7 @@ montre();addEventListener("load",function(){cale();setTimeout(cale,300);});setTi
 <script src="js/listen.js?v=20261223"></script>
 <script src="js/mts-ref.js?v=20261223podium"></script>
 <script src="js/classement.js?v=20261223podium"></script>
-<script src="js/assiduite.js?v=20261223podium"></script>
+<script src="js/assiduite.js?v=20261223somm"></script>
 <script src="js/plan-tir.js?v=20261223trois"></script>
 <script src="js/pdf-liste.js?v=20261223clubpdf"></script>
 </body>

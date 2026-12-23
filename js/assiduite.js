@@ -13,7 +13,7 @@
     dbRows.forEach(function (r) {
       var m = REF.match[r.tournoi];
       if (!m || m.saison !== REF.saison.code || m.classement === false || m.qualificatif === false) return;  /* match exclu des classements, ou non qualificatif comme le régional (colonnes classement et qualificatif de la table matchs) */
-      ROWS.push({ match: m.titre, date: m.date_debut, fin: m.date_fin || '', dep: m.niveau === 'departemental', nom: r.nom, prenom: r.prenom, club: r.club, arme: REF.discLib(r.discipline), cat: r.categorie || 'Autre',
+      ROWS.push({ match: m.titre, court: m.nom_court || m.titre, date: m.date_debut, fin: m.date_fin || '', dep: m.niveau === 'departemental', nom: r.nom, prenom: r.prenom, club: r.club, arme: REF.discLib(r.discipline), cat: r.categorie || 'Autre',
         para: /^Para-tir/.test((REF.disc[r.discipline] || {}).description || '') });
     });
     return ROWS;
@@ -47,7 +47,7 @@
       var t = byKey[key] || (byKey[key] = { nom: r.nom, prenom: r.prenom, club: r.club, matchs: {}, cats: {} });
       var mk = r.date + '|' + r.match;
       var kc = (r.para ? 'p|' : 'a|') + r.cat; (t.cats[kc] = t.cats[kc] || {})[mk] = 1;
-      var m = t.matchs[mk] || (t.matchs[mk] = { match: r.match, date: r.date, fin: r.fin || '', armes: [] });
+      var m = t.matchs[mk] || (t.matchs[mk] = { match: r.match, court: r.court, date: r.date, fin: r.fin || '', armes: [] });
       if (r.arme && m.armes.indexOf(r.arme) < 0) m.armes.push(r.arme);
     });
 
@@ -74,6 +74,8 @@
     var TOP = 10, ouvert = false;
     function libPlus(n) { return ouvert ? 'Réduire aux ' + TOP + ' premiers ▲' : n > 1 ? 'Voir les ' + n + ' suivants ▼' : 'Voir le suivant ▼'; }
 
+    /* colonne cachée à l'écran : l'impression complète et le PDF la reprennent (data-detail, js/pdf-liste.js) */
+    function listeMatchs(t) { return '<td hidden>' + esc(t.matchs.map(function (m) { return m.court; }).join(', ')) + '</td>'; }
     /* podium d'une liste déjà triée par nombre de matchs */
     function podium(g) {
       var r = 0, p = null;
@@ -96,7 +98,7 @@
       if (list.length > TOP) { while (coupe < list.length && list[coupe].n === list[TOP - 1].n) coupe++; if (coupe > 2 * TOP) coupe = TOP; }
       var suite = q ? 0 : Math.max(0, rows.length - coupe), vus = 0;
       var h = (q ? '' : podium(list)) + '<div class="apt-table-wrap"><table class="apt' + (suite && !ouvert ? ' replie' : '') + '" id="as-table"><thead><tr>' +
-        '<th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th><th scope="col">Matchs</th>' +
+        '<th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th><th scope="col">Matchs</th><th scope="col" data-detail hidden>Liste des matchs</th>' +
         '</tr></thead><tbody>';
       var rank = 0, prev = null;
       list.forEach(function (t, i) {
@@ -104,14 +106,14 @@
         if (rows.indexOf(t) < 0) return;
         vus++;
         h += '<tr class="' + (rank <= 3 ? 'podium' : '') + (suite && vus > coupe ? ' suite' : '') + '"><td>' + window.mtsRang(rank) + '</td><td>' + esc(nameOf(t)) + '</td><td>' + window.mtsClub(t.club) + '</td>' +
-          '<td class="ass-n"><button type="button" class="ass-tir-btn ass-match-btn" data-t="' + i + '" aria-haspopup="dialog" title="Voir la liste des matchs">' + t.n + '</button></td></tr>';
+          '<td class="ass-n"><button type="button" class="ass-tir-btn ass-match-btn" data-t="' + i + '" aria-haspopup="dialog" title="Voir la liste des matchs">' + t.n + '</button></td>' + listeMatchs(t) + '</tr>';
       });
       h += '</tbody></table></div>' + (suite ? '<p class="cl-plus"><button type="button" class="apt-btn-sec" data-n="' + suite + '" aria-controls="as-table" aria-expanded="' + ouvert + '">' + libPlus(suite) + '</button></p>' : '');
       box.innerHTML = h;
     }
 
     /* ---- le même classement, catégorie par catégorie : les 3 premiers (et leurs ex æquo, tant que cela tient en 10 lignes), la suite à la demande ---- */
-    var catBox = document.getElementById('assiduite-cat'), fCat = document.getElementById('as-cat'), CO = {}, CATS = [];
+    var catBox = document.getElementById('assiduite-cat'), fCat = document.getElementById('as-cat'), fCNom = document.getElementById('ag-nom'), CO = {}, CATS = [];
     function catNom(c) { return (REF.cat[c] || c) + (REF.cat[c] && REF.cat[c] !== c ? ' · ' + c : ''); }
     function libCat(n, o) { return o ? 'Réduire aux 3 premiers ▲' : n > 1 ? 'Voir les ' + n + ' suivants ▼' : 'Voir le suivant ▼'; }
     if (catBox) {
@@ -130,8 +132,7 @@
     }
     function renderCat() {
       if (!catBox) return;
-      var q = fNom ? norm(fNom.value) : '', c0 = fCat ? fCat.value : '';
-      box.hidden = !!c0;  /* une catégorie choisie : seul son classement s'affiche */
+      var q = fCNom ? norm(fCNom.value) : '', c0 = fCat ? fCat.value : '';
       var h = '', vus = 0;
       CATS.forEach(function (c) {
         if (c0 && c !== c0) return;
@@ -144,16 +145,16 @@
           if (q && norm(t.nom + ' ' + t.prenom).indexOf(q) < 0) return;
           k++;
           lignes += '<tr class="' + (rank <= 3 ? 'podium' : '') + (suite && k > coupe ? ' suite' : '') + '"><td>' + window.mtsRang(rank) + '</td><td>' + esc(nameOf(t)) + '</td><td>' + window.mtsClub(t.club) + '</td>' +
-            '<td class="ass-n"><button type="button" class="ass-tir-btn ass-match-btn" data-t="' + list.indexOf(t) + '" aria-haspopup="dialog" title="Voir la liste des matchs">' + t.n + '</button></td></tr>';
+            '<td class="ass-n"><button type="button" class="ass-tir-btn ass-match-btn" data-t="' + list.indexOf(t) + '" aria-haspopup="dialog" title="Voir la liste des matchs">' + t.n + '</button></td>' + listeMatchs(t) + '</tr>';
         });
         if (!k) return;
         vus += k;
-        h += '<div class="apt-bloc"><h4 class="apt-cat">' + esc(catNom(c)) + '</h4><span class="apt-note">' + g.length + ' tireur' + (g.length > 1 ? 's' : '') + '</span></div>' +
-          (q ? '' : podium(g)) + '<div class="apt-table-wrap"><table class="apt' + (suite && !CO[c] ? ' replie' : '') + '" id="' + esc(id) + '"><thead><tr><th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th><th scope="col">Matchs</th></tr></thead><tbody>' + lignes + '</tbody></table></div>' +
+        h += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(catNom(c)) + '</h3><span class="apt-note">' + g.length + ' tireur' + (g.length > 1 ? 's' : '') + '</span></div>' +
+          (q ? '' : podium(g)) + '<div class="apt-table-wrap"><table class="apt' + (suite && !CO[c] ? ' replie' : '') + '" id="' + esc(id) + '"><thead><tr><th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th><th scope="col">Matchs</th><th scope="col" data-detail hidden>Liste des matchs</th></tr></thead><tbody>' + lignes + '</tbody></table></div>' +
           (suite ? '<p class="cl-plus"><button type="button" class="apt-btn-sec" data-c="' + esc(c) + '" data-n="' + suite + '" aria-controls="' + esc(id) + '" aria-expanded="' + !!CO[c] + '" aria-label="' + esc(libCat(suite, CO[c]).replace(/ [▲▼]$/, '') + ' : ' + catNom(c)) + '">' + libCat(suite, CO[c]) + '</button></p>' : '');
       });
-      catBox.innerHTML = h ? '<h3 id="as-par-categorie">Assiduité par catégorie</h3>' + h : c0 ? '<p class="apt-note">Aucun tireur ne correspond à cette recherche.</p>' : '';
-      if (nb && c0) nb.textContent = vus + ' tireur' + (vus > 1 ? 's' : '') + ' au classement';
+      catBox.innerHTML = h || '<p class="apt-note">Aucun tireur ne correspond à cette recherche.</p>';
+      var nc = document.getElementById('ag-nb'); if (nc) nc.textContent = vus + ' tireur' + (vus > 1 ? 's' : '') + ' au classement';
     }
 
     box.addEventListener('click', function (e) {
@@ -183,11 +184,13 @@
     mdlg.querySelector('.ass-dlg-x').addEventListener('click', function () { mdlg.close(); });
     mdlg.addEventListener('click', function (e) { if (e.target === mdlg) mdlg.close(); });
 
-    function rendre() { renderTireurs(); renderCat(); }
-    if (fNom) fNom.addEventListener('input', rendre);
-    if (fCat) fCat.addEventListener('change', rendre);
-    if (fReset) fReset.addEventListener('click', function () { if (fNom) fNom.value = ''; if (fCat) fCat.value = ''; rendre(); });
-    rendre();
+    if (fNom) fNom.addEventListener('input', renderTireurs);
+    if (fReset) fReset.addEventListener('click', function () { if (fNom) fNom.value = ''; renderTireurs(); });
+    if (fCNom) fCNom.addEventListener('input', renderCat);
+    if (fCat) fCat.addEventListener('change', renderCat);
+    var gReset = document.getElementById('ag-reset');
+    if (gReset) gReset.addEventListener('click', function () { if (fCNom) fCNom.value = ''; if (fCat) fCat.value = ''; renderCat(); });
+    renderTireurs(); renderCat();
   }
 
   /* ---- Par club ---- */
