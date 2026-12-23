@@ -196,6 +196,7 @@
   .ass-dlg-x{font:inherit;font-size:1.4rem;line-height:1;background:none;border:0;color:inherit;cursor:pointer;padding:0 .2rem}
   .ass-dlg-list{margin:.7rem 0 0;padding-left:1.2rem;max-height:60vh;overflow:auto}
   .ass-dlg-list li{margin:.2rem 0}
+  .ass-dlg-list li.ass-hd{margin:.7rem 0}
   @media (max-width:600px){#as-classement table.apt th:first-child,#as-clubs table.apt th:first-child{width:2.6rem}}
 </style>
 
@@ -244,7 +245,7 @@
 
 <section id="as-clubs"><div class="kicker">Classement par club</div><h2>Participations des clubs</h2>
 <div class="fin-tools"><button type="button" class="print-btn" data-share="as-clubs" title="Partager le lien : participations des clubs">Partager le lien</button></div>
-<p class="ass-note">Une participation est un tireur d’un club qui a pris part à un match. Un tireur compte une fois par match, même s’il a tiré dans deux armes. La colonne « Hors départementaux » ne compte pas les matchs départementaux ; c’est elle qui donne le rang.</p>
+<p class="ass-note">Une participation est un tireur d’un club qui a pris part à un match. Un tireur compte une fois par match, même s’il a tiré dans deux armes. La colonne « Hors départementaux » ne compte pas les matchs départementaux ; c’est elle qui donne le rang. Touchez un nombre encadré pour voir le détail : les tireurs du club, ou ses participations match par match.</p>
 <div id="assiduite-clubs"></div>
 </section>
 
@@ -295,7 +296,7 @@ montre();addEventListener("load",function(){cale();setTimeout(cale,300);});setTi
 <script src="js/listen.js?v=20261223"></script>
 <script src="js/mts-ref.js?v=20261223quota"></script>
 <script src="js/classement.js?v=20261223quota"></script>
-<script src="js/assiduite.js?v=20261223quota"></script>
+<script src="js/assiduite.js?v=20261223detail"></script>
 <script src="js/plan-tir.js?v=20261223trois"></script>
 <script src="js/pdf-liste.js?v=20261223quota"></script>
 </body>

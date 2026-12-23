@@ -191,12 +191,18 @@
     ROWS.forEach(function (r) {
       var k = clubKey(r.club);
       if (!k) return;
-      var c = clubs[k] || (clubs[k] = { names: {}, tireurs: {}, parts: 0, partsHd: 0 });
+      var c = clubs[k] || (clubs[k] = { names: {}, tireurs: {}, parts: 0, partsHd: 0, hd: {} });
       c.names[r.club] = (c.names[r.club] || 0) + 1;
       var tk = norm(r.nom + ' ' + r.prenom);
       c.tireurs[tk] = { nom: r.nom, prenom: r.prenom };
       var pk = tk + '|' + r.date + '|' + r.match + '|' + k;
-      if (!seen[pk]) { seen[pk] = true; c.parts++; if (!r.dep) c.partsHd++; }
+      if (!seen[pk]) { seen[pk] = true; c.parts++;
+        if (!r.dep) {  /* détail des participations hors départementaux : les tireurs, match par match */
+          c.partsHd++;
+          var hk = r.date + '|' + r.match;
+          (c.hd[hk] = c.hd[hk] || { match: r.match, date: r.date, fin: r.fin, tireurs: [] }).tireurs.push({ nom: r.nom, prenom: r.prenom });
+        }
+      }
     });
 
     var cl = Object.keys(clubs).map(function (k) {
@@ -204,7 +210,8 @@
       var name = Object.keys(c.names).sort(function (a, b) { return c.names[b] - c.names[a]; })[0];
       var tireurs = Object.keys(c.tireurs).map(function (tk) { return c.tireurs[tk]; })
         .sort(function (a, b) { return a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'); });
-      return { key: k, name: name, tireurs: tireurs, parts: c.parts, partsHd: c.partsHd };
+      return { key: k, name: name, tireurs: tireurs, parts: c.parts, partsHd: c.partsHd,
+        hd: Object.keys(c.hd).sort().map(function (hk) { var h = c.hd[hk]; h.tireurs.sort(function (a, b) { return a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'); }); return h; }) };
     });
     cl.sort(function (a, b) {
       return b.partsHd - a.partsHd || b.parts - a.parts || b.tireurs.length - a.tireurs.length || a.name.localeCompare(b.name, 'fr');
@@ -231,7 +238,7 @@
         if (window.mtsClubAb(c.name) !== c.name) nomClub = '<b>' + esc(window.mtsClubAb(c.name)) + '</b> <span class="club-nom">' + nomClub + '</span>';
         hc += '<tr class="' + (rk <= 3 ? 'podium' : '') + (i >= cCoupe ? ' suite' : '') + '"><td>' + window.mtsRang(rk) + '</td><td>' + nomClub + '</td>' +
           '<td class="ass-n"><button type="button" class="ass-tir-btn" data-club="' + i + '" aria-haspopup="dialog" title="Voir la liste des tireurs">' + c.tireurs.length + '</button></td>' +
-          '<td class="ass-n">' + c.parts + '</td><td class="ass-n">' + c.partsHd + '</td></tr>';
+          '<td class="ass-n">' + c.parts + '</td><td class="ass-n">' + (c.partsHd ? '<button type="button" class="ass-tir-btn" data-club="' + i + '" data-hd="1" aria-haspopup="dialog" title="Voir le détail, match par match">' + c.partsHd + '</button>' : '0') + '</td></tr>';
       });
       hc += '</tbody></table></div>' +
         (cSuite ? '<p class="cl-plus"><button type="button" class="apt-btn-sec" aria-controls="as-clubs-table" aria-expanded="false">' + cLib() + '</button></p>' : '') +
@@ -256,6 +263,14 @@
         var b = e.target.closest('button.ass-tir-btn');
         if (!b) return;
         var c = cl[+b.dataset.club];
+        if (b.dataset.hd) {
+          dt.textContent = c.name + ' – ' + c.partsHd + ' participation' + (c.partsHd > 1 ? 's' : '') + ' hors départementaux';
+          dl.innerHTML = c.hd.map(function (h) {
+            return '<li class="ass-hd"><b>' + esc(h.match) + '</b> <span class="ass-armes">' + esc(period(h)) + ' · ' + h.tireurs.length + ' tireur' + (h.tireurs.length > 1 ? 's' : '') + '</span><br>' + h.tireurs.map(function (t) { return esc(nameOf(t)); }).join(', ') + '</li>';
+          }).join('');
+          dlg.showModal(); dl.scrollTop = 0;
+          return;
+        }
         dt.textContent = c.name + ' – ' + c.tireurs.length + ' tireur' + (c.tireurs.length > 1 ? 's' : '');
         dl.innerHTML = c.tireurs.map(function (t) { return '<li>' + esc(nameOf(t)) + '</li>'; }).join('');
         dlg.showModal();
