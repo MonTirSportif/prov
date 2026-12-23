@@ -23,6 +23,8 @@
   .apt-hero{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;margin:.6rem 0 1rem}
   .apt-hero img{width:180px;height:auto;background:#fff;border-radius:12px;padding:.4rem}
   .apt-hero h1{margin:.1rem 0}
+  .apt-hero a{display:inline-block;line-height:0;text-align:center}
+  .apt-hero>div{flex:1 1 300px}
   .apt-sub{color:var(--mut,#5a6676);margin:.2rem 0}
   .apt-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.6rem;margin:1rem 0}
   .apt-kpi{background:var(--card,#fff);border:1px solid var(--line,#d5dbe3);border-left:6px solid var(--rouge);border-radius:12px;padding:.7rem .9rem}
@@ -44,7 +46,6 @@
   .apt-arme{margin:0;font-size:.95rem;color:inherit}
   .apt-cat{margin:0;font-size:1.05rem;color:var(--brun);border-bottom:3px solid var(--jaune);display:inline-block;padding-bottom:.15rem;color:inherit}
   .apt-note{font-size:.88rem;color:var(--mut,#5a6676)}
-  .apt-hero a{display:inline-block;line-height:0}
   .apt-recherche{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem;margin:1rem 0;padding:1rem;border:1px solid var(--line,#d5dbe3);border-radius:12px}
   .apt-champ{display:flex;flex-direction:column;gap:.3rem}
   .apt-champ label{font-weight:600}
@@ -82,7 +83,7 @@
 <main class="view on" id="resultats" style="--acc:#c8102e">
 <nav class="apt-fil" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a> › <span aria-current="page">Salon</span></nav>
 <div class="apt-hero">
-  <img src="img/matchs-en-provence-logo.png" alt="Matchs en Provence" width="180" height="101">
+  <a href="https://www.clubdetirsalonais.fr/" target="_blank" rel="noopener"><img src="img/salon-logo.png" alt="Club de Tir Salonais" width="273" height="346" style="width:125px;margin:0 auto"><span class="apt-ext" aria-hidden="true">↗ Club de Tir Salonais</span><span class="sr-only"> (site externe, nouvel onglet)</span></a>
   <div>
     <div class="kicker">Club de Tir Salonais</div>
     <h1>Challenge National ISSF – CT Salonais 2026</h1>
