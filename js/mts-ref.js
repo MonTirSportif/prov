@@ -132,6 +132,12 @@
   /* Pages à saisons (Résultats, Classements) : <nav data-saisons> reçoit le choix de la saison,
      [data-saison-nom] le nom de la saison. Une saison sans match affiche un message à la place des tableaux. */
   function saisons() {
+    /* titres : la distance de la saison affichée (« 10 m »), prise dans son nom */
+    var dist = document.querySelectorAll('[data-distance]');
+    if (dist.length) window.mtsRef().then(function (R) {
+      var d = /\d+(?:\/\d+)? m\b/.exec(R.saison.nom);
+      if (d) Array.prototype.forEach.call(dist, function (e) { e.textContent = d[0].replace(' ', '\u00a0'); });
+    }, function () {});
     var nav = document.querySelector('[data-saisons]');
     if (!nav) return;
     window.mtsRef().then(function (R) {
