@@ -53,6 +53,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     'match-regional-10m-2026.html': ['Rgx 10 m', 'resultats.html'],
     'match-arbalete-rgx-2026.html': ['Arbalète Rgx', 'resultats.html'],
     'classements.html': ['Classements', 'index.html'],
+    'podiums.html': ['Podiums', 'classements.html'],
     'c-est-nouveau.html': ["C'est nouveau", 'index.html'],
     'plan-du-site.html': ['Plan du site', 'index.html'],
     'a-propos.html': ['À propos', 'index.html']
