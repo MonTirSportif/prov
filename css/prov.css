@@ -46,3 +46,10 @@ table.apt tr.podium td:first-child{font-weight:700}
 .pod-2{background:#9aa3ad}
 .pod-3{background:#b87333}
 @media print{.pod{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* Clubs : abréviation dans les tableaux, nom complet en la touchant (js : window.mtsClub) */
+abbr.club-ab{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+.club-nom{display:block;font-size:.85rem;color:var(--mut,#5a6676)}
+#club-bulle{position:fixed;z-index:80;max-width:min(20rem,calc(100vw - 16px));padding:.5rem .8rem;border-radius:10px;background:#1b2430;color:#fff;font-size:.92rem;line-height:1.35;box-shadow:0 6px 20px rgba(27,36,48,.3)}
+body.pdf-complet abbr.club-ab{text-decoration:none}
+@media print{#club-bulle{display:none}abbr.club-ab{text-decoration:none}}

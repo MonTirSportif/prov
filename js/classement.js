@@ -69,7 +69,7 @@
     });
     L.forEach(function (t) { if (t.cat && ORDER.indexOf(t.cat) < 0) { ORDER.push(t.cat); var o = document.createElement('option'); o.value = t.cat; o.textContent = t.cat; fCat.appendChild(o); } });
     var clubs = {}; L.forEach(function (t) { if (t.club) clubs[t.club] = 1; });
-    Object.keys(clubs).sort(function (a, b) { return a.localeCompare(b, 'fr'); }).forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; fClub.appendChild(o); });
+    window.mtsClubListe(Object.keys(clubs)).forEach(function (c) { var o = document.createElement('option'); o.value = c.v; o.textContent = c.t; fClub.appendChild(o); });
 
     /* classement : les 3 premiers de chaque tableau, la suite se déplie à la demande (OUVERTS : tableaux dépliés).
        Avec une recherche par nom ou par club, tout est affiché. L'impression et les PDF restent complets. */
@@ -100,7 +100,7 @@
             '<th scope="col">Total</th><th scope="col">Moyenne</th><th scope="col">Matchs</th></tr></thead><tbody>';
           vis.forEach(function (t) {
             var cls = fin ? (t.pos <= FINALE_N ? 'fin-in' + (t.rang <= 3 ? ' podium' : '') : 'fin-rep') + (t.pos === FINALE_N + 1 ? ' fin-sep' : '') : (t.rang <= 3 ? 'podium' : 'suite');
-            out += '<tr class="' + cls + '"><td>' + window.mtsRang(t.rang) + '</td><td>' + esc(nameOf(t)) + '</td><td class="club">' + esc(t.club) + '</td>' +
+            out += '<tr class="' + cls + '"><td>' + window.mtsRang(t.rang) + '</td><td>' + esc(nameOf(t)) + '</td><td class="club">' + window.mtsClub(t.club) + '</td>' +
               tw.map(function (x) { return t.sc[x] == null ? '<td class="vide">–</td>' : '<td>' + fmt(t.sc[x], dec) + '</td>'; }).join('') +
               '<td class="tot best">' + fmt(t.tot, dec) + '</td><td>' + fmt(t.moy, dec) + '</td><td>' + t.n + '</td></tr>';
           });

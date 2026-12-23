@@ -68,7 +68,7 @@
           for (var j = 0; j < g.nbs; j++) s += '<td>' + (r.series[j] == null ? '–' : fmt(r.series[j], g.dec)) + '</td>';
           return '<tr class="' + (r.rang <= 3 && !nc ? 'podium' : '') + (r.ligue !== 'PRO' ? ' hors-lig' : '') + '"><td>' + (nc ? '–' : window.mtsRang(r.rang)) + '</td><td>' + esc(nameOf(r)) +
             (r.ligue !== 'PRO' ? ' <span class="lig-ext" title="Tireur d’une autre ligue : hors classement Provence">' + esc(r.ligue) + '</span>' : '') +
-            '</td><td class="club">' + esc(r.club) + '</td>' + s + '<td class="tot">' + (nc ? 'NC' : fmt(r.total, g.dec)) + '</td></tr>';
+            '</td><td class="club">' + window.mtsClub(r.club) + '</td>' + s + '<td class="tot">' + (nc ? 'NC' : fmt(r.total, g.dec)) + '</td></tr>';
         }).join('') + '</tbody></table></div>';
     }).join('');
   }
@@ -79,7 +79,7 @@
     ordres.DORD.forEach(function (d) { if (gs.some(function (g) { return g.disc === d; })) opt(fDisc, d, REF.discLib(d)); });
     ordres.CORD.forEach(function (c) { if (gs.some(function (g) { return g.cat === c; })) opt(fCat, c, catNom(c)); });
     gs.forEach(function (g) { g.l.forEach(function (r) { if (r.club) clubs[r.club] = 1; }); });
-    Object.keys(clubs).sort(function (a, b) { return a.localeCompare(b, 'fr'); }).forEach(function (c) { opt(fClub, c, c); });
+    window.mtsClubListe(Object.keys(clubs)).forEach(function (c) { opt(fClub, c.v, c.t); });
 
     function rendre() {
       var q = norm(fNom.value), d0 = fDisc.value, c0 = fCat.value, cl0 = fClub.value;

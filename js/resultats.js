@@ -42,8 +42,8 @@
       if (!ROWS.some(function (r) { return r.cat === c; })) return;
       var o = document.createElement('option'); o.value = c; o.textContent = catNom(c) + (catNom(c) !== c ? ' · ' + c : ''); fCat.appendChild(o);
     });
-    ROWS.map(function (r) { return r.club; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort(function (a, b) { return a.localeCompare(b, 'fr'); })
-      .forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; fClub.appendChild(o); });
+    window.mtsClubListe(ROWS.map(function (r) { return r.club; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }))
+      .forEach(function (c) { var o = document.createElement('option'); o.value = c.v; o.textContent = c.t; fClub.appendChild(o); });
 
     /* rang dans le match entier (discipline et catégorie) : il ne change pas quand on filtre */
     present.forEach(function (d) { CORD.forEach(function (c) {
@@ -72,7 +72,7 @@
             var s = ''; for (var j = 0; j < nbs; j++) { var v = r.series[j]; s += '<td>' + (v == null ? '–' : fmt(v, dec)) + '</td>'; }
             var nc = !(r.total > 0);  /* 0 point : non classé */
             var lg = r.ligue !== 'PRO' ? ' <span class="lig-ext" title="Tireur d’une autre ligue : hors classement Provence">' + esc(r.ligue) + '</span>' : '';
-            out += '<tr class="' + (r.rang <= 3 && !nc ? 'podium' : '') + (r.ligue !== 'PRO' ? ' hors-lig' : '') + '"><td>' + (nc ? '–' : window.mtsRang(r.rang)) + '</td><td>' + esc(nameOf(r)) + lg + '</td><td class="club">' + esc(r.club) + '</td>' + s + '<td class="tot">' + (nc ? 'NC' : fmt(r.total, dec)) + '</td></tr>';
+            out += '<tr class="' + (r.rang <= 3 && !nc ? 'podium' : '') + (r.ligue !== 'PRO' ? ' hors-lig' : '') + '"><td>' + (nc ? '–' : window.mtsRang(r.rang)) + '</td><td>' + esc(nameOf(r)) + lg + '</td><td class="club">' + window.mtsClub(r.club) + '</td>' + s + '<td class="tot">' + (nc ? 'NC' : fmt(r.total, dec)) + '</td></tr>';
           });
           out += '</tbody></table></div>';
         });

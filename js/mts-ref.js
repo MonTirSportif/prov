@@ -29,7 +29,8 @@
       get('disciplines?select=code,nom,description&order=code'),
       get('categories?select=code,libelle,sexe,naissance_min,naissance_max'),
       get('matchs?select=*&order=date_debut'),
-      get('saisons?select=code,nom,courante,finale_matchs_min,finale_places&order=ordre')
+      get('saisons?select=code,nom,courante,finale_matchs_min,finale_places&order=ordre'),
+      get('clubs?select=nom,abreviation').catch(function () { return []; })  /* sans elles, le nom complet s'affiche */
     ]).then(function (r) {
       /* saison affichée : celle de l'adresse (?saison=code), sinon la saison courante de la base */
       var sais = r[3], voulue = (/[?&]saison=([^&#]+)/.exec(location.search) || [])[1];
@@ -45,6 +46,7 @@
         var ka = a.naissance_min || (a.naissance_max ? '0000' : ''), kb = b.naissance_min || (b.naissance_max ? '0000' : '');
         return kb.localeCompare(ka) || (a.sexe === 'feminin' ? 0 : 1) - (b.sexe === 'feminin' ? 0 : 1) || a.code.localeCompare(b.code);
       }).forEach(function (c) { cat[c.code] = c.libelle; catOrdre.push(c.code); });
+      r[4].forEach(function (c) { if (c.abreviation) AB[cleClub(c.nom)] = c.abreviation; });
       var match = {};
       r[2].forEach(function (m) { match[m.tournoi] = m; });
       return { disc: disc, discOrdre: discOrdre, cat: cat, catOrdre: catOrdre, matchs: r[2], match: match,
@@ -56,6 +58,29 @@
 
   /* Rang : pastille or, argent ou bronze pour les 3 premiers, chiffre simple ensuite (styles .pod de css/prov.css) */
   window.mtsRang = function (n) { return n >= 1 && n <= 3 ? '<span class="pod pod-' + n + '">' + n + '</span>' : String(n); };
+
+  /* Clubs : abréviation lue dans la base (table clubs). mtsClubAb(nom) : « CTP » ;
+     mtsClub(nom) : la même pour un tableau, le nom complet s'affiche en la touchant ;
+     mtsClubListe(noms) : [{v: nom, t: « CTP – CLUB DE TIR DE PERTUIS »}] pour les listes de choix, dans l'ordre des abréviations. */
+  var AB = {};
+  function cleClub(n) { return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function escH(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  window.mtsClubAb = function (nom) { return AB[cleClub(nom)] || nom || ''; };
+  window.mtsClub = function (nom) { var a = AB[cleClub(nom)]; return a ? '<abbr class="club-ab" title="' + escH(nom) + '">' + escH(a) + '</abbr>' : escH(nom); };
+  window.mtsClubListe = function (noms) {
+    return noms.map(function (n) { var a = AB[cleClub(n)]; return { v: n, t: a ? a + ' – ' + n : n }; }).sort(function (x, y) { return x.t.localeCompare(y.t, 'fr'); });
+  };
+  document.addEventListener('click', function (e) {
+    var b = document.getElementById('club-bulle'), a = e.target.closest && e.target.closest('abbr.club-ab');
+    if (b) { var meme = b._de === a; b.remove(); if (meme) return; }
+    if (!a) return;
+    b = document.createElement('div'); b.id = 'club-bulle'; b.setAttribute('role', 'status'); b.textContent = a.title; b._de = a;
+    document.body.appendChild(b);
+    var r = a.getBoundingClientRect();
+    b.style.left = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - b.offsetWidth - 8)) + 'px';
+    b.style.top = (r.bottom + 6 + b.offsetHeight > window.innerHeight ? r.top - b.offsetHeight - 6 : r.bottom + 6) + 'px';
+  });
+  window.addEventListener('scroll', function () { var b = document.getElementById('club-bulle'); if (b) b.remove(); }, { passive: true, capture: true });
 
   /* Textes des pages : <span data-disc-liste> (toutes les disciplines de la saison affichée) et
      <span data-disc-tournoi="nom du tournoi"> (celles d'un match) sont remplis depuis la base. */
