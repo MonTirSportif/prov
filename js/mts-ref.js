@@ -73,20 +73,20 @@
 
   /* Podium dessiné au-dessus d'un classement (styles .pdm de css/prov.css).
      mtsPodium([{ rang, l1: nom, l2: prénom, club: nom du club }]) : lignes dans l'ordre du classement ; seuls les rangs 1 à 3 sont dessinés.
-     Sur la marche : le rang et le club (abréviation, nom complet en la touchant), jamais le score. Podium des clubs : sans l1.
-     Ex æquo : ensemble sur la même marche (au-delà de 2 : « 5 ex æquo », sans club). */
+     Sur la marche : le rang et le nom complet du club, jamais le score. Podium des clubs : sans l1.
+     Ex æquo : tous les noms au-dessus de la même marche, chacun avec l'abréviation de son club. */
   window.mtsPodium = function (l) {
     var M = [1, 2, 3].map(function (n) { return l.filter(function (x) { return x.rang === n; }); });
     if (!M[0].length) return '';
     var dit = [];
     var h = M.map(function (g, i) {
       if (!g.length) return '';
-      var n = i + 1, nb = g.length, clubs = [];
-      if (nb <= 2) g.forEach(function (x) { if (x.club && clubs.indexOf(x.club) < 0) clubs.push(x.club); });
-      dit.push((n === 1 ? '1er' : n + 'e') + ' : ' + (nb > 2 ? nb + ' ex æquo' : g.map(function (x) { return [x.l1, x.l2, x.club && (x.l1 ? '(' + x.club + ')' : x.club)].filter(Boolean).join(' '); }).join(' et ')));
-      return '<div class="pdm-' + n + '"><div class="pdm-qui">' +
-        (nb > 2 ? '<b>' + nb + ' ex æquo</b>' : g.map(function (x) { return x.l1 ? '<b>' + escH(x.l1) + '</b>' + (x.l2 ? '<span>' + escH(x.l2) + '</span>' : '') : ''; }).join('')) +
-        '</div><div class="pdm-m"><i>' + n + '</i>' + (clubs.length ? '<em>' + clubs.map(window.mtsClub).join(' / ') + '</em>' : '') + '</div></div>';
+      var n = i + 1, ex = g.length > 1;
+      dit.push((n === 1 ? '1er' : n + 'e') + (ex ? ' ex æquo' : '') + ' : ' + g.map(function (x) { return [x.l1, x.l2, x.club && (x.l1 ? '(' + x.club + ')' : x.club)].filter(Boolean).join(' '); }).join(', '));
+      return '<div class="pdm-' + n + '"><div class="pdm-qui">' + g.map(function (x) {
+        if (!x.l1) return ex ? '<b>' + window.mtsClub(x.club) + '</b>' : '';
+        return '<b>' + escH(x.l1) + '</b><span>' + escH(x.l2 || '') + (ex && x.club ? ' <small>' + window.mtsClub(x.club) + '</small>' : '') + '</span>';
+      }).join('') + '</div><div class="pdm-m"><i>' + n + '</i><em>' + (ex ? 'ex æquo' : escH(g[0].club || '')) + '</em></div></div>';
     }).join('');
     return '<div class="pdm" role="img" aria-label="' + escH('Podium. ' + dit.join(' ; ')) + '">' + h + '</div>';
   };
