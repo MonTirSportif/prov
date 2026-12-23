@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-23-logo-rognac';
+var VERSION = 'mts-prov-2026-12-23-logo-vitrolles';
 var PRECACHE = [
   "./",
   "index.html",
@@ -32,6 +32,7 @@ var PRECACHE = [
   "img/pertuis-logo.png",
   "img/avignon-logo.png",
   "img/rognac-logo.png",
+  "img/vitrolles-logo.png",
   "offline.html",
   "css/site.css?v=20261221menu",
   "css/prov.css?v=20261223pdnoms",
