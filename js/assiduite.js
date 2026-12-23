@@ -59,7 +59,8 @@
          à défaut celle du para-tir ; s'il en a plusieurs, celle du plus grand nombre de matchs */
       var cc = Object.keys(t.cats), hors = cc.filter(function (c) { return c.charAt(0) === 'a'; });
       var cat = (hors.length ? hors : cc).sort(function (a, b) { return Object.keys(t.cats[b]).length - Object.keys(t.cats[a]).length || a.localeCompare(b); })[0].slice(2);
-      return { nom: t.nom, prenom: t.prenom, club: t.club, matchs: ms, n: ms.length, cat: cat };
+      var armes = []; ms.forEach(function (m) { m.armes.forEach(function (a) { if (armes.indexOf(a) < 0) armes.push(a); }); });
+      return { nom: t.nom, prenom: t.prenom, club: t.club, matchs: ms, n: ms.length, cat: cat, armes: armes };
     });
     list.sort(function (a, b) {
       return b.n - a.n || a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr');
@@ -147,12 +148,12 @@
           if (q && norm(t.nom + ' ' + t.prenom).indexOf(q) < 0) return;
           k++;
           lignes += '<tr class="' + (rank <= 3 ? 'podium' : '') + (suite && k > coupe ? ' suite' : '') + '"><td>' + window.mtsRang(rank) + '</td><td>' + esc(nameOf(t)) + '</td><td>' + window.mtsClub(t.club) + '</td>' +
-            '<td class="ass-n"><button type="button" class="ass-tir-btn ass-match-btn" data-t="' + list.indexOf(t) + '" aria-haspopup="dialog" title="Voir la liste des matchs">' + t.n + '</button></td>' + listeMatchs(t) + '</tr>';
+            '<td>' + esc(t.armes.join(', ')) + '</td><td class="ass-n"><button type="button" class="ass-tir-btn ass-match-btn" data-t="' + list.indexOf(t) + '" aria-haspopup="dialog" title="Voir la liste des matchs">' + t.n + '</button></td>' + listeMatchs(t) + '</tr>';
         });
         if (!k) return;
         vus += k;
         h += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(catNom(c)) + '</h3><span class="apt-note">' + g.length + ' tireur' + (g.length > 1 ? 's' : '') + '</span></div>' +
-          (q ? '' : podium(g)) + '<div class="apt-table-wrap"><table class="apt' + (suite && !CO[c] ? ' replie' : '') + '" id="' + esc(id) + '"><thead><tr><th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th><th scope="col">Matchs</th><th scope="col" data-detail hidden>Liste des matchs</th></tr></thead><tbody>' + lignes + '</tbody></table></div>' +
+          (q ? '' : podium(g)) + '<div class="apt-table-wrap"><table class="apt' + (suite && !CO[c] ? ' replie' : '') + '" id="' + esc(id) + '"><thead><tr><th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th><th scope="col">Discipline</th><th scope="col">Matchs</th><th scope="col" data-detail hidden>Liste des matchs</th></tr></thead><tbody>' + lignes + '</tbody></table></div>' +
           (suite ? '<p class="cl-plus"><button type="button" class="apt-btn-sec" data-c="' + esc(c) + '" data-n="' + suite + '" aria-controls="' + esc(id) + '" aria-expanded="' + !!CO[c] + '" aria-label="' + esc(libCat(suite, CO[c]).replace(/ [▲▼]$/, '') + ' : ' + catNom(c)) + '">' + libCat(suite, CO[c]) + '</button></p>' : '');
       });
       catBox.innerHTML = h || '<p class="apt-note">Aucun tireur ne correspond à cette recherche.</p>';
