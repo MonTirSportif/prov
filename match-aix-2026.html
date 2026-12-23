@@ -22,6 +22,10 @@
   :root{--rouge:#c8102e;--jaune:#ffe36e;--jaune-doux:#fff6cc;--brun:#5a3f00}
   .apt-hero{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;margin:.6rem 0 1rem}
   .apt-hero h1{margin:.1rem 0}
+  .apt-hero img{height:auto;background:#fff;border-radius:12px;padding:.4rem}
+  .apt-hero a{display:inline-block;line-height:0;text-align:center}
+  .apt-hero>div{flex:1 1 300px}
+  .apt-ext{display:block;font-size:.875rem;line-height:1.3;margin-top:.3rem;text-align:center}
   .apt-sub{color:var(--mut,#5a6676);margin:.2rem 0}
   .apt-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.6rem;margin:1rem 0}
   .apt-kpi{background:var(--card,#fff);border:1px solid var(--line,#d5dbe3);border-left:6px solid var(--rouge);border-radius:12px;padding:.7rem .9rem}
@@ -80,6 +84,7 @@
 <main class="view on" id="resultats" style="--acc:#c8102e">
 <nav class="apt-fil" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a> › <span aria-current="page">Aix 26</span></nav>
 <div class="apt-hero">
+  <a href="https://www.stasa.fr/" target="_blank" rel="noopener"><img src="img/aix-logo.png" alt="Société de Tir Amicale et Sportive d’Aix-en-Provence (STASA)" width="420" height="419" style="width:150px;margin:0 auto"><span class="apt-ext" aria-hidden="true">↗ STASA</span><span class="sr-only"> (site externe, nouvel onglet)</span></a>
   <div>
     <div class="kicker">Tournoi de Noël 2026</div>
     <h1>Résultats Aix 26</h1>
