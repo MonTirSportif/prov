@@ -68,7 +68,7 @@
           var nc = !(r.total > 0), s = '';
           for (var j = 0; j < g.nbs; j++) s += '<td>' + (r.series[j] == null ? '–' : fmt(r.series[j], g.dec)) + '</td>';
           return '<tr class="' + (r.rang && r.rang <= 3 && !nc ? 'podium' : '') + (r.ligue !== 'PRO' ? ' hors-lig' : '') + '"><td>' + (nc ? '–' : r.rang ? window.mtsRang(r.rang) : '<abbr title="Hors match">HM</abbr>') + '</td><td>' + esc(nameOf(r)) +
-            (r.ligue !== 'PRO' ? ' <span class="lig-ext" title="Tireur d’une autre ligue : hors classement Provence">' + esc(r.ligue) + '</span>' : '') +
+            (r.ligue !== 'PRO' ? ' <span class="lig-ext" title="Hors match : hors classement Provence">' + esc(r.ligue) + '</span>' : '') +
             '</td><td class="club">' + window.mtsClub(r.club) + '</td>' + s + '<td class="tot">' + (nc ? 'NC' : fmt(r.total, g.dec)) + '</td></tr>';
         }).join('') + '</tbody></table></div>';
     }).join('');

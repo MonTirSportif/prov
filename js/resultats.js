@@ -71,7 +71,7 @@
           group.forEach(function (r) {
             var s = ''; for (var j = 0; j < nbs; j++) { var v = r.series[j]; s += '<td>' + (v == null ? '–' : fmt(v, dec)) + '</td>'; }
             var nc = !(r.total > 0);  /* 0 point : non classé */
-            var lg = r.ligue !== 'PRO' ? ' <span class="lig-ext" title="Tireur d’une autre ligue : hors classement Provence">' + esc(r.ligue) + '</span>' : '';
+            var lg = r.ligue !== 'PRO' ? ' <span class="lig-ext" title="Hors match : hors classement Provence">' + esc(r.ligue) + '</span>' : '';
             out += '<tr class="' + (r.rang && r.rang <= 3 && !nc ? 'podium' : '') + (r.ligue !== 'PRO' ? ' hors-lig' : '') + '"><td>' + (nc ? '–' : r.rang ? window.mtsRang(r.rang) : '<abbr title="Hors match">HM</abbr>') + '</td><td>' + esc(nameOf(r)) + lg + '</td><td class="club">' + window.mtsClub(r.club) + '</td>' + s + '<td class="tot">' + (nc ? 'NC' : fmt(r.total, dec)) + '</td></tr>';
           });
           out += '</tbody></table></div>';
