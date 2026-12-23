@@ -91,6 +91,11 @@
   .cl-regles{margin:.4rem 0 0;padding-left:1.2rem}
   .cl-regles li{margin:.25rem 0}
   .cl-plus{margin:.5rem 0 0}
+  .fg-tag{font-size:.85rem;font-weight:600;padding:.15rem .6rem;border-radius:99px;background:var(--jaune);color:#1b2430}
+  table.apt.fg{min-width:0}
+  table.apt.fg th:first-child,table.apt.fg td:first-child{width:auto;text-align:left!important;white-space:normal;padding-left:.55rem}
+  table.apt.fg td,table.apt.fg th{white-space:normal!important}
+  table.apt.fg th:nth-child(3),table.apt.fg td:nth-child(3){text-align:left}
   @media screen{body:not(.pdf-complet) table.apt.replie tr.suite{display:none}}
   body.pdf-complet .cl-plus{display:none}
   @media print{.cl-plus{display:none}}
@@ -178,6 +183,7 @@
 <div class="fin-tools"><button type="button" class="print-btn" data-pdf="cl-finale" data-name="tireurs-eligibles-finale" title="Générer le PDF de la liste des tireurs éligibles">PDF</button><button type="button" class="print-btn" data-share="cl-finale" title="Partager le lien de la liste des tireurs éligibles">Partager le lien</button></div>
 <p class="apt-note">Sont éligibles à la finale les tireurs qui ont disputé au moins <b><span data-finale-min>4</span> matchs</b> de Provence dans une même discipline. Ils sont classés entre eux, par discipline et par catégorie, selon le total de leurs scores. Les filtres ci-dessus s’appliquent aussi ici.</p>
 <p class="apt-note">Seuls les <b><span data-finale-places>8</span> premiers</b> de chaque discipline et catégorie sont en finale. Les autres, en grisé, sont repêchables en cas de désistement d’un finaliste. Le trait rouge sépare les finalistes des repêchables.</p>
+<p class="apt-note">Les classements restent <b>séparés par catégorie</b>. Pour la finale seulement, les catégories qui ont peu de finalistes tirent ensemble : le tableau ci-dessous donne ces regroupements. Les scores repartent alors de zéro.</p>
 <p id="finale-nb" class="apt-note" aria-live="polite"></p>
 <div id="finale-tables"><p class="apt-note">Chargement…</p></div>
 </section>
@@ -245,7 +251,7 @@ montre();addEventListener("load",function(){cale();setTimeout(cale,300);});setTi
 <script src="js/search.js?v=20261221nav" data-base=""></script>
 <script src="js/listen.js?v=20261223"></script>
 <script src="js/mts-ref.js?v=20261223rgx2"></script>
-<script src="js/classement.js?v=20261223clubs2"></script>
+<script src="js/classement.js?v=20261223groupes"></script>
 <script src="js/assiduite.js?v=20261223clubs2"></script>
 <script src="js/plan-tir.js?v=20261223rang"></script>
 <script src="js/pdf-liste.js?v=20261223classements"></script>
