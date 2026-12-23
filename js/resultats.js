@@ -93,6 +93,22 @@
     tables();
   }
 
+  /* logo et site du club organisateur : table clubs, par le numéro FFTir du match (matchs.club_numero) */
+  function clubOrganisateur(m) {
+    var hero = document.querySelector('.apt-hero'); if (!hero) return;
+    var z = hero.querySelector('.apt-club');
+    function rien() { if (z) z.remove(); }
+    if (!m || !m.club_numero) return rien();
+    window.MTS_SB.get('clubs?select=nom,abreviation,site,logo&numero_fftir=eq.' + encodeURIComponent(m.club_numero)).then(function (l) {
+      var c = l[0]; if (!c || !c.logo) return rien();
+      var nom = (m.organisateur || c.nom).replace(/\s*\([^)]*\)\s*$/, ''), court = nom.length > 26 && c.abreviation ? c.abreviation : nom, lien = /^https?:\/\//.test(c.site || '');
+      if (!z) { z = document.createElement('span'); z.className = 'apt-club'; hero.insertBefore(z, hero.firstChild); }
+      var img = '<img src="' + esc(c.logo) + '" alt="' + esc(nom) + '">';
+      z.innerHTML = lien ? '<a href="' + esc(c.site) + '" target="_blank" rel="noopener">' + img + '<span class="apt-ext" aria-hidden="true">↗ ' + esc(court) + '</span><span class="sr-only"> (site externe, nouvel onglet)</span></a>' : img;
+    }).catch(rien);
+  }
+  window.mtsRef().then(function (R) { clubOrganisateur(R.match[TOURNOI]); }).catch(function () {});
+
   Promise.all([
     window.mtsRef(),
     window.MTS_SB.get('resultats_publics?select=nom,prenom,club,discipline,categorie,serie_1,serie_2,serie_3,serie_4,serie_5,serie_6,serie_7,serie_8,total,ligue,place&tournoi=eq.' + encodeURIComponent(TOURNOI))

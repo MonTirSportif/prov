@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-23-logo';
+var VERSION = 'mts-prov-2026-12-23-clublogo2';
 var PRECACHE = [
   "./",
   "index.html",
@@ -21,11 +21,11 @@ var PRECACHE = [
   "podiums-arbalete.html",
   "js/podiums-arbalete.js?v=20261223arb",
   "js/podiums.js?v=20261223liens",
-  "js/podiums-pdf.js?v=20261223clubfin",
+  "js/podiums-pdf.js?v=20261223logo",
   "js/accueil.js?v=20261223tuiles",
   "js/resultats-tous.js?v=20261223rgx2",
   "js/mts-ref.js?v=20261223clubfin",
-  "js/resultats.js?v=20261223arb",
+  "js/resultats.js?v=20261223clublogo2",
   "js/classement.js?v=20261223pdclub",
   "js/assiduite.js?v=20261223pdclub",
   "js/plan-tir.js?v=20261223trois",
@@ -39,7 +39,7 @@ var PRECACHE = [
   "img/salon-logo.png",
   "offline.html",
   "css/site.css?v=20261221menu",
-  "css/prov.css?v=20261223clubfin",
+  "css/prov.css?v=20261223clublogo2",
   "fonts/barlow-condensed-latin-600-normal.woff2",
   "fonts/barlow-condensed-latin-700-normal.woff2",
   "fonts/inter-latin-400-normal.woff2",
