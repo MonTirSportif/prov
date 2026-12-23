@@ -68,6 +68,13 @@
       e.textContent = memes ? (tous[0] || FINALE_N) + ' au maximum' : ordre.length ? ordre.sort().map(function (d) { return par[d].sort().join(' ou ') + ' en ' + d.charAt(0).toLowerCase() + d.slice(1); }).join(', ') : FINALE_N;
     });
 
+    /* règlement : disciplines de la finale et matchs qualificatifs, lus dans la base */
+    function enListe(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1]; }
+    var dF = GROUPES.map(function (g) { return g.discipline; }).filter(function (d, i, a) { return a.indexOf(d) === i; }).sort();
+    if (dF.length) Array.prototype.forEach.call(document.querySelectorAll('[data-finale-disc]'), function (e) { e.textContent = enListe(dF.map(REF.discLib)); });
+    var mq = tournois.filter(qualificatif), zq = document.querySelector('[data-qualif]');
+    if (zq && mq.length) { zq.querySelector('[data-qualif-liste]').textContent = enListe(mq.map(court)); zq.hidden = false; }
+
     /* chiffres clés */
     var kp = document.getElementById('kpis');
     if (kp) {
