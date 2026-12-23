@@ -56,7 +56,8 @@
       return { heading: headingFor(t), headers: headers, rows: rows };
     });
     var lo = document.querySelector('.ligue-only');
-    return { title: title, kpis: kpis, blocks: blocks, url: location.href.split('#')[0], mode: mode, ligue: lo ? clean(lo.textContent) : '' };
+    var note = form && form.getAttribute('data-pdf-note');
+    return { title: title, note: note || '', kpis: kpis, blocks: blocks, url: location.href.split('#')[0], mode: mode, ligue: lo ? clean(lo.textContent) : '' };
   }
 
   var SITE = 'https://prov.montirsportif.com/';
@@ -94,13 +95,14 @@
     y += 5;
     doc.setTextColor(90, 102, 118); doc.text(data.url, tx, y + 1); y += 5;
     if (data.ligue) { doc.setFont('helvetica', 'italic'); doc.setFontSize(9.5); doc.setTextColor(27, 36, 48); doc.text(doc.splitTextToSize(data.ligue, W), M, y + 3); y += 6; doc.setFont('helvetica', 'normal'); }
+    if (data.note) { doc.setFontSize(9); doc.setTextColor(90, 102, 118); var nl = doc.splitTextToSize(data.note, W); doc.text(nl, M, y + 3); y += 2 + nl.length * 4; }
     if (data.kpis.length) { doc.setTextColor(27, 36, 48); doc.setFontSize(9.5); var kl = doc.splitTextToSize(data.kpis.join('   ·   '), W); doc.text(kl, M, y + 3); y += 3 + kl.length * 4.2 + 2; }
 
     data.blocks.forEach(function (b) {
       var n = b.headers.length;
       // largeurs proportionnelles au contenu
       var weights = b.headers.map(function (h, c) {
-        var m = Math.max(h.length, 4);
+        var m = Math.max(h.length + 3, 4);  /* marge : en-têtes en gras */
         b.rows.forEach(function (r) { m = Math.max(m, Math.min((r[c] || '').length, 60)); });
         return Math.min(m, 60);
       });

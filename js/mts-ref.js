@@ -29,7 +29,7 @@
       get('disciplines?select=code,nom,description&order=code'),
       get('categories?select=code,libelle,sexe,naissance_min,naissance_max'),
       get('matchs?select=*&order=date_debut'),
-      get('saisons?select=code,nom,courante,finale_matchs_min,finale_places&order=ordre'),
+      get('saisons?select=code,nom,courante,finale_matchs_min,finale_places,scores_retenus&order=ordre'),
       get('clubs?select=nom,abreviation').catch(function () { return []; })  /* sans elles, le nom complet s'affiche */
     ]).then(function (r) {
       /* saison affichée : celle de l'adresse (?saison=code), sinon la saison courante de la base */

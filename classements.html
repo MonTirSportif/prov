@@ -119,6 +119,10 @@
     body:not(.pdf-complet) table.apt.cl th:nth-child(-n+2){z-index:2}
     body:not(.pdf-complet) table.apt.cl tr.fin-rep td:nth-child(-n+2){background-color:#f4f5f7}
   }
+  table.apt.cl tr td.cl-ret{font-weight:700}
+  table.apt.cl tr td.cl-non{color:#6b7280}
+  .cl-nqt{font-size:.85rem;font-weight:600;color:#5a6676;text-decoration:none}
+  table.apt.cl tr.cl-nq1 td{border-top:3px solid var(--line,#d5dbe3)}
   table.apt td.vide{color:var(--mut,#5a6676)}
   .cl-regles{margin:.4rem 0 0;padding-left:1.2rem}
   .cl-regles li{margin:.25rem 0}
@@ -208,14 +212,15 @@
 </div>
 <section id="cl-classement"><div class="kicker">Par discipline et par catégorie</div><h2>Classement des tireurs</h2>
 <div class="fin-tools"><button type="button" class="print-btn" data-pdf="cl-classement" data-name="classement-tireurs" title="Générer le PDF du classement">PDF</button><button type="button" class="print-btn" data-share="cl-classement" title="Partager le lien du classement">Partager le lien</button></div>
-<p class="apt-note"><b class="rg-leg">En rouge</b>, sous le rang : le nombre de matchs disputés. Sous le total : la moyenne.</p>
+<p class="apt-note"><b class="rg-leg">En rouge</b>, sous le rang : le nombre de matchs qualificatifs (hors régional). Sous le total : la moyenne.</p>
+<p class="apt-note">Le total additionne les <b><span data-retenus>4</span> meilleurs scores</b>, régional compris : ils sont <b class="cl-leg-ret">en gras</b>. Les scores <s>barrés</s> ne sont pas retenus. <b>NQ</b> : non qualifié, moins de <span data-finale-min>4</span> matchs qualificatifs.</p>
 <div id="tables"><p class="apt-note">Chargement du classement…</p></div>
 <p class="apt-note">Classement calculé à partir des résultats publiés des matchs de Provence. Une erreur&nbsp;? <a href="mailto:contact@MonTirSportif.fr?subject=Prov%20-%20classement">écrivez-nous</a>.</p>
 </section>
 
 <section id="cl-finale"><div class="kicker">Les tireurs éligibles</div><h2>Finale</h2>
 <div class="fin-tools"><button type="button" class="print-btn" data-pdf="cl-finale" data-name="tireurs-eligibles-finale" title="Générer le PDF de la liste des tireurs éligibles">PDF</button><button type="button" class="print-btn" data-share="cl-finale" title="Partager le lien de la liste des tireurs éligibles">Partager le lien</button></div>
-<p class="apt-note">Sont éligibles à la finale les tireurs qui ont disputé au moins <b><span data-finale-min>4</span> matchs</b> de Provence dans une même discipline. Ils sont classés entre eux, par discipline et par catégorie, selon le total de leurs scores. Les filtres ci-dessus s’appliquent aussi ici.</p>
+<p class="apt-note">Sont éligibles à la finale les tireurs qui ont disputé au moins <b><span data-finale-min>4</span> matchs qualificatifs</b> de Provence dans une même discipline. Le championnat régional ne compte pas dans ces matchs. Ils sont classés entre eux, par discipline et par catégorie, selon le total de leurs meilleurs scores, régional compris. Les filtres ci-dessus s’appliquent aussi ici.</p>
 <p class="apt-note">Seuls les premiers de chaque catégorie sont en finale : <b><span data-finale-places>8 au maximum</span></b>. Les autres, en grisé, sont repêchables en cas de désistement d’un finaliste. Le trait rouge sépare les finalistes des repêchables. Seules les disciplines affichées ci-dessous ont une finale.</p>
 <p class="apt-note">Les classements restent <b>séparés par catégorie</b>. Pour la finale seulement, les catégories qui ont peu de finalistes tirent ensemble : le tableau ci-dessous donne ces regroupements. Les scores repartent alors de zéro.</p>
 <p id="finale-nb" class="apt-note" aria-live="polite"></p>
@@ -247,10 +252,12 @@
 <h3>Le classement des tireurs et la finale</h3>
 <ul class="cl-regles">
 <li>Les tireurs sont classés <b>par discipline</b> (<span data-disc-liste>Carabine 10 m (104), Pistolet 10 m (100), Pistolet standard 10 m (103) et Pistolet vitesse 5 cibles 10 m (102)</span>) et <b>par catégorie</b>, comme sur les feuilles de résultats des matchs.</li>
-<li>Le rang se fait sur le <b>total</b> des scores obtenus dans l’ensemble des matchs de Provence de la saison. En cas d’égalité, le meilleur score passe devant.</li>
-<li>Le nombre <b>en rouge, sous le rang</b>, est le nombre de matchs disputés. Le club est sous le nom du tireur, la moyenne sous le total. Viennent ensuite les scores de chaque match ; un match où personne de la catégorie n’a tiré n’est pas affiché.</li>
+<li>Pour avoir un rang, il faut avoir disputé au moins <span data-finale-min>4</span> <b>matchs qualificatifs</b> dans la discipline. Le championnat régional n’en est pas un. Sinon, le tireur est affiché à la suite, <b>non qualifié (NQ)</b>.</li>
+<li>Le rang se fait sur le <b>total des <span data-retenus>4</span> meilleurs scores</b> de la saison. Le score du régional peut en faire partie. En cas d’égalité, le meilleur score passe devant.</li>
+<li>Les scores retenus sont <b>en gras</b>, les autres sont <s>barrés</s>. La moyenne porte sur les scores retenus.</li>
+<li>Le nombre <b>en rouge, sous le rang</b>, est le nombre de matchs qualificatifs disputés. Le club est sous le nom du tireur, la moyenne sous le total. Viennent ensuite les scores de chaque match ; un match où personne de la catégorie n’a tiré n’est pas affiché.</li>
 <li>Les catégories ne tirent pas toutes le même nombre de plombs : les scores ne se comparent qu’à l’intérieur d’une même catégorie.</li>
-<li>Pour être <b>éligible à la finale</b>, il faut avoir disputé au moins <span data-finale-min>4</span> matchs dans une même discipline (voir la <a href="#cl-finale">finale</a>).</li>
+<li>Pour être <b>éligible à la finale</b>, il faut avoir disputé au moins <span data-finale-min>4</span> matchs qualificatifs dans une même discipline (voir la <a href="#cl-finale">finale</a>).</li>
 </ul>
 <h3>L’assiduité et les participations</h3>
 <ul class="cl-regles">
@@ -286,10 +293,10 @@ montre();addEventListener("load",function(){cale();setTimeout(cale,300);});setTi
 <script src="js/nav.js?v=20261223rgx2" defer></script>
 <script src="js/search.js?v=20261221nav" data-base=""></script>
 <script src="js/listen.js?v=20261223"></script>
-<script src="js/mts-ref.js?v=20261223rgx2"></script>
-<script src="js/classement.js?v=20261223simple"></script>
-<script src="js/assiduite.js?v=20261223cat"></script>
+<script src="js/mts-ref.js?v=20261223quota"></script>
+<script src="js/classement.js?v=20261223quota"></script>
+<script src="js/assiduite.js?v=20261223quota"></script>
 <script src="js/plan-tir.js?v=20261223trois"></script>
-<script src="js/pdf-liste.js?v=20261223simple"></script>
+<script src="js/pdf-liste.js?v=20261223quota"></script>
 </body>
 </html>
