@@ -31,8 +31,12 @@
     var k = lire('assiduite-clubs');
     if (el('assiduite-clubs').children.length) el('pod-clubs').innerHTML = k.length ? '<div class="pod-grille">' + carte('Participations hors départementaux', k[0].html) + '</div>' : vide('Pas encore de podium.');
   }
+  /* lien direct vers une partie (podiums.html#p-clubs) : rester dessus pendant que les podiums du dessus s'affichent */
+  var bouge = false;
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (e) { window.addEventListener(e, function () { bouge = true; }, { passive: true }); });
+  function caler() { var c = !bouge && /^#p-/.test(location.hash) && el(location.hash.slice(1)); if (c) c.scrollIntoView(); }
   var att = 0;
-  new MutationObserver(function () { clearTimeout(att); att = setTimeout(dessiner, 30); }).observe(src, { childList: true, subtree: true });
+  new MutationObserver(function () { clearTimeout(att); att = setTimeout(function () { dessiner(); caler(); }, 30); }).observe(src, { childList: true, subtree: true });
 
   /* ---- Finale ---- */
   function finale() {
@@ -60,7 +64,7 @@
       });
     }).then(function (h) {
       box.innerHTML = h || vide('La finale n’a pas encore eu lieu. Ses podiums s’afficheront ici dès que les résultats seront en ligne. En attendant : <a href="classements.html#cl-finale">les tireurs éligibles</a> et <a href="classements.html#cl-plan">le plan de tir</a>.');
-    }).catch(function () { box.innerHTML = vide('Podiums de la finale indisponibles pour le moment.'); });
+    }).catch(function () { box.innerHTML = vide('Podiums de la finale indisponibles pour le moment.'); }).then(caler);
   }
   finale();
 })();
