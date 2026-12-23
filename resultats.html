@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr" data-mts-site="prov">
+<head>
+<meta charset="utf-8">
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}(function(){var c=null;try{c=JSON.parse(localStorage.getItem('mts-consent')||'null');}catch(e){}var ok=true;window.MTS_CONSENT=c;gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:ok?'granted':'denied'});window.mtsLoadGTM=function(){if(window.mtsGTM)return;window.mtsGTM=1;dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id=GTM-5FBNSMQH';document.head.appendChild(s);};if(ok)window.mtsLoadGTM();})();</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Résultats des matchs – Prov – MonTirSportif</title>
+<meta name="description" content="Tous les résultats des matchs de tir sportif en Provence, réunis sur une page et triés par date : tireurs, séries et totaux, par discipline et par catégorie.">
+<link rel="canonical" href="https://prov.montirsportif.com/resultats.html">
+<link rel="icon" type="image/png" href="img/picto-prov.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Prov">
+<meta name="theme-color" content="#e9ecf0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121519" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="img/app/apple-touch-icon-v3.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MonTirSportif">
+<meta property="og:title" content="Résultats des matchs – Prov – MonTirSportif">
+<meta property="og:description" content="Tous les résultats des matchs de tir sportif en Provence, réunis sur une page et triés par date : tireurs, séries et totaux, par discipline et par catégorie.">
+<meta property="og:url" content="https://prov.montirsportif.com/resultats.html">
+<meta property="og:image" content="https://prov.montirsportif.com/img/partage/matchs-en-provence.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://prov.montirsportif.com/img/partage/matchs-en-provence.jpg">
+<link rel="preload" href="https://pistol.montirsportif.com/fonts/luciole-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css?v=20261221menu">
+<link rel="stylesheet" href="css/prov.css?v=20261212">
+<link rel="stylesheet" href="https://pistol.montirsportif.com/css/mts-commun.css">
+<style>.home-tools{margin:0 0 1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.home-tools .print-btn{margin-left:0;display:inline-flex;text-decoration:none}.nav-site-btn{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:600}@media print{.home-tools{display:none}}</style>
+<style>
+  :root{--rouge:#c8102e;--jaune:#ffe36e;--jaune-doux:#fff6cc;--brun:#5a3f00}
+  .apt-hero{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;margin:.6rem 0 1rem}
+  .apt-hero img{width:180px;height:auto;background:#fff;border-radius:12px;padding:.4rem}
+  .apt-hero h1{margin:.1rem 0}
+  .apt-sub{color:var(--mut,#5a6676);margin:.2rem 0}
+  .apt-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.6rem;margin:1rem 0}
+  .apt-kpi{background:var(--card,#fff);border:1px solid var(--line,#d5dbe3);border-left:6px solid var(--rouge);border-radius:12px;padding:.7rem .9rem}
+  .apt-kpi.j{border-left-color:var(--jaune)}
+  .apt-kpi b{display:block;font-size:1.5rem;color:var(--rouge)}
+  .apt-kpi span{font-size:.88rem;color:var(--mut,#5a6676)}
+  .apt-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.8rem 0}
+  .apt-tabs button{font:inherit;font-weight:600;border:1px solid var(--rouge);background:#fff;color:var(--rouge);border-radius:99px;padding:.35rem .9rem;min-height:44px;cursor:pointer}
+  .apt-tabs button[aria-pressed="true"]{background:var(--rouge);color:#fff}
+  .apt-table-wrap{overflow-x:auto;border:1px solid var(--line,#d5dbe3);border-radius:12px}
+  table.apt{width:100%;border-collapse:collapse;font-size:.92rem;min-width:620px}
+  table.apt th,table.apt td{padding:.45rem .55rem;text-align:right;border-bottom:1px solid #999;color:CanvasText}
+  table.apt th:first-child,table.apt td:first-child{width:1rem;min-width:1rem;padding-left:.1rem;padding-right:.1rem;text-align:center!important;white-space:nowrap}
+  table.apt th{background:Canvas;color:CanvasText;font-weight:400;position:sticky;top:0;border-bottom:2px solid CanvasText}
+  table.apt th:nth-child(-n+3),table.apt td:nth-child(-n+3){text-align:left}
+    table.apt tr.podium td{font-weight:400}
+  table.apt td.tot{font-weight:400;color:CanvasText}
+  .apt-bloc{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1rem;margin:1.2rem 0 .3rem}
+  .apt-arme{margin:0;font-size:.95rem;color:inherit}
+  .apt-cat{margin:0;font-size:1.05rem;color:var(--brun);border-bottom:3px solid var(--jaune);display:inline-block;padding-bottom:.15rem;color:inherit}
+  .apt-note{font-size:.88rem;color:var(--mut,#5a6676)}
+  .apt-hero a{display:inline-block;line-height:0}
+  .apt-recherche{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem;margin:1rem 0;padding:1rem;border:1px solid var(--line,#d5dbe3);border-radius:12px}
+  .apt-champ{display:flex;flex-direction:column;gap:.3rem}
+  .apt-champ label{font-weight:600}
+  .apt-champ input,.apt-champ select{font:inherit;min-height:44px;padding:.4rem .6rem;border:1px solid #767676;border-radius:8px;background:Field;color:FieldText;width:100%;box-sizing:border-box}
+  .apt-actions{display:flex;align-items:flex-end}
+  .apt-btn-sec{font:inherit;min-height:44px;padding:.4rem 1rem;border:2px solid var(--rouge);background:transparent;color:var(--rouge);border-radius:8px;cursor:pointer;font-weight:600}
+  .apt-recherche .apt-note{grid-column:1/-1;margin:0}
+  .apt-ext{display:block;font-size:.875rem;line-height:1.3;margin-top:.3rem;text-align:center}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .apt-fil{font-size:.875rem;margin:.4rem 0 0}
+  .apt-fil a{color:var(--rouge)}
+  a:focus-visible,button:focus-visible{outline:3px solid #1a1a1a;outline-offset:2px}
+  @media print{.apt-tabs{display:none}}
+  @media (max-width:600px){
+    .apt-hero img{width:130px}
+    .apt-tabs button{font-size:.875rem;padding:.3rem .7rem}
+    .apt-table-wrap{overflow-x:auto}
+    table.apt{min-width:560px;font-size:.875rem}
+    table.apt th,table.apt td{padding:.4rem .3rem}
+  }
+  #resultats .hero{display:block}
+  #resultats .hero > div{max-width:none}
+  #resultats .hero-title h1{hyphens:manual}
+  table.apt tr td{font-weight:400}
+  table.apt td:nth-child(n+4),table.apt th:nth-child(n+4){white-space:nowrap}
+  table.apt tr td.best{font-weight:700}
+  table.apt td.vide{color:var(--mut,#5a6676)}
+  .cl-regles{margin:.4rem 0 0;padding-left:1.2rem}
+  .cl-regles li{margin:.25rem 0}
+</style>
+<style>.ligue-only{margin:.5rem 0 .2rem;padding:.45rem .75rem;border-left:4px solid var(--rouge,#c8102e);background:var(--card,#fff);border-radius:8px;font-size:.92rem}</style>
+<style>
+  .apt-actions{gap:.5rem;flex-wrap:wrap}
+  .rm{border:1px solid var(--line,#d5dbe3);border-left:6px solid var(--rouge);border-radius:12px;background:var(--card,#fff);margin:.7rem 0}
+  .rm>summary{position:relative;display:flex;flex-direction:column;gap:.15rem;padding:.8rem 2.8rem .8rem 1rem;cursor:pointer;list-style:none;border-radius:12px}
+  .rm>summary::-webkit-details-marker{display:none}
+  .rm>summary::after{content:"▾";position:absolute;right:1rem;top:50%;transform:translateY(-50%);font-size:1.3rem;color:var(--rouge)}
+  .rm[open]>summary::after{content:"▴"}
+  .rm>summary:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+  .rm-date{font-weight:700;color:var(--rouge)}
+  .rm-titre{margin:0;font-size:1.25rem;line-height:1.25}
+  .rm-ou,.rm-nb{font-size:.92rem;color:var(--mut,#5a6676)}
+  .rm-corps{padding:0 1rem 1rem}
+  .rm-lien{color:var(--rouge);font-weight:600}
+  .lig-ext{display:inline-block;margin-left:.35rem;padding:0 .35rem;border:1px solid #9aa5b1;border-radius:6px;font-size:.7rem;vertical-align:1px}
+  .rm table.apt{display:table;overflow:visible;max-width:none}
+  nav .nav-dd-btn.on{background:var(--rouge)}
+  @media (min-width:601px){.apt-recherche .apt-actions{grid-column:span 2}}
+  @media (max-width:600px){.rm-corps{padding:0 .5rem .8rem}.rm table.apt th:last-child,.rm table.apt td:last-child{position:sticky;right:0;background:Canvas;border-left:1px solid #999}}
+  @media print{.apt-recherche{display:none}.rm>summary::after{content:none!important}}
+</style>
+</head>
+<body>
+<div class="mts-chantier" role="status" style="background:#F4F5F7;color:#1A1A1A;border-bottom:1px solid #D0D4DA;padding:8px 16px;text-align:center;font-size:16px">Ce site est en cours de construction.</div>
+<a class="skip-link" href="#resultats">Aller au contenu</a>
+<header><div class="bar"><a class="logo" href="index.html" aria-label="MonTirSportif Prov — accueil"><img src="img/logo.webp" alt="MonTirSportif" width="700" height="449"></a>
+<nav id="nav"><a data-v="accueil" href="index.html" data-c="#c8102e">Accueil</a><button type="button" class="nav-dd-btn" data-menu="matchs" aria-haspopup="true" aria-expanded="false" aria-controls="res-menu">Résultats ▾</button><a data-v="classement" href="classement.html" data-c="#c8102e">Classement</a><a data-v="assiduite" href="assiduite.html" data-c="#c8102e">Assiduité</a><a data-v="a-propos" href="a-propos.html" data-c="#c8102e">À propos</a></nav><div class="nav-pop" id="res-menu" role="menu" hidden><a role="menuitem" href="resultats.html">Tous les résultats<small>par date</small></a><a role="menuitem" href="match-salon-2026.html">Salon<small>26 sept.</small></a><a role="menuitem" href="match-pertuis-2026.html">Pertuis<small>10 oct.</small></a><a role="menuitem" href="match-apt-2026.html">Apt<small>24 oct.</small></a><a role="menuitem" href="match-sat-2026.html">Avignon<small>31 oct.</small></a><a role="menuitem" href="match-rognac-2026.html">Rognac<small>21 nov.</small></a><a role="menuitem" href="match-arbalete-rgx-2026.html">Arbalète Rgx<small>18 déc.</small></a></div><button type="button" class="srch-btn" id="srch-btn" aria-label="Rechercher dans le site" title="Rechercher (touche /)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Rechercher</span></button></div></header>
+<main class="view on" id="resultats" style="--acc:#c8102e">
+<div class="hero"><div><div class="home-tools"><a class="print-btn nav-site-btn" href="plan-du-site.html" title="Toutes les pages du site Prov"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>Naviguer dans le site</a><button type="button" class="print-btn" onclick="window.print()" title="Imprimer cette page ou l’enregistrer en PDF"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer</button></div>
+<div class="kicker">Les matchs en Provence</div>
+<div class="hero-title"><h1>Les résultats <em>des matchs</em></h1><img class="hero-logo" src="img/matchs-en-provence-logo.png" alt="Matchs en Provence" width="260" height="146"></div>
+<p class="maj" style="font-size:.85rem;color:var(--mut,#5a6676);margin:.2rem 0 .6rem"><time datetime="2026-12-23">Page créée le 23 décembre 2026</time></p>
+<p class="lead">Tous les résultats des matchs de Provence sur une seule page, triés par date. Touchez un match pour ouvrir ses tableaux, ou cherchez un tireur dans tous les matchs à la fois.</p>
+</div></div>
+
+<section id="res-matchs" aria-label="Les matchs par date">
+<form class="apt-recherche" id="form" role="search" aria-label="Rechercher dans tous les résultats">
+  <div class="apt-champ"><label for="f-nom">Nom ou prénom</label><input id="f-nom" type="search" autocomplete="off"></div>
+  <div class="apt-champ"><label for="f-disc">Discipline</label><select id="f-disc"><option value="">Toutes les disciplines</option></select></div>
+  <div class="apt-champ"><label for="f-cat">Catégorie</label><select id="f-cat"><option value="">Toutes les catégories</option></select></div>
+  <div class="apt-champ"><label for="f-club">Club</label><select id="f-club"><option value="">Tous les clubs</option></select></div>
+  <div class="apt-champ"><label for="f-tri">Tri par date</label><select id="f-tri"><option value="recent">Du plus récent au plus ancien</option><option value="ancien">Du plus ancien au plus récent</option></select></div>
+  <div class="apt-actions"><button type="button" id="f-reset" class="apt-btn-sec">Réinitialiser</button><button type="button" id="f-tout" class="apt-btn-sec" hidden>Tout ouvrir</button></div>
+  <p id="nb" class="apt-note" aria-live="polite"></p>
+</form>
+<div id="tous-matchs"><p class="apt-note">Chargement des résultats…</p></div>
+<p class="apt-note">Le rang affiché est celui du tireur dans sa discipline et sa catégorie, pour le match entier. Une erreur&nbsp;? <a href="mailto:contact@MonTirSportif.fr?subject=Prov%20-%20r%C3%A9sultats">écrivez-nous</a>.</p>
+</section>
+<p class="print-src" style="margin-top:8mm;font-size:9pt;color:#444">MonTirSportif – https://prov.montirsportif.com/resultats.html</p></main>
+
+<footer> <img class="footlogo" src="img/logo.webp" alt="MonTirSportif" width="700" height="449"> <p><b>MonTirSportif</b> — La passion du tir et du partage. Nous écrire : <a href="mailto:contact@MonTirSportif.fr">contact@MonTirSportif.fr</a></p>
+<p class="foot-links"><a href="c-est-nouveau.html">C’est nouveau</a> · <a href="plan-du-site.html">Plan du site</a> · <a href="a-propos.html">À propos</a> · <a href="https://pistol.montirsportif.com/bensport.html" target="_blank" rel="noopener">bensport</a></p>
+<div id="mts-footer-commun"><p class="foot-links"><a href="https://pistol.montirsportif.com/mentions-legales.html">Mentions légales</a> · <a href="https://pistol.montirsportif.com/confidentialite.html">Confidentialité et cookies</a></p></div>
+<script src="https://pistol.montirsportif.com/js/footer-commun.js" defer></script>
+</footer>
+<script src="js/share.js?v=20261221nav"></script>
+<script src="js/nav.js?v=20261223res" defer></script>
+<script src="js/search.js?v=20261221nav" data-base=""></script>
+<script src="js/listen.js?v=20261223"></script>
+<script src="js/mts-ref.js?v=20261222disc"></script>
+<script src="js/resultats-tous.js?v=20261223"></script>
+</body>
+</html>

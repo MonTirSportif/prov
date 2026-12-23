@@ -39,13 +39,16 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
   /* ---------- Arborescence : page -> [libellé court, parent] ---------- */
   var T = {
     'index.html': ['Accueil', null],
-    'match-apt-2026.html': ['Apt 26', 'index.html'],
-    'match-departemental-13-2026.html': ['Dptx 26', 'index.html'],
-    'match-salon-2026.html': ['Salon 26', 'index.html'],
-    'match-sat-2026.html': ['Avignon 26', 'index.html'],
-    'match-arbalete-rgx-2026.html': ['Arbalète Rgx', 'index.html'],
-    'match-rognac-2026.html': ['Rognac 26', 'index.html'],
-    'match-pertuis-2026.html': ['Pertuis 26', 'index.html'],
+    'resultats.html': ['Résultats', 'index.html'],
+    'match-salon-2026.html': ['Salon 26', 'resultats.html'],
+    'match-pertuis-2026.html': ['Pertuis 26', 'resultats.html'],
+    'match-apt-2026.html': ['Apt 26', 'resultats.html'],
+    'match-sat-2026.html': ['Avignon 26', 'resultats.html'],
+    'match-departemental-13-2026.html': ['Dptx 26', 'resultats.html'],
+    'match-rognac-2026.html': ['Rognac 26', 'resultats.html'],
+    'match-vitrolles-2026.html': ['Vitrolles 26', 'resultats.html'],
+    'match-aix-2026.html': ['Aix 26', 'resultats.html'],
+    'match-arbalete-rgx-2026.html': ['Arbalète Rgx', 'resultats.html'],
     'classement.html': ['Classement des tireurs', 'index.html'],
     'assiduite.html': ['Classement par assiduité', 'index.html'],
     'c-est-nouveau.html': ["C'est nouveau", 'index.html'],
@@ -976,7 +979,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
         window.mtsRef().then(function (R) {
           var l = (R.matchs || []).filter(function (m) { return m.page; });
           if (!l.length) return;
-          pop.innerHTML = l.map(function (m) {
+          pop.innerHTML = '<a role="menuitem" href="resultats.html">Tous les résultats<small>par date</small></a>' + l.map(function (m) {
             var d = new Date(m.date_debut + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
             return '<a role="menuitem" href="' + m.page + '">' + (m.nom_court || m.titre) + '<small>' + d + '</small></a>';
           }).join('');
