@@ -98,7 +98,8 @@
       var coupe = TOP;
       if (list.length > TOP) { while (coupe < list.length && list[coupe].n === list[TOP - 1].n) coupe++; if (coupe > 2 * TOP) coupe = TOP; }
       var suite = q || filtreN !== null ? 0 : Math.max(0, rows.length - coupe), vus = 0;
-      var h = (q || filtreN !== null ? '' : podium(list)) + '<div class="apt-table-wrap"><table class="apt' + (suite && !ouvert ? ' replie' : '') + '" id="as-table"><thead><tr>' +
+      var alerte = filtreN === 3 ? '<p class="apt-note" role="note" style="font-weight:600;padding:.6rem .8rem;border-left:4px solid var(--acc,#c8102e)">Il vous manque un match pour la qualification à 4 matchs : venez tirer au match d’Aubagne pour l’obtenir.</p>' : '';
+      var h = alerte + (q || filtreN !== null ? '' : podium(list)) + '<div class="apt-table-wrap"><table class="apt' + (suite && !ouvert ? ' replie' : '') + '" id="as-table"><thead><tr>' +
         '<th scope="col">Rang</th><th scope="col">Tireur</th><th scope="col">Club</th><th scope="col">Matchs</th><th scope="col" data-detail hidden>Liste des matchs</th>' +
         '</tr></thead><tbody>';
       var rank = 0, prev = null;
