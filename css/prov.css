@@ -47,6 +47,22 @@ table.apt tr.podium td:first-child{font-weight:700}
 .pod-3{background:#b87333}
 @media print{.pod{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
+/* Podium dessiné au-dessus de chaque classement (js : window.mtsPodium) */
+.pdm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:.25rem;max-width:27rem;margin:.6rem auto .7rem;text-align:center;break-inside:avoid}
+.pdm-1{grid-area:1/2}.pdm-2{grid-area:1/1}.pdm-3{grid-area:1/3}
+.pdm-qui{padding:0 .1rem .35rem;font-size:.875rem;line-height:1.2;overflow-wrap:anywhere}
+.pdm-qui b,.pdm-qui span,.pdm-qui small{display:block}
+.pdm-qui b+span+small+b,.pdm-qui b+b{margin-top:.35rem}
+.pdm-qui small{font-size:.8rem;color:var(--mut,#5a6676)}
+.pdm-m{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;border-radius:8px 8px 0 0;color:#1b2430;border-bottom:3px solid rgba(27,36,48,.35);box-shadow:inset 0 5px 0 rgba(255,255,255,.4)}
+.pdm-m i{font-style:normal;font-weight:800;font-size:1.5rem;line-height:1}
+.pdm-m em{font-style:normal;font-weight:600;font-size:.875rem;line-height:1.2}
+.pdm-1 .pdm-m{height:5.6rem;background:linear-gradient(#ecd070,#d4af37)}
+.pdm-2 .pdm-m{height:4.4rem;background:linear-gradient(#d5dae0,#aab2bb)}
+.pdm-3 .pdm-m{height:3.5rem;background:linear-gradient(#e3b48a,#cd8b52)}
+.pdm-1 .pdm-m i{font-size:1.9rem}
+@media print{.pdm-m{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
 /* Clubs : abréviation dans les tableaux, nom complet en la touchant (js : window.mtsClub) */
 abbr.club-ab{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
 .club-nom{display:block;font-size:.85rem;color:var(--mut,#5a6676)}

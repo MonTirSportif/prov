@@ -71,6 +71,24 @@
   };
   window.mtsRang = function (n) { return n >= 1 && n <= 3 ? '<span class="pod pod-' + n + '">' + n + '</span>' : String(n); };
 
+  /* Podium dessiné au-dessus d'un classement (styles .pdm de css/prov.css).
+     mtsPodium([{ rang, l1: nom, l2: prénom, club, val }]) : lignes dans l'ordre du classement ; seuls les rangs 1 à 3 sont dessinés.
+     Ex æquo : ensemble sur la même marche (au-delà de 2, le premier nom n'est pas mis en avant : « 5 ex æquo »). */
+  window.mtsPodium = function (l) {
+    var M = [1, 2, 3].map(function (n) { return l.filter(function (x) { return x.rang === n; }); });
+    if (!M[0].length) return '';
+    var dit = [];
+    var h = M.map(function (g, i) {
+      if (!g.length) return '';
+      var n = i + 1, nb = g.length;
+      dit.push((n === 1 ? '1er' : n + 'e') + ' : ' + (nb > 2 ? nb + ' ex æquo' : g.map(function (x) { return x.l1 + (x.l2 ? ' ' + x.l2 : ''); }).join(' et ')) + ', ' + g[0].val);
+      return '<div class="pdm-' + n + '"><div class="pdm-qui">' +
+        (nb > 2 ? '<b>' + nb + ' ex æquo</b>' : g.map(function (x) { return '<b>' + escH(x.l1) + '</b>' + (x.l2 ? '<span>' + escH(x.l2) + '</span>' : '') + (x.club ? '<small>' + escH(x.club) + '</small>' : ''); }).join('')) +
+        '</div><div class="pdm-m"><i>' + n + '</i><em>' + escH(g[0].val) + '</em></div></div>';
+    }).join('');
+    return '<div class="pdm" role="img" aria-label="' + escH('Podium. ' + dit.join(' ; ')) + '">' + h + '</div>';
+  };
+
   /* Clubs : abréviation lue dans la base (table clubs). mtsClubAb(nom) : « CTP » ;
      mtsClub(nom) : la même pour un tableau, le nom complet s'affiche en la touchant ;
      mtsClubListe(noms) : [{v: nom, t: « CTP – CLUB DE TIR DE PERTUIS »}] pour les listes de choix, dans l'ordre des abréviations. */
