@@ -1,4 +1,4 @@
-/* MonTirSportif – site Prov : boutons « Imprimer le PDF » et « Partager le PDF » de la page Podiums.
+/* MonTirSportif – site Prov : boutons « Imprimer le PDF » et « Partager le PDF » des pages Podiums et Podiums de l'arbalète.
    Le PDF (A4, deux podiums par ligne) est dessiné à partir des podiums affichés par js/podiums.js.
    Sur téléphone, le partage de l'appareil envoie le fichier dans n'importe quelle application ;
    les réseaux qui n'acceptent pas de PDF par un lien reçoivent l'adresse de la page (liens repris du menu de js/share.js). */
@@ -7,13 +7,15 @@
   if (!barre) return;
   var bImp = document.getElementById('pod-imprimer'), bPar = document.getElementById('pod-partager'),
     menu = document.getElementById('pod-menu'), msg = document.getElementById('pod-msg');
-  var SITE = 'https://prov.montirsportif.com/', ZONES = '#pod-finale,#pod-tireurs,#pod-assiduite,#pod-categories,#pod-clubs';
+  var SITE = 'https://prov.montirsportif.com/', PAGE = location.pathname.split('/').pop() || 'podiums.html',
+    ZONES = barre.getAttribute('data-zones') || '#pod-finale,#pod-tireurs,#pod-assiduite,#pod-categories,#pod-clubs',  /* zones de podiums de la page */
+    ATTENDU = barre.getAttribute('data-pret') || '#pod-clubs .pod-carte';  /* présent quand tout est affiché */
   function net(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
   function dire(t) { msg.textContent = t; }
 
   /* ---- lecture des podiums affichés ---- */
   function signature() { return Array.prototype.map.call(document.querySelectorAll(ZONES), function (z) { return z.textContent; }).join('|'); }
-  function pret() { return !!document.querySelector('#pod-clubs .pod-carte'); }
+  function pret() { return !!document.querySelector(ATTENDU); }
   function lire() {
     var nom = document.querySelector('[data-saison-nom]');
     var P = [];
@@ -35,7 +37,7 @@
       });
       P.push({ titre: net(z.closest('section').querySelector('h2').textContent), groupes: groupes });
     });
-    return { titre: 'Les podiums de Provence', saison: nom ? net(nom.textContent) : '', parties: P };
+    return { titre: barre.getAttribute('data-titre') || 'Les podiums de Provence', saison: barre.getAttribute('data-soustitre') || (nom ? net(nom.textContent) : ''), parties: P };
   }
 
   /* ---- dessin ---- */
@@ -134,7 +136,7 @@
     });
     var np = doc.getNumberOfPages();
     for (var k = 1; k <= np; k++) {
-      doc.setPage(k); police(false, 8.5); encre(200, 16, 46); doc.textWithLink('prov.montirsportif.com', M, PH - 8, { url: SITE + 'podiums.html' });
+      doc.setPage(k); police(false, 8.5); encre(200, 16, 46); doc.textWithLink('prov.montirsportif.com', M, PH - 8, { url: SITE + PAGE });
       encre(90, 102, 118); doc.text('Page ' + k + ' / ' + np, PW - M, PH - 8, { align: 'right' });
     }
     doc.setProperties({ title: D.titre + ' – ' + D.saison, author: 'MonTirSportif' });
@@ -162,7 +164,7 @@
     if (!pret()) return Promise.reject(new Error('attente'));
     encours = Promise.all([charger(), logo()]).then(function (r) {
       var D = lire(), sig = signature(), blob = dessiner(D, r[1]).output('blob');
-      var nom = ('podiums-' + D.saison).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/-$/, '') + '.pdf';
+      var nom = (barre.getAttribute('data-nom') || 'podiums-' + D.saison).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/-$/, '') + '.pdf';
       F = { sig: sig, blob: blob, nom: nom, titre: D.titre + ' – ' + D.saison, file: new File([blob], nom, { type: 'application/pdf' }) };
       encours = null; return F;
     }).catch(function (e) { encours = null; throw e; });

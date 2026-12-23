@@ -50,6 +50,11 @@
       ROWS.filter(function (r) { return r.disc === d && r.cat === c; }).sort(window.mtsTri).forEach(window.mtsRanger());
     }); });
 
+    /* podium au-dessus de chaque tableau, si la page le demande (<div id="tables" data-podium>) ; pas pendant une recherche par nom ou par club */
+    function podium(g) {
+      if (!box.hasAttribute('data-podium') || fClub.value !== 'Tous' || fNom.value.trim()) return '';
+      return window.mtsPodium(g.filter(function (r) { return r.total > 0; }).map(function (r) { return { rang: r.rang, l1: r.nom.toUpperCase(), l2: cap(r.prenom), club: r.club }; }));
+    }
     function tables() {
       var d0 = fDisc.value, c0 = fCat.value, cl0 = fClub.value, q = fNom.value.trim();
       var out = '', n = 0;
@@ -66,7 +71,7 @@
           var dec = aDec(group);
           var nbs = group.reduce(function (m, r) { return Math.max(m, r.series.length); }, 0);
           var th = ''; for (var i = 1; i <= nbs; i++) th += '<th>S' + i + '</th>';
-          out += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(catNom(cat)) + (catNom(cat) !== cat ? ' · ' + esc(cat) : '') + '</h3><h4 class="apt-arme">' + esc(discNom(d)) + '</h4></div>' +
+          out += '<div class="apt-bloc"><h3 class="apt-cat">' + esc(catNom(cat)) + (catNom(cat) !== cat ? ' · ' + esc(cat) : '') + '</h3><h4 class="apt-arme">' + esc(discNom(d)) + '</h4></div>' + podium(group) +
             '<div class="apt-table-wrap"><table class="apt"><thead><tr><th><span class="sr-only">Rang</span></th><th>Tireur</th><th>Club</th>' + th + '<th>Total</th></tr></thead><tbody>';
           group.forEach(function (r) {
             var s = ''; for (var j = 0; j < nbs; j++) { var v = r.series[j]; s += '<td>' + (v == null ? '–' : fmt(v, dec)) + '</td>'; }
