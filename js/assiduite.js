@@ -247,6 +247,16 @@
         '<ul class="ass-dlg-list" id="ass-dlg-l"></ul></dialog>';
       clubBox.innerHTML = hc;
 
+      /* impression complète : le tableau, puis le détail hors départementaux de chaque club */
+      var fc = document.getElementById('ac-form');
+      if (fc) fc.pdfExtra = function () {
+        var lignes = [];
+        cl.forEach(function (c) { c.hd.forEach(function (h, j) {
+          lignes.push([j ? '' : window.mtsClubAb(c.name) + ' (' + c.partsHd + ')', h.match, period(h), String(h.tireurs.length), h.tireurs.map(nameOf).join(', ')]);
+        }); });
+        return lignes.length ? [{ heading: 'Détail des participations hors départementaux', headers: ['Club', 'Match', 'Date', 'Tireurs', 'Noms'], rows: lignes }] : [];
+      };
+
       var dlg = document.getElementById('ass-dlg');
       var dt = document.getElementById('ass-dlg-t');
       var dl = document.getElementById('ass-dlg-l');

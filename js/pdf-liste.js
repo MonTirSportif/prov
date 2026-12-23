@@ -16,7 +16,7 @@
     '@media print{.pdf-wrap{display:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-  function clean(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function clean(s) { return String(s == null ? '' : s).replace(/↗/g, '').replace(/\s+/g, ' ').trim(); }  /* ↗ : absent des polices du PDF */
   function morceaux(e, sep) { return e.children.length ? Array.prototype.map.call(e.children, function (c) { return clean(c.textContent); }).filter(Boolean).join(sep) : clean(e.textContent); }
   function dateFr() { return new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); }
   function slug(s) { return clean(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
@@ -55,6 +55,8 @@
       });
       return { heading: headingFor(t), headers: headers, rows: rows };
     });
+    /* tableaux en plus pour l'impression complète : form.pdfExtra(), renvoie [{ heading, headers, rows }] */
+    if (mode !== 'simple' && form && form.pdfExtra) blocks = blocks.concat(form.pdfExtra());
     var lo = document.querySelector('.ligue-only');
     var note = form && form.getAttribute('data-pdf-note');
     return { title: title, note: note || '', kpis: kpis, blocks: blocks, url: location.href.split('#')[0], mode: mode, ligue: lo ? clean(lo.textContent) : '' };
@@ -174,7 +176,7 @@
 
   function build() { Array.prototype.forEach.call(document.querySelectorAll('form.apt-recherche'), buildFor); }
   function buildFor(form) {
-    var reset = form.querySelector('[id$="-reset"]');
+    var reset = form.querySelector('[id$="-reset"], .pdf-ici');  /* .pdf-ici : repère pour un formulaire sans recherche */
     if (!reset || form.querySelector('.pdf-wrap')) return;
     var wrap = document.createElement('div'); wrap.className = 'pdf-wrap'; 
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pdf-btn';

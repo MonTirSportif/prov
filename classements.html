@@ -246,6 +246,10 @@
 <section id="as-clubs"><div class="kicker">Classement par club</div><h2>Participations des clubs</h2>
 <div class="fin-tools"><button type="button" class="print-btn" data-share="as-clubs" title="Partager le lien : participations des clubs">Partager le lien</button></div>
 <p class="ass-note">Une participation est un tireur d’un club qui a pris part à un match. Un tireur compte une fois par match, même s’il a tiré dans deux armes. La colonne « Hors départementaux » ne compte pas les matchs départementaux ; c’est elle qui donne le rang. Touchez un nombre encadré pour voir le détail : les tireurs du club, ou ses participations match par match.</p>
+<form class="apt-recherche" id="ac-form" data-pdf-zone="#as-clubs" data-pdf-titre="Participations des clubs" aria-label="Imprimer ou partager les participations des clubs" onsubmit="return false">
+  <div class="apt-actions"><span class="pdf-ici" hidden></span></div>
+  <p class="apt-note">L’impression simple donne le tableau. L’impression complète et le PDF ajoutent le détail match par match, avec le nom des tireurs.</p>
+</form>
 <div id="assiduite-clubs"></div>
 </section>
 
@@ -296,8 +300,8 @@ montre();addEventListener("load",function(){cale();setTimeout(cale,300);});setTi
 <script src="js/listen.js?v=20261223"></script>
 <script src="js/mts-ref.js?v=20261223quota"></script>
 <script src="js/classement.js?v=20261223quota"></script>
-<script src="js/assiduite.js?v=20261223detail"></script>
+<script src="js/assiduite.js?v=20261223clubpdf"></script>
 <script src="js/plan-tir.js?v=20261223trois"></script>
-<script src="js/pdf-liste.js?v=20261223quota"></script>
+<script src="js/pdf-liste.js?v=20261223clubpdf"></script>
 </body>
 </html>
