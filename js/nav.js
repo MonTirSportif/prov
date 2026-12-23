@@ -49,8 +49,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     'match-vitrolles-2026.html': ['Vitrolles 26', 'resultats.html'],
     'match-aix-2026.html': ['Aix 26', 'resultats.html'],
     'match-arbalete-rgx-2026.html': ['Arbalète Rgx', 'resultats.html'],
-    'classement.html': ['Classement des tireurs', 'index.html'],
-    'assiduite.html': ['Classement par assiduité', 'index.html'],
+    'classements.html': ['Classements', 'index.html'],
     'c-est-nouveau.html': ["C'est nouveau", 'index.html'],
     'plan-du-site.html': ['Plan du site', 'index.html'],
     'a-propos.html': ['À propos', 'index.html']
@@ -948,7 +947,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
   (document.head || document.documentElement).appendChild(st);
 })();
 
-/* MonTirSportif – site Prov : sous-menus déroulants du menu principal (« Résultats ▾ »).
+/* MonTirSportif – site Prov : sous-menus déroulants du menu principal (« Résultats ▾ », « Classements ▾ »).
    Le bouton porte data-menu et aria-controls="id du panneau" ; le panneau (.nav-pop) est hors de <nav>
    pour ne pas être coupé par le défilement horizontal du menu. Les matchs sont relus dans la base
    (table matchs : page, nom court, date) quand js/mts-ref.js est chargé, sinon la liste de la page sert. */
@@ -961,14 +960,16 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
       function mark() {
         var cur = false;
         Array.prototype.forEach.call(pop.querySelectorAll('a'), function (a) {
-          var on = (a.getAttribute('href') || '').split('#')[0] === here();
+          var hr = a.getAttribute('href') || '', on = hr.split('#')[0] === here();
+          if (on && hr.indexOf('#') > 0) { cur = true; return; }  /* partie de la page en cours : seul le bouton est marqué */
           if (on) { a.setAttribute('aria-current', 'page'); cur = true; } else a.removeAttribute('aria-current');
         });
         b.classList.toggle('on', cur);
       }
       function place() { var r = b.getBoundingClientRect(); pop.style.top = Math.round(r.bottom + 6) + 'px'; pop.style.left = Math.round(Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8))) + 'px'; }
       function open(v) { pop.hidden = !v; b.setAttribute('aria-expanded', v ? 'true' : 'false'); if (v) { place(); var f = pop.querySelector('a'); if (f) f.focus({ preventScroll: true }); } }
-      b.addEventListener('click', function (e) { e.stopPropagation(); open(pop.hidden); });
+      b.addEventListener('click', function (e) { var v = pop.hidden; Array.prototype.forEach.call(document.querySelectorAll('.nav-pop'), function (p) { if (p !== pop && !p.hidden) { p.hidden = true; var o = document.querySelector('[aria-controls="' + p.id + '"]'); if (o) o.setAttribute('aria-expanded', 'false'); } }); e.stopPropagation(); open(v); });
+      pop.addEventListener('click', function (e) { if (e.target.closest('a')) open(false); });
       document.addEventListener('click', function (e) { if (!pop.hidden && !pop.contains(e.target)) open(false); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { open(false); b.focus(); } });
       window.addEventListener('resize', function () { if (!pop.hidden) place(); });

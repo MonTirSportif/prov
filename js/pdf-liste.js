@@ -37,10 +37,12 @@
   }
 
   var DETAIL = /^(S\d+|Liste des matchs)$/;
-  function collect(mode) {
-    var title = clean((document.querySelector('h1') || {}).textContent) || document.title;
-    var kpis = Array.prototype.map.call(document.querySelectorAll('.apt-kpi'), function (k) { return clean(k.textContent); }).filter(Boolean);
-    var blocks = Array.prototype.filter.call(document.querySelectorAll('table.apt'), visible).map(function (t) {
+  /* Un formulaire peut limiter son PDF à une zone de la page : data-pdf-zone="#id1,#id2" et data-pdf-titre="…". */
+  function collect(mode, form) {
+    var zone = form && form.getAttribute('data-pdf-zone');
+    var title = (form && form.getAttribute('data-pdf-titre')) || clean((document.querySelector('h1') || {}).textContent) || document.title;
+    var kpis = Array.prototype.map.call(document.querySelectorAll(zone && form.id !== 'form' ? '.pdf-aucun' : '.apt-kpi'), function (k) { return clean(k.textContent); }).filter(Boolean);
+    var blocks = Array.prototype.filter.call(document.querySelectorAll('table.apt'), function (t) { return visible(t) && (!zone || t.closest(zone)); }).map(function (t) {
       var headers = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return clean(th.textContent) || '#'; });
       var keep = headers.map(function (h) { return mode !== 'simple' || !DETAIL.test(h); });
       headers = headers.filter(function (h, i) { return keep[i]; });
@@ -141,8 +143,8 @@
     });
   }
 
-  function makeFile(mode) {
-    var data = collect(mode || 'complet');
+  function makeFile(mode, form) {
+    var data = collect(mode || 'complet', form);
     return Promise.all([loadJsPdf(), loadLogo()]).then(function (r) {
       data.logo = r[1];
       var doc = buildPdf(data);
@@ -165,11 +167,11 @@
   }
   function canShareFile(f) { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [f.file] })); }
 
-  function build() {
-    var form = document.getElementById('form');
-    var reset = document.getElementById('f-reset');
-    if (!form || !reset || document.getElementById('pdf-wrap')) return;
-    var wrap = document.createElement('div'); wrap.className = 'pdf-wrap'; wrap.id = 'pdf-wrap';
+  function build() { Array.prototype.forEach.call(document.querySelectorAll('form.apt-recherche'), buildFor); }
+  function buildFor(form) {
+    var reset = form.querySelector('[id$="-reset"]');
+    if (!reset || form.querySelector('.pdf-wrap')) return;
+    var wrap = document.createElement('div'); wrap.className = 'pdf-wrap'; 
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pdf-btn';
     btn.textContent = LABEL_BTN; btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
     var menu = document.createElement('div'); menu.className = 'pdf-menu'; menu.hidden = true; menu.setAttribute('role', 'menu');
@@ -184,7 +186,7 @@
     function busy(on) { btn.disabled = on; if (on) say('Préparation du PDF…'); }
     function go(fn, mode) {
       busy(true);
-      makeFile(mode).then(function (f) { busy(false); msg.hidden = true; close(); fn(f); })
+      makeFile(mode, form).then(function (f) { busy(false); msg.hidden = true; close(); fn(f); })
         .catch(function () { busy(false); say('Impossible de créer le PDF pour le moment.'); });
     }
 
@@ -220,7 +222,7 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'apt-btn-sec'; b.textContent = label;
       b.addEventListener('click', function () {
         b.disabled = true;
-        makeFile(mode).then(function (f) { b.disabled = false; printPdf(f); }, function () { b.disabled = false; alert('Impression impossible pour le moment.'); });
+        makeFile(mode, form).then(function (f) { b.disabled = false; printPdf(f); }, function () { b.disabled = false; alert('Impression impossible pour le moment.'); });
       });
       return b;
     }

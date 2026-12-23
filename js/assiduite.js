@@ -1,4 +1,4 @@
-/* MonTirSportif – site Prov : classements par assiduité (par tireur et par club).
+/* MonTirSportif – site Prov : assiduité des tireurs et participations des clubs (page Classements).
    Lit les participants dans la base (vue resultats_publics) ; date et titre des matchs dans la table matchs de la base.
    Un match compte une seule fois pour un tireur, même s’il a tiré dans deux disciplines.
    Pour un club : une participation = un tireur qui a pris part à un match sous ce club. */
@@ -47,7 +47,6 @@
 
   /* ---- Par tireur ---- */
   var box = document.getElementById('assiduite-list');
-  var cnt = document.getElementById('assiduite-count');
   if (box) {
     var byKey = {};
     ROWS.forEach(function (r) {
@@ -68,28 +67,17 @@
       return b.n - a.n || a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr');
     });
 
-    var kpiBox = document.getElementById('kpis');
-    var fNom = document.getElementById('f-nom');
-    var fReset = document.getElementById('f-reset');
-    var nb = document.getElementById('nb');
-
-    if (kpiBox && list.length) {
-      var top = list[0], matchKeys = {};
-      ROWS.forEach(function (r) { matchKeys[r.date + '|' + r.match] = true; });
-      kpiBox.innerHTML =
-        '<div class="apt-kpi"><b>' + list.length + '</b><span>tireur' + (list.length > 1 ? 's' : '') + ' classé' + (list.length > 1 ? 's' : '') + '</span></div>' +
-        '<div class="apt-kpi j"><b>' + Object.keys(matchKeys).length + '</b><span>matchs de Provence</span></div>';
-    }
+    var fNom = document.getElementById('as-nom');
+    var fReset = document.getElementById('as-reset');
+    var nb = document.getElementById('as-nb');
 
     function renderTireurs() {
       var q = fNom ? norm(fNom.value) : '';
       var rows = list.filter(function (t) { return !q || norm(t.nom + ' ' + t.prenom).indexOf(q) >= 0; });
       if (!list.length) {
         box.innerHTML = '<p class="tip">Le classement se remplira au fil des matchs.</p>';
-        if (cnt) cnt.textContent = '';
         return;
       }
-      if (cnt) cnt.textContent = list.length + ' tireur' + (list.length > 1 ? 's' : '') + ' classé' + (list.length > 1 ? 's' : '');
       if (nb) nb.textContent = rows.length + ' tireur' + (rows.length > 1 ? 's' : '') + ' affiché' + (rows.length > 1 ? 's' : '');
       if (!rows.length) {
         box.innerHTML = '<p class="apt-note">Aucun tireur ne correspond à cette recherche.</p>';
