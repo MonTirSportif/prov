@@ -330,7 +330,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     ['juge', 'Juge', MTS_L('Le juge-arbitre', 'Refereeing (in French)'), 'picto-juge.png'],
     ['qcm', 'QCM', MTS_L('Les QCM du tir sportif', 'Quizzes (in French)'), 'picto-qcm.png'],
     ['secu', MTS_L('Sécurité', 'Safety'), MTS_L('Les règles de sécurité', 'Safety rules'), 'picto-secu.png'],
-    ['club', 'Club', MTS_L('La vie du club', 'Club life (in French)'), 'picto-club.png'], ['iau', MTS_L('Arbalète', 'Crossbow'), MTS_L('L’arbalète IAU : match et field', 'IAU crossbow: match and field'), 'picto-arbalete.png'], ['prov', 'Prov', MTS_L('Les matchs en Provence', 'Matches in Provence (in French)'), 'picto-prov.png'],
+    ['club', 'Club', MTS_L('La vie du club', 'Club life (in French)'), 'picto-club.png'], ['iau', MTS_L('Arbalète', 'Crossbow'), MTS_L('L’arbalète IAU : match et field', 'IAU crossbow: match and field'), 'picto-arbalete.png'], ['mlaic', 'Armes anciennes', 'Le tir aux armes anciennes (MLAIC)', 'picto-mlaic.png'], ['prov', 'Prov', MTS_L('Les matchs en Provence', 'Matches in Provence (in French)'), 'picto-prov.png'],
     ['thot', 'Thot', MTS_L('Le dieu égyptien de l’écriture', 'The Egyptian god of writing (in French)'), 'picto-thot.png'],
     ['actu', 'Actu', MTS_L('L’actualité du tir sportif', 'Sport shooting news (in French)'), 'picto-actu.png']
   ];
