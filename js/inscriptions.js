@@ -29,6 +29,13 @@
     return fetch(SB.BASE.replace('rest/v1/', 'functions/v1/insc-email'), { method: 'POST', headers: { apikey: SB.KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: type, jeton: jeton }) })
       .then(function (r) { return r.json(); }).then(function (d) { return !!d.envoye; }).catch(function () { return false; });
   }
+  /* compte MonTirSportif (commun à tous les sites) : créé sans mot de passe si le tireur coche la case.
+     Un lien de connexion part à son adresse ; s'il a déjà un compte, c'est ce compte qui s'ouvre. */
+  var COMPTE = { URL: 'https://usubspvspiuqirugdurj.supabase.co/auth/v1/otp', KEY: 'sb_publishable_7ebnCy3RhxWwxb75Jo8YBw_7hDN-Fkw', RETOUR: 'https://guide.montirsportif.com/mon-espace.html' };
+  function compte(mail) {
+    return fetch(COMPTE.URL + '?redirect_to=' + encodeURIComponent(COMPTE.RETOUR), { method: 'POST', headers: { apikey: COMPTE.KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: mail.trim(), create_user: true }) })
+      .then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
   function adresse(p) { return location.origin + location.pathname.replace(/[^/]*$/, '') + p; }
   function message(t, ok) {
     var m = $('insc-msg'); m.className = 'insc-msg ' + (ok ? 'ok' : 'ko'); m.textContent = t; m.hidden = !t;
@@ -94,7 +101,7 @@
 
   /* ---- fiche et inscription ---- */
   function fiche() {
-    var id = (/[?&]m=([0-9a-f-]{36})/.exec(location.search) || [])[1], garde = null, C = [];
+    var id = (/[?&]m=([0-9a-f-]{36})/.exec(location.search) || [])[1], garde = null, C = [], compteFait = false;
     if (!id) { zone.innerHTML = '<p>Choisissez d’abord un match dans la <a href="inscriptions.html">liste des matchs</a>.</p>'; return; }
     function dessiner(m) {
       if (!m) { zone.innerHTML = '<p>Ce match n’existe pas ou n’est plus en ligne. <a href="inscriptions.html">Voir les matchs</a></p>'; return; }
@@ -119,27 +126,35 @@
         '<label for="f-epreuve">Épreuve' + OBL + '<select id="f-epreuve" name="epreuve" required>' + opt(m.epreuves, g.epreuve) + '</select></label></div>' +
         '<div class="row2">' + champ('email', 'E-mail' + OBL, 'type="email" required maxlength="160" autocomplete="email"', g.email) + champ('telephone', 'Téléphone (facultatif)', 'type="tel" maxlength="30" autocomplete="tel"', g.telephone) + '</div>' +
         '<label class="ck"><input type="checkbox" name="accord" value="1" required><span>J’accepte que ces informations soient enregistrées pour organiser ce match. Pour un mineur, je suis son responsable légal ou j’ai son accord.</span></label>' +
+        (compteFait ? '' : '<label class="ck"><input type="checkbox" name="compte" value="1"><span>Créer aussi mon compte MonTirSportif gratuit avec cet e-mail (facultatif). Il garde vos favoris et vos données d’entraînement sur tous vos appareils.</span></label>') +
         '<p class="insc-rgpd">Seul l’organisateur voit vos informations. Elles sont effacées au plus tard un an après le match. Vous pouvez vous désinscrire à tout moment avec votre lien personnel. <a href="inscriptions.html#donnees">Vos données</a></p>' +
         '<p><button type="submit" class="dop-btn">Valider mon inscription</button></p></div></section></form>');
       var f = $('insc-form');
       f.addEventListener('submit', function (e) {
         e.preventDefault();
-        var p = valeurs(f), s = m.series.filter(function (x) { return x.id === coches(f, 'serie')[0]; })[0];
+        var veut = coches(f, 'compte').length > 0, p = valeurs(f), s = m.series.filter(function (x) { return x.id === coches(f, 'serie')[0]; })[0];
         p.serie = s && s.id; p.accord = 'true';
         occuper(f.querySelector('[type=submit]'), function () {
           return rpc('insc_inscrire', { p: p }).then(function (r) {
-            garde = p; confirmer(m, s, p, r.jeton);
+            garde = p; confirmer(m, s, p, r.jeton, veut);
           });
         });
       });
     }
-    function confirmer(m, s, p, jeton) {
+    function confirmer(m, s, p, jeton, veut) {
       message('Inscription enregistrée : ' + p.prenom + ' ' + p.nom + ', ' + le(s.jour) + ' à ' + h(s.debut) + ', ' + p.epreuve + '.', true);
       zone.innerHTML = '<section><h2>C’est fait</h2><p id="insc-mail" aria-live="polite">Envoi de l’e-mail de confirmation…</p>' +
+        (veut ? '<p id="insc-compte" aria-live="polite">Création de votre compte MonTirSportif…</p>' : '') +
         blocLien('Votre lien de désinscription', 'Gardez ce lien : il sert à revoir votre inscription ou à vous désinscrire.', adresse('inscription-annuler.html#k=' + jeton)) +
         '<p class="m-acts"><button type="button" class="ics" id="insc-encore">Faire une autre inscription</button></p></section>';
       courriel('inscription', jeton).then(function (ok) {
         $('insc-mail') && ($('insc-mail').textContent = ok ? 'Un e-mail de confirmation part à ' + p.email + '. Regardez aussi dans les courriers indésirables.' : 'L’e-mail de confirmation n’a pas pu partir, mais votre inscription est bien enregistrée. Copiez le lien ci-dessous.');
+      });
+      if (veut) compte(p.email).then(function (ok) {
+        if (ok) compteFait = true;
+        var z = $('insc-compte'); if (!z) return;
+        if (ok) z.textContent = 'Compte MonTirSportif : un e-mail avec un lien de connexion part à ' + p.email + '. Ouvrez ce lien pour activer votre compte. Il n’y a pas de mot de passe.';
+        else z.innerHTML = 'Votre compte n’a pas pu être créé, mais votre inscription au match est bien enregistrée. <a href="' + COMPTE.RETOUR + '">Créer mon compte plus tard</a>';
       });
       $('insc-encore').addEventListener('click', function () { message(''); charger(); });
     }
