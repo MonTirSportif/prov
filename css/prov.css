@@ -19,7 +19,7 @@
 .m-acts .ics{font:inherit;font-size:.85rem;font-weight:600;color:var(--acc);background:none;border:1px solid var(--acc);border-radius:99px;padding:.2rem .7rem;cursor:pointer}
 .m-acts .ics:hover{background:var(--acc);color:#fff}
 .niv{display:inline-block;vertical-align:middle;font-size:.7rem;font-weight:700;padding:.08rem .45rem;border-radius:99px;letter-spacing:.02em}
-.niv-amical{background:#e3f3e6;color:#21672f}.niv-open{background:#efe7f7;color:#5d3a85}.niv-dep{background:#e2ecf8;color:#1f5591}.niv-reg{background:#fde6e3;color:#a8291f}.niv-ann{background:#1b2430;color:#fff}
+.niv-amical{background:#e3f3e6;color:#21672f}.niv-open{background:#efe7f7;color:#5d3a85}.niv-dep{background:#e2ecf8;color:#1f5591}.niv-reg{background:#fff3cd;color:#a30d25}.niv-ann{background:#1b2430;color:#fff}
 .match.annule h3,.match.annule .m-when{text-decoration:line-through;opacity:.7}
 .match.passe{opacity:.65}.match.passe .m-date{background:#8a94a3}
 .cal-legend{line-height:2.1}
@@ -160,3 +160,6 @@ main .m-acts button.ics:hover,main #cal-form button:hover{border-color:#c8102e}
 main .m-acts a.cal-b{border-radius:99px}
 #a-propos .tile-page{min-width:0;overflow-wrap:anywhere}
 .mcz-n b{hyphens:auto}
+
+/* sommaire : la pastille active prend le jaune du blason (la teinte par défaut, rouge à 14 %, donnait du rose) */
+html[data-mts-site="prov"] .somm.sp li a.on,html[data-mts-site="prov"] .sp-bar a.on{background:#ffe36e;border-color:#c8102e;color:#1b2430}
