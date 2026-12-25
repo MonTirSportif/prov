@@ -36,3 +36,6 @@
 #insc .annonce label.ck,#insc .annonce label.ck *{text-decoration:none!important;border:0;color:var(--txt,#1b2430)}
 #insc .annonce .insc-serie:has(input:checked) *{color:#1b2430}
 .nextnav,.mts-pn{display:none!important}
+#insc input[readonly]{background:var(--bg2,#f4f6f8);border-style:dashed}.v-zone{display:block}
+#insc .v-zone>*{box-sizing:border-box;width:100%;min-height:44px;font:inherit;font-weight:400;font-size:1rem;padding:.45rem .65rem;border:1px solid #7b8794;border-radius:10px;background:var(--card,#fff);color:var(--txt,#1b2430);margin:.3rem 0}
+.v-msg{margin:-.6rem 0 0;font-size:.95rem}.v-msg.ko{font-weight:700;color:var(--mts-acc-texte,#c8102e)}

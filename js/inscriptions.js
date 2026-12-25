@@ -84,7 +84,47 @@
     var a = m.series[0].jour, b = m.series[m.series.length - 1].jour;
     return a === b ? 'Le ' + le(a) : 'Du ' + le(a) + ' au ' + le(b);
   }
-  function ou(m) { return [m.lieu, m.ville].filter(Boolean).join(', '); }
+  function ou(m) { return [m.lieu, (m.code_postal ? m.code_postal + ' ' : '') + m.ville].filter(Boolean).join(', '); }
+
+  /* ---- code postal et ville : communes lues au service public geo.api.gouv.fr ----
+     Une seule commune : la ville est remplie. Plusieurs : liste à choisir. Service en panne : ville à taper. */
+  var AIDE_CP = 'La ville se remplit automatiquement avec le code postal.';
+  function champsVille(v, hors) {
+    return '<div class="row2">' + champ('code_postal', 'Code postal' + OBL, 'required maxlength="5" inputmode="numeric" autocomplete="postal-code"', v.code_postal) +
+      '<label for="f-ville">Ville' + OBL + '<span class="v-zone"></span></label></div><p class="v-msg" id="v-msg" aria-live="polite"></p>' +
+      (hors ? '<label class="ck"><input type="checkbox" name="etranger" value="1"' + (v.etranger ? ' checked' : '') + '><span>J’habite hors de France</span></label>' : '');
+  }
+  function communes(code) {
+    if (code === '98000') return Promise.resolve(['Monaco']);
+    return fetch('https://geo.api.gouv.fr/communes?codePostal=' + code + '&fields=nom&format=json').then(function (x) { if (!x.ok) throw new Error(x.status); return x.json(); })
+      .then(function (l) { return l.map(function (c) { return c.nom; }).sort(function (a, b) { return a.localeCompare(b, 'fr'); }); });
+  }
+  function brancherVille(f, v) {
+    var cp = f.elements.code_postal, hors = f.elements.etranger, z = f.querySelector('.v-zone'), m = f.querySelector('.v-msg'), tour = 0;
+    cp.setAttribute('aria-describedby', 'v-msg');
+    function dire(t, ko) { m.textContent = t; m.className = 'v-msg' + (ko ? ' ko' : ''); cp.setAttribute('aria-invalid', ko ? 'true' : 'false'); }
+    function saisie(val, fixe) { z.innerHTML = '<input id="f-ville" name="ville" required maxlength="80" autocomplete="' + (fixe ? 'off' : 'address-level2') + '" value="' + esc(val) + '"' + (fixe ? ' readonly' : '') + '>'; }
+    function chercher(garde) {
+      var code = cp.value.replace(/\D/g, '').slice(0, 5), n = ++tour; cp.value = code;
+      if (hors && hors.checked) { cp.value = ''; cp.disabled = true; cp.setCustomValidity(''); saisie(garde || '', false); dire('Écrivez votre ville et votre pays.'); return; }
+      cp.disabled = false;
+      if (code.length < 5) { saisie('', true); cp.setCustomValidity(code ? 'Le code postal a 5 chiffres.' : ''); dire(AIDE_CP); return; }
+      saisie('', true); cp.setCustomValidity('Attendez la vérification du code postal.'); dire('Recherche de la ville…');
+      communes(code).then(function (l) {
+        if (n !== tour) return;
+        if (!l.length) { cp.setCustomValidity('Ce code postal n’existe pas.'); dire('Ce code postal n’existe pas. Vérifiez les 5 chiffres, sans CEDEX.', true); return; }
+        cp.setCustomValidity('');
+        if (l.length === 1) { saisie(l[0], true); dire('Ville trouvée : ' + l[0] + '.'); return; }
+        z.innerHTML = '<select id="f-ville" name="ville" required><option value="">Choisir</option>' + l.map(function (c) { return '<option' + (c === garde ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>';
+        dire(l.length + ' communes ont ce code postal : choisissez la ville.');
+      }).catch(function () { if (n !== tour) return; cp.setCustomValidity(''); saisie(garde || '', false); dire('La recherche de la ville ne répond pas. Écrivez la ville.'); });
+    }
+    cp.addEventListener('input', function () { chercher(); });
+    if (hors) hors.addEventListener('change', function () { chercher(); (hors.checked ? $('f-ville') : cp).focus(); });
+    chercher(v.ville);
+    /* match créé avant l'ajout du code postal : sa ville reste affichée */
+    if (!cp.value && v.ville && !(hors && hors.checked)) saisie(v.ville, true);
+  }
 
   /* ---- liste ---- */
   function liste() {
@@ -122,6 +162,7 @@
         '<section><h2>Vos informations</h2><div class="insc-champs"><div class="row2">' + champ('nom', 'Nom' + OBL, 'required maxlength="80" autocomplete="family-name"', g.nom) + champ('prenom', 'Prénom' + OBL, 'required maxlength="80" autocomplete="given-name"', g.prenom) + '</div>' +
         champ('licence', 'Numéro de licence' + OBL, 'required minlength="5" maxlength="16" inputmode="numeric" autocomplete="off"', g.licence) +
         champ('club', 'Club' + OBL, 'required minlength="2" maxlength="120" list="insc-clubs" autocomplete="off"', g.club, 'Tapez quelques lettres, ou écrivez le nom de votre club s’il n’est pas proposé.') + datalist(C) +
+        champsVille(g, true) +
         '<div class="row2"><label for="f-categorie">Catégorie' + OBL + '<select id="f-categorie" name="categorie" required>' + opt(m.categories, g.categorie) + '</select></label>' +
         '<label for="f-epreuve">Épreuve' + OBL + '<select id="f-epreuve" name="epreuve" required>' + opt(m.epreuves, g.epreuve) + '</select></label></div>' +
         '<div class="row2">' + champ('email', 'E-mail' + OBL, 'type="email" required maxlength="160" autocomplete="email"', g.email) + champ('telephone', 'Téléphone (facultatif)', 'type="tel" maxlength="30" autocomplete="tel"', g.telephone) + '</div>' +
@@ -129,11 +170,11 @@
         (compteFait ? '' : '<label class="ck"><input type="checkbox" name="compte" value="1"><span>Créer aussi mon compte MonTirSportif gratuit avec cet e-mail (facultatif). Il garde vos favoris et vos données d’entraînement sur tous vos appareils.</span></label>') +
         '<p class="insc-rgpd">Seul l’organisateur voit vos informations. Elles sont effacées au plus tard un an après le match. Vous pouvez vous désinscrire à tout moment avec votre lien personnel. <a href="inscriptions.html#donnees">Vos données</a></p>' +
         '<p><button type="submit" class="dop-btn">Valider mon inscription</button></p></div></section></form>');
-      var f = $('insc-form');
+      var f = $('insc-form'); if (dispo) brancherVille(f, g);
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         var veut = coches(f, 'compte').length > 0, p = valeurs(f), s = m.series.filter(function (x) { return x.id === coches(f, 'serie')[0]; })[0];
-        p.serie = s && s.id; p.accord = 'true';
+        p.serie = s && s.id; p.accord = 'true'; p.etranger = coches(f, 'etranger').length ? 'true' : '';
         occuper(f.querySelector('[type=submit]'), function () {
           return rpc('insc_inscrire', { p: p }).then(function (r) {
             garde = p; confirmer(m, s, p, r.jeton, veut);
@@ -181,7 +222,7 @@
       var f = document.createElement('form'); f.className = 'annonce insc-champs'; f.setAttribute('data-mts-prive', '');
       f.innerHTML = '<h3>Le match</h3>' + champ('titre', 'Nom du match' + OBL, 'required minlength="3" maxlength="120" autocomplete="off"', m.titre) +
         champ('club', 'Club organisateur' + OBL, 'required minlength="2" maxlength="120" list="insc-clubs" autocomplete="off"', m.club, 'Tapez quelques lettres, ou écrivez le nom du club s’il n’est pas proposé.') + datalist(r[1]) +
-        '<div class="row2">' + champ('lieu', 'Stand et adresse', 'maxlength="200" autocomplete="off"', m.lieu) + champ('ville', 'Ville' + OBL, 'required minlength="2" maxlength="80" autocomplete="off"', m.ville) + '</div>' +
+        champ('lieu', 'Stand et adresse', 'maxlength="200" autocomplete="off"', m.lieu) + champsVille(m) +
         '<fieldset><legend>Épreuves' + OBL + '</legend>' + cases('epreuves', E, m.epreuves) + champ('autres', 'Autres épreuves', 'maxlength="600" autocomplete="off"', autres.join(', '), 'Séparez-les par une virgule. Exemple : Pistolet 25 m (252), Pistolet standard 25 m (253)') + '</fieldset>' +
         '<fieldset><legend>Catégories admises' + OBL + '</legend>' + cases('categories', K.concat(plus), neuf ? K : m.categories) + '</fieldset>' +
         '<h3>Les séries</h3><div class="s-liste">' + (m.series.length ? m.series : [{ jour: '', debut: '09:00', fin: '10:15', places: 10 }]).map(ligne).join('') + '</div>' +
@@ -192,6 +233,7 @@
         (neuf ? champ('email', 'Votre e-mail d’organisateur' + OBL, 'type="email" required maxlength="160" autocomplete="email"', '', 'Il n’est pas affiché. Il sert à vous envoyer le lien de gestion.') +
           '<label class="ck"><input type="checkbox" name="engage" required><span>J’organise ce match avec l’accord du club. J’utiliserai les informations des tireurs seulement pour ce match.</span></label>' : '') +
         '<p><button type="submit" class="dop-btn">' + bouton + '</button></p>';
+      brancherVille(f, m);
       var L = f.querySelector('.s-liste');
       function lire(x) { return { id: x.getAttribute('data-id'), jour: x.querySelector('.s-jour').value, debut: x.querySelector('.s-debut').value, fin: x.querySelector('.s-fin').value, places: x.querySelector('.s-places').value }; }
       function numeros() { [].forEach.call(L.children, function (x, i) { x.querySelector('legend').textContent = 'Série ' + (i + 1); }); }
@@ -244,8 +286,8 @@
           blocLien('Le lien à donner aux tireurs', 'Mettez-le sur votre affiche, votre site ou vos réseaux.', adresse('inscription.html?m=' + m.id)) + '</section>' +
           '<section data-mts-prive><h2>Les inscrits</h2>' + m.series.map(function (s) {
             var l = m.inscrits.filter(function (i) { return i.serie === s.id; });
-            return '<h3>' + le(s.jour) + ', ' + h(s.debut) + ' – ' + h(s.fin) + ' (' + l.length + ' sur ' + s.places + ')</h3>' + (l.length ? '<div class="insc-tab" tabindex="0" role="region" aria-label="Inscrits, ' + le(s.jour) + ' à ' + h(s.debut) + '"><table><thead><tr><th>Tireur</th><th>Licence</th><th>Club</th><th>Catégorie</th><th>Épreuve</th><th>Contact</th><th class="np">Action</th></tr></thead><tbody>' +
-              l.map(function (i) { return '<tr><td><b>' + esc(i.nom) + '</b> ' + esc(i.prenom) + '</td><td>' + esc(i.licence) + '</td><td>' + esc(i.club) + '</td><td>' + esc(i.categorie) + '</td><td>' + esc(i.epreuve) + '</td><td><a href="mailto:' + esc(encodeURIComponent(i.email).replace('%40', '@')) + '">' + esc(i.email) + '</a>' + (i.telephone ? '<br>' + esc(i.telephone) : '') +
+            return '<h3>' + le(s.jour) + ', ' + h(s.debut) + ' – ' + h(s.fin) + ' (' + l.length + ' sur ' + s.places + ')</h3>' + (l.length ? '<div class="insc-tab" tabindex="0" role="region" aria-label="Inscrits, ' + le(s.jour) + ' à ' + h(s.debut) + '"><table><thead><tr><th>Tireur</th><th>Licence</th><th>Club</th><th>Ville</th><th>Catégorie</th><th>Épreuve</th><th>Contact</th><th class="np">Action</th></tr></thead><tbody>' +
+              l.map(function (i) { return '<tr><td><b>' + esc(i.nom) + '</b> ' + esc(i.prenom) + '</td><td>' + esc(i.licence) + '</td><td>' + esc(i.club) + '</td><td>' + esc([i.code_postal, i.ville].filter(Boolean).join(' ')) + '</td><td>' + esc(i.categorie) + '</td><td>' + esc(i.epreuve) + '</td><td><a href="mailto:' + esc(encodeURIComponent(i.email).replace('%40', '@')) + '">' + esc(i.email) + '</a>' + (i.telephone ? '<br>' + esc(i.telephone) : '') +
                 '</td><td class="np"><button type="button" class="ics" data-retirer="' + i.id + '" aria-label="Retirer ' + esc(i.prenom + ' ' + i.nom) + '">Retirer</button></td></tr>'; }).join('') + '</tbody></table></div>' : '<p>Aucun inscrit.</p>');
           }).join('') + '</section><section><h2>Modifier le match</h2><p>Les tireurs déjà inscrits ne sont pas prévenus. Écrivez-leur si une date ou une heure change.</p><div id="g-form"></div></section>' +
           '<section><h2>Supprimer le match</h2><p>Le match et toutes ses inscriptions sont effacés tout de suite, sans retour possible.</p><p class="m-acts"><button type="button" class="ics" id="g-suppr">Supprimer le match</button></p></section>';
