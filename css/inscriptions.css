@@ -44,3 +44,6 @@
 #insc .e-grp label.ck[hidden],.e-grp[hidden]{display:none!important}
 .e-grp .ck-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
 #insc #e-q{display:block;margin:.3rem 0 .6rem}#e-msg{margin:0 0 .5rem}
+.insc-aff{margin:0 0 1rem}.insc-aff img{display:block;max-width:100%;width:auto;height:auto;max-height:30rem;border:1px solid var(--line,#d5dbe3);border-radius:10px}
+.insc-mini{flex:none;width:90px;height:auto;max-height:135px;object-fit:contain;border:1px solid var(--line,#d5dbe3);border-radius:6px}
+@media(max-width:480px){.insc-mini{width:64px}}
