@@ -62,6 +62,14 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     'c-est-nouveau.html': ["C'est nouveau", 'a-propos.html'],
     'plan-du-site.html': ['Plan du site', 'a-propos.html']
   };
+  /* inscriptions aux matchs : en essai, fil d'Ariane sur ces pages seulement */
+  if (/\/inscription/.test(location.pathname)) {
+    T['inscriptions.html'] = ['Inscriptions', 'index.html'];
+    T['inscription.html'] = ['Le match', 'inscriptions.html'];
+    T['inscription-creer.html'] = ['Créer un match', 'inscriptions.html'];
+    T['inscription-gerer.html'] = ['Gérer un match', 'inscriptions.html'];
+    T['inscription-annuler.html'] = ['Votre inscription', 'inscriptions.html'];
+  }
   window.MTS_T = T; window.MTS_KEY = key; window.MTS_BASE = base;
 
   var css = '' +

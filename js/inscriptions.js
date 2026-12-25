@@ -1,0 +1,275 @@
+/* MonTirSportif – site Prov : inscriptions aux matchs.
+   Pages : inscriptions.html (liste), inscription.html?m=… (fiche et formulaire), inscription-creer.html,
+   inscription-gerer.html#k=… (organisateur) et inscription-annuler.html#k=… (tireur).
+   Tout est lu et écrit dans la base par les fonctions insc_* : aucune table d'inscription n'est lisible directement.
+   Les liens secrets sont après « # » : ils ne partent ni au serveur du site ni à la mesure d'audience. */
+(function () {
+  var SB = window.MTS_SB, page = document.querySelector('main').id, zone = document.getElementById('insc');
+  if (!SB || !zone) return;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function le(s, court) {
+    return new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', court ? { day: 'numeric', month: 'long' } : { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+      .replace(/(^|\s)1(?=\s)/, '$11er');
+  }
+  function h(t) { return t.replace(':', '\u00a0h\u00a0').replace(/^0/, ''); }
+  function pl(n, mot) { return n + '\u00a0' + mot + (n > 1 ? 's' : ''); }
+  function rpc(f, args) {
+    return fetch(SB.BASE + 'rpc/' + f, { method: 'POST', headers: { apikey: SB.KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var d = t ? JSON.parse(t) : null;
+          if (r.ok) return d;
+          throw new Error(d && d.code === 'P0001' ? d.message : 'Enregistrement impossible. Vérifiez les champs et réessayez.');
+        });
+      }, function () { throw new Error('Pas de connexion. Vérifiez le réseau et réessayez.'); });
+  }
+  /* e-mail : renvoie vrai seulement si le message est vraiment parti */
+  function courriel(type, jeton) {
+    return fetch(SB.BASE.replace('rest/v1/', 'functions/v1/insc-email'), { method: 'POST', headers: { apikey: SB.KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: type, jeton: jeton }) })
+      .then(function (r) { return r.json(); }).then(function (d) { return !!d.envoye; }).catch(function () { return false; });
+  }
+  function adresse(p) { return location.origin + location.pathname.replace(/[^/]*$/, '') + p; }
+  function message(t, ok) {
+    var m = $('insc-msg'); m.className = 'insc-msg ' + (ok ? 'ok' : 'ko'); m.textContent = t; m.hidden = !t;
+    if (t) m.scrollIntoView({ block: 'center' });
+  }
+  function occuper(b, f) {
+    b.disabled = true; message('');
+    return f().catch(function (e) { message(e.message); }).then(function () { b.disabled = false; });
+  }
+  function indispo(e) { zone.innerHTML = '<p>' + esc(e.message || 'Page indisponible pour le moment.') + '</p>'; }
+  /* lien secret : lu puis retiré de l'adresse ; gardé le temps de l'onglet */
+  function secret() {
+    var c = 'insc-' + page, k = (/[#&]k=([0-9a-f]{48})/.exec(location.hash) || [])[1];
+    try { if (k) sessionStorage.setItem(c, k); else k = sessionStorage.getItem(c); } catch (e) {}
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    return k;
+  }
+  function blocLien(titre, texte, url) {
+    return '<div class="card insc-lien" data-mts-prive><h3>' + titre + '</h3><p>' + texte + '</p><p><input type="text" readonly value="' + esc(url) + '" aria-label="' + esc(titre) + '"></p>' +
+      '<p class="m-acts"><button type="button" class="ics" data-copie="' + esc(url) + '">Copier le lien</button> <a href="' + esc(url) + '">Ouvrir le lien</a></p></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copie]'); if (!b) return;
+    var i = b.closest('.insc-lien').querySelector('input');
+    function fait() { b.textContent = 'Lien copié'; }
+    function main() { i.focus(); i.select(); }
+    if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copie')).then(fait, main); else main();
+  });
+
+  function clubs() { return SB.get('clubs?select=nom&order=nom').then(function (l) { return l.map(function (c) { return c.nom; }); }).catch(function () { return []; }); }
+  function datalist(l) { return '<datalist id="insc-clubs">' + l.map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>'; }
+  function champ(id, lib, attrs, v, aide) {
+    return '<label for="f-' + id + '">' + lib + '<input id="f-' + id + '" name="' + id + '" ' + attrs + ' value="' + esc(v) + '"' + (aide ? ' aria-describedby="a-' + id + '"' : '') + '>' +
+      (aide ? '<small id="a-' + id + '">' + aide + '</small>' : '') + '</label>';
+  }
+  var OBL = ' <span class="obl">(obligatoire)</span>';
+  function valeurs(f) { var o = {}; [].forEach.call(f.elements, function (e) { if (e.name && e.type !== 'checkbox' && e.type !== 'radio') o[e.name] = e.value; }); return o; }
+  function coches(f, n) { return [].filter.call(f.elements, function (e) { return e.name === n && e.checked; }).map(function (e) { return e.value; }); }
+  function restantes(s) { return Math.max(0, s.places - s.prises); }
+  function parJour(series, rendu) {
+    var j = '', o = '';
+    series.forEach(function (s) { if (s.jour !== j) { if (j) o += '</div>'; j = s.jour; o += '<h3 class="cal-month">' + le(j) + '</h3><div class="insc-series">'; } o += rendu(s); });
+    return o + (j ? '</div>' : '');
+  }
+  function dates(m) {
+    var a = m.series[0].jour, b = m.series[m.series.length - 1].jour;
+    return a === b ? 'Le ' + le(a) : 'Du ' + le(a) + ' au ' + le(b);
+  }
+  function ou(m) { return [m.lieu, m.ville].filter(Boolean).join(', '); }
+
+  /* ---- liste ---- */
+  function liste() {
+    rpc('insc_liste').then(function (l) {
+      zone.innerHTML = l.map(function (m) {
+        var n = m.series.reduce(function (t, s) { return t + (s.passee ? 0 : restantes(s)); }, 0), a = m.series[0].jour;
+        return '<article class="match card"><div class="m-date" aria-hidden="true"><b>' + (+a.slice(8)) + '</b><span>' + new Date(a + 'T12:00:00').toLocaleDateString('fr-FR', { month: 'short' }) + '</span></div>' +
+          '<div class="m-body"><h3>' + esc(m.titre) + '</h3><p class="m-when">' + dates(m) + '</p><p>' + esc(ou(m)) + '</p><p class="m-org">' + esc(m.club) + '</p>' +
+          '<p>' + (!m.inscriptible ? 'Inscriptions closes' : n ? pl(n, 'place') + (n > 1 ? ' libres' : ' libre') : 'Complet') + (m.limite && m.inscriptible ? ' · jusqu’au ' + le(m.limite, true) : '') + '</p>' +
+          '<p class="m-acts"><a class="cal-b" href="inscription.html?m=' + m.id + '">' + (m.inscriptible && n ? 'Voir et s’inscrire' : 'Voir le match') + '<span class="insc-cache"> : ' + esc(m.titre) + '</span></a></p></div></article>';
+      }).join('') || '<p>Aucun match n’est ouvert ici pour le moment. Voyez aussi le <a href="calendrier.html">calendrier</a>.</p>';
+    }).catch(indispo);
+  }
+
+  /* ---- fiche et inscription ---- */
+  function fiche() {
+    var id = (/[?&]m=([0-9a-f-]{36})/.exec(location.search) || [])[1], garde = null, C = [];
+    if (!id) { zone.innerHTML = '<p>Choisissez d’abord un match dans la <a href="inscriptions.html">liste des matchs</a>.</p>'; return; }
+    function dessiner(m) {
+      if (!m) { zone.innerHTML = '<p>Ce match n’existe pas ou n’est plus en ligne. <a href="inscriptions.html">Voir les matchs</a></p>'; return; }
+      document.title = m.titre + ' – Inscription – Prov – MonTirSportif';
+      $('insc-titre').textContent = m.titre;
+      $('insc-lead').textContent = dates(m) + ', ' + ou(m) + '.';
+      var g = garde || {}, dispo = m.inscriptible && m.series.some(function (s) { return !s.passee && restantes(s); });
+      function opt(l, v) { return (l.length > 1 ? '<option value="">Choisir</option>' : '') + l.map(function (x) { return '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
+      zone.innerHTML = '<section><h2>Le match</h2><div class="card"><p><b>Organisateur :</b> ' + esc(m.club) + '</p><p><b>Lieu :</b> ' + esc(ou(m)) + '</p><p><b>Épreuves :</b> ' + m.epreuves.map(esc).join(', ') +
+        '</p><p><b>Catégories :</b> ' + m.categories.map(esc).join(', ') + '</p>' + (m.limite ? '<p><b>Inscriptions jusqu’au :</b> ' + le(m.limite) + '</p>' : '') +
+        (m.infos ? '<p class="insc-infos">' + esc(m.infos) + '</p>' : '') + '<p><b>Contact :</b> ' + esc(m.contact) + '</p></div></section>' +
+        '<form class="annonce" id="insc-form" data-mts-prive><section><h2>Choisir une série</h2><p>Les heures sont celles du début et de la fin du tir.</p>' +
+        parJour(m.series, function (s) {
+          var r = restantes(s), non = !m.inscriptible || s.passee || !r;
+          return '<label class="insc-serie' + (non ? ' non' : '') + '"><input type="radio" name="serie" value="' + s.id + '" required' + (non ? ' disabled' : '') + '><span><b>' + h(s.debut) + ' – ' + h(s.fin) + '</b><small>' +
+            (s.passee ? 'Passée' : r ? pl(r, 'place') + (r > 1 ? ' libres' : ' libre') + ' sur ' + s.places : 'Complet') + '</small></span></label>';
+        }) + '</section>' + (!dispo ? '<p class="card">' + (m.inscriptible ? 'Toutes les séries sont complètes.' : 'Les inscriptions à ce match sont closes.') + ' Pour toute question, contactez l’organisateur.</p></form>' :
+        '<section><h2>Vos informations</h2><div class="insc-champs"><div class="row2">' + champ('nom', 'Nom' + OBL, 'required maxlength="80" autocomplete="family-name"', g.nom) + champ('prenom', 'Prénom' + OBL, 'required maxlength="80" autocomplete="given-name"', g.prenom) + '</div>' +
+        champ('licence', 'Numéro de licence' + OBL, 'required minlength="5" maxlength="16" inputmode="numeric" autocomplete="off"', g.licence) +
+        champ('club', 'Club' + OBL, 'required minlength="2" maxlength="120" list="insc-clubs" autocomplete="off"', g.club, 'Tapez quelques lettres, ou écrivez le nom de votre club s’il n’est pas proposé.') + datalist(C) +
+        '<div class="row2"><label for="f-categorie">Catégorie' + OBL + '<select id="f-categorie" name="categorie" required>' + opt(m.categories, g.categorie) + '</select></label>' +
+        '<label for="f-epreuve">Épreuve' + OBL + '<select id="f-epreuve" name="epreuve" required>' + opt(m.epreuves, g.epreuve) + '</select></label></div>' +
+        '<div class="row2">' + champ('email', 'E-mail' + OBL, 'type="email" required maxlength="160" autocomplete="email"', g.email) + champ('telephone', 'Téléphone (facultatif)', 'type="tel" maxlength="30" autocomplete="tel"', g.telephone) + '</div>' +
+        '<label class="ck"><input type="checkbox" name="accord" value="1" required><span>J’accepte que ces informations soient enregistrées pour organiser ce match. Pour un mineur, je suis son responsable légal ou j’ai son accord.</span></label>' +
+        '<p class="insc-rgpd">Seul l’organisateur voit vos informations. Elles sont effacées au plus tard un an après le match. Vous pouvez vous désinscrire à tout moment avec votre lien personnel. <a href="inscriptions.html#donnees">Vos données</a></p>' +
+        '<p><button type="submit" class="dop-btn">Valider mon inscription</button></p></div></section></form>');
+      var f = $('insc-form');
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var p = valeurs(f), s = m.series.filter(function (x) { return x.id === coches(f, 'serie')[0]; })[0];
+        p.serie = s && s.id; p.accord = 'true';
+        occuper(f.querySelector('[type=submit]'), function () {
+          return rpc('insc_inscrire', { p: p }).then(function (r) {
+            garde = p; confirmer(m, s, p, r.jeton);
+          });
+        });
+      });
+    }
+    function confirmer(m, s, p, jeton) {
+      message('Inscription enregistrée : ' + p.prenom + ' ' + p.nom + ', ' + le(s.jour) + ' à ' + h(s.debut) + ', ' + p.epreuve + '.', true);
+      zone.innerHTML = '<section><h2>C’est fait</h2><p id="insc-mail" aria-live="polite">Envoi de l’e-mail de confirmation…</p>' +
+        blocLien('Votre lien de désinscription', 'Gardez ce lien : il sert à revoir votre inscription ou à vous désinscrire.', adresse('inscription-annuler.html#k=' + jeton)) +
+        '<p class="m-acts"><button type="button" class="ics" id="insc-encore">Faire une autre inscription</button></p></section>';
+      courriel('inscription', jeton).then(function (ok) {
+        $('insc-mail') && ($('insc-mail').textContent = ok ? 'Un e-mail de confirmation part à ' + p.email + '. Regardez aussi dans les courriers indésirables.' : 'L’e-mail de confirmation n’a pas pu partir, mais votre inscription est bien enregistrée. Copiez le lien ci-dessous.');
+      });
+      $('insc-encore').addEventListener('click', function () { message(''); charger(); });
+    }
+    function charger() { return rpc('insc_fiche', { p_id: id }).then(dessiner).catch(indispo); }
+    clubs().then(function (l) { C = l; charger(); });
+  }
+
+  /* ---- formulaire d'un match : création et modification ---- */
+  function deux(n) { return (n < 10 ? '0' : '') + n; }
+  function minutes(t) { return +t.slice(0, 2) * 60 + +t.slice(3); }
+  function heure(n) { return deux(Math.floor(n / 60)) + ':' + deux(n % 60); }
+  function formulaire(m, bouton, envoyer) {
+    return Promise.all([window.mtsRef(), clubs()]).then(function (r) {
+      var R = r[0], neuf = !m; m = m || { epreuves: [], series: [] };
+      var E = R.discOrdre.map(R.discLib), K = R.catOrdre.map(function (c) { return R.cat[c]; });
+      var autres = m.epreuves.filter(function (x) { return E.indexOf(x) < 0; });
+      var plus = (m.categories || []).filter(function (x) { return K.indexOf(x) < 0; });
+      function cases(n, l, choisis) { return '<div class="ck-grid">' + l.map(function (x) { return '<label class="ck"><input type="checkbox" name="' + n + '" value="' + esc(x) + '"' + (choisis.indexOf(x) >= 0 ? ' checked' : '') + '><span>' + esc(x) + '</span></label>'; }).join('') + '</div>'; }
+      function ligne(s) {
+        return '<fieldset class="insc-ligne" data-id="' + esc(s.id || '') + '"><legend>Série</legend><div class="insc-l4"><label>Date<input type="date" class="s-jour" required value="' + esc(s.jour) + '"></label><label>Début du tir<input type="time" class="s-debut" required value="' + esc(s.debut) +
+          '"></label><label>Fin du tir<input type="time" class="s-fin" required value="' + esc(s.fin) + '"></label><label>Places<input type="number" class="s-places" required min="' + Math.max(1, s.prises || 0) + '" max="200" inputmode="numeric" value="' + esc(s.places) + '"></label></div>' +
+          (s.prises ? '<small>' + pl(s.prises, 'inscrit') + ' : cette série ne peut pas être supprimée.</small>' : '<button type="button" class="ics s-moins">Supprimer cette série</button>') + '</fieldset>';
+      }
+      var f = document.createElement('form'); f.className = 'annonce insc-champs'; f.setAttribute('data-mts-prive', '');
+      f.innerHTML = '<h3>Le match</h3>' + champ('titre', 'Nom du match' + OBL, 'required minlength="3" maxlength="120" autocomplete="off"', m.titre) +
+        champ('club', 'Club organisateur' + OBL, 'required minlength="2" maxlength="120" list="insc-clubs" autocomplete="off"', m.club, 'Tapez quelques lettres, ou écrivez le nom du club s’il n’est pas proposé.') + datalist(r[1]) +
+        '<div class="row2">' + champ('lieu', 'Stand et adresse', 'maxlength="200" autocomplete="off"', m.lieu) + champ('ville', 'Ville' + OBL, 'required minlength="2" maxlength="80" autocomplete="off"', m.ville) + '</div>' +
+        '<fieldset><legend>Épreuves' + OBL + '</legend>' + cases('epreuves', E, m.epreuves) + champ('autres', 'Autres épreuves', 'maxlength="600" autocomplete="off"', autres.join(', '), 'Séparez-les par une virgule. Exemple : Pistolet 25 m (252), Pistolet standard 25 m (253)') + '</fieldset>' +
+        '<fieldset><legend>Catégories admises' + OBL + '</legend>' + cases('categories', K.concat(plus), neuf ? K : m.categories) + '</fieldset>' +
+        '<h3>Les séries</h3><div class="s-liste">' + (m.series.length ? m.series : [{ jour: '', debut: '09:00', fin: '10:15', places: 10 }]).map(ligne).join('') + '</div>' +
+        '<p><button type="button" class="ics s-plus">Ajouter une série</button> <small>Elle reprend la précédente, à la suite, avec 15 minutes de pause.</small></p>' +
+        '<h3>Les renseignements</h3>' + champ('limite', 'Dernier jour pour s’inscrire', 'type="date"', m.limite) +
+        '<label for="f-infos">Informations pratiques<textarea id="f-infos" name="infos" rows="5" maxlength="2000" aria-describedby="a-infos">' + esc(m.infos) + '</textarea><small id="a-infos">Droits d’inscription, règlement sur place, cibles, récompenses, repas…</small></label>' +
+        champ('contact', 'Contact affiché aux tireurs' + OBL, 'required minlength="5" maxlength="160" autocomplete="off"', m.contact, 'Un e-mail ou un téléphone, visible par tous sur la page du match.') +
+        (neuf ? champ('email', 'Votre e-mail d’organisateur' + OBL, 'type="email" required maxlength="160" autocomplete="email"', '', 'Il n’est pas affiché. Il sert à vous envoyer le lien de gestion.') +
+          '<label class="ck"><input type="checkbox" name="engage" required><span>J’organise ce match avec l’accord du club. J’utiliserai les informations des tireurs seulement pour ce match.</span></label>' : '') +
+        '<p><button type="submit" class="dop-btn">' + bouton + '</button></p>';
+      var L = f.querySelector('.s-liste');
+      function lire(x) { return { id: x.getAttribute('data-id'), jour: x.querySelector('.s-jour').value, debut: x.querySelector('.s-debut').value, fin: x.querySelector('.s-fin').value, places: x.querySelector('.s-places').value }; }
+      function numeros() { [].forEach.call(L.children, function (x, i) { x.querySelector('legend').textContent = 'Série ' + (i + 1); }); }
+      numeros();
+      f.addEventListener('click', function (e) {
+        if (e.target.closest('.s-plus')) {
+          var d = L.lastElementChild ? lire(L.lastElementChild) : { jour: '', debut: '09:00', fin: '10:15', places: 10 }; d.id = '';
+          if (L.lastElementChild && d.debut && d.fin) { var a = minutes(d.fin) + 15, b = a + minutes(d.fin) - minutes(d.debut); if (b > a && b < 1440) { d.debut = heure(a); d.fin = heure(b); } }
+          L.insertAdjacentHTML('beforeend', ligne(d)); numeros(); L.lastElementChild.querySelector('input').focus();
+        }
+        var x = e.target.closest('.s-moins'); if (x) { x.closest('fieldset').remove(); numeros(); f.querySelector('.s-plus').focus(); }
+      });
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var p = valeurs(f);
+        /* virgules entre parenthèses gardées dans le nom de l'épreuve */
+        p.epreuves = coches(f, 'epreuves').concat((p.autres || '').split(/,(?![^(]*\))/).map(function (x) { return x.trim(); }).filter(Boolean)); delete p.autres;
+        p.categories = coches(f, 'categories'); p.series = [].map.call(L.children, lire);
+        occuper(f.querySelector('[type=submit]'), function () { return envoyer(p); });
+      });
+      return f;
+    });
+  }
+
+  function creer() {
+    formulaire(null, 'Créer le match', function (p) {
+      return rpc('insc_creer', { p: p }).then(function (r) {
+        message('Le match « ' + p.titre + ' » est créé. Les inscriptions sont ouvertes.', true);
+        zone.innerHTML = '<p id="insc-mail" aria-live="polite">Envoi de l’e-mail avec vos liens…</p>' +
+          blocLien('Votre lien de gestion, à garder secret', 'Il sert à voir les inscrits et à modifier le match. Toute personne qui a ce lien peut faire de même. Sans lui, le match ne peut plus être géré.', adresse('inscription-gerer.html#k=' + r.jeton)) +
+          blocLien('Le lien à donner aux tireurs', 'Mettez-le sur votre affiche, votre site ou vos réseaux.', adresse('inscription.html?m=' + r.id));
+        courriel('competition', r.jeton).then(function (ok) {
+          $('insc-mail').textContent = ok ? 'Un e-mail avec ces deux liens part à ' + p.email + '.' : 'L’e-mail n’a pas pu partir, mais le match est bien créé. Copiez votre lien de gestion maintenant.';
+        });
+      });
+    }).then(function (f) { zone.innerHTML = ''; zone.appendChild(f); }).catch(indispo);
+  }
+
+  /* ---- gestion par l'organisateur ---- */
+  function gerer() {
+    var k = secret();
+    if (!k) { zone.innerHTML = '<p>Ouvrez cette page avec votre lien de gestion, reçu à la création du match.</p>'; return; }
+    function charger() {
+      return rpc('insc_gerer', { p_jeton: k }).then(function (m) {
+        if (!m) { zone.innerHTML = '<p>Ce lien de gestion est inconnu, ou le match a été supprimé.</p>'; return; }
+        $('insc-titre').textContent = m.titre;
+        var N = m.inscrits.length, P = m.series.reduce(function (t, s) { return t + s.places; }, 0);
+        zone.innerHTML = '<section><h2>Le point sur le match</h2><p>' + (m.masquee ? '<b>Ce match a été retiré du site par MonTirSportif.</b> ' : '') + 'Inscriptions ' + (m.inscriptible ? 'ouvertes' : 'fermées') + '. ' + pl(N, 'inscrit') + ' pour ' + pl(P, 'place') + '.</p>' +
+          '<p class="m-acts"><button type="button" class="ics" id="g-ouvrir">' + (m.ouverte ? 'Fermer les inscriptions' : 'Rouvrir les inscriptions') + '</button> <a href="inscription.html?m=' + m.id + '">Voir la page du match, ou inscrire un tireur</a></p>' +
+          blocLien('Le lien à donner aux tireurs', 'Mettez-le sur votre affiche, votre site ou vos réseaux.', adresse('inscription.html?m=' + m.id)) + '</section>' +
+          '<section data-mts-prive><h2>Les inscrits</h2>' + m.series.map(function (s) {
+            var l = m.inscrits.filter(function (i) { return i.serie === s.id; });
+            return '<h3>' + le(s.jour) + ', ' + h(s.debut) + ' – ' + h(s.fin) + ' (' + l.length + ' sur ' + s.places + ')</h3>' + (l.length ? '<div class="insc-tab" tabindex="0" role="region" aria-label="Inscrits, ' + le(s.jour) + ' à ' + h(s.debut) + '"><table><thead><tr><th>Tireur</th><th>Licence</th><th>Club</th><th>Catégorie</th><th>Épreuve</th><th>Contact</th><th class="np">Action</th></tr></thead><tbody>' +
+              l.map(function (i) { return '<tr><td><b>' + esc(i.nom) + '</b> ' + esc(i.prenom) + '</td><td>' + esc(i.licence) + '</td><td>' + esc(i.club) + '</td><td>' + esc(i.categorie) + '</td><td>' + esc(i.epreuve) + '</td><td><a href="mailto:' + esc(encodeURIComponent(i.email).replace('%40', '@')) + '">' + esc(i.email) + '</a>' + (i.telephone ? '<br>' + esc(i.telephone) : '') +
+                '</td><td class="np"><button type="button" class="ics" data-retirer="' + i.id + '" aria-label="Retirer ' + esc(i.prenom + ' ' + i.nom) + '">Retirer</button></td></tr>'; }).join('') + '</tbody></table></div>' : '<p>Aucun inscrit.</p>');
+          }).join('') + '</section><section><h2>Modifier le match</h2><p>Les tireurs déjà inscrits ne sont pas prévenus. Écrivez-leur si une date ou une heure change.</p><div id="g-form"></div></section>' +
+          '<section><h2>Supprimer le match</h2><p>Le match et toutes ses inscriptions sont effacés tout de suite, sans retour possible.</p><p class="m-acts"><button type="button" class="ics" id="g-suppr">Supprimer le match</button></p></section>';
+        formulaire(m, 'Enregistrer les modifications', function (p) {
+          return rpc('insc_modifier', { p_jeton: k, p: p }).then(charger).then(function () { message('Modifications enregistrées.', true); });
+        }).then(function (f) { $('g-form').appendChild(f); });
+        $('g-ouvrir').addEventListener('click', function () { var b = this; occuper(b, function () { return rpc('insc_ouvrir', { p_jeton: k, p_ouverte: !m.ouverte }).then(charger).then(function () { message(m.ouverte ? 'Inscriptions fermées.' : 'Inscriptions rouvertes.', true); }); }); });
+        deuxFois($('g-suppr'), 'Confirmer la suppression', function () {
+          return rpc('insc_supprimer', { p_jeton: k }).then(function () { try { sessionStorage.removeItem('insc-' + page); } catch (e) {} zone.innerHTML = '<p><a href="inscriptions.html">Voir les matchs</a></p>'; message('Le match et ses inscriptions sont supprimés.', true); });
+        });
+        [].forEach.call(zone.querySelectorAll('[data-retirer]'), function (b) {
+          deuxFois(b, 'Confirmer', function () { return rpc('insc_retirer', { p_jeton: k, p_inscription: b.getAttribute('data-retirer') }).then(charger).then(function () { message('Tireur retiré. Pensez à le prévenir.', true); }); });
+        });
+      });
+    }
+    charger().catch(indispo);
+  }
+  /* action sans retour : un premier appui demande confirmation, le second agit */
+  function deuxFois(b, texte, f) {
+    var t0 = b.textContent, t;
+    b.addEventListener('click', function () {
+      if (!b.classList.contains('sur')) { b.classList.add('sur'); b.textContent = texte; b.removeAttribute('aria-label'); t = setTimeout(function () { b.classList.remove('sur'); b.textContent = t0; }, 6000); return; }
+      clearTimeout(t); occuper(b, f);
+    });
+  }
+
+  /* ---- désinscription ---- */
+  function annuler() {
+    var k = secret();
+    if (!k) { zone.innerHTML = '<p>Ouvrez cette page avec le lien personnel reçu à votre inscription.</p>'; return; }
+    rpc('insc_mon_inscription', { p_jeton: k }).then(function (i) {
+      if (!i) { zone.innerHTML = '<p>Cette inscription n’existe plus. <a href="inscriptions.html">Voir les matchs</a></p>'; return; }
+      zone.innerHTML = '<div class="card" data-mts-prive><h2>' + esc(i.titre) + '</h2><p><b>' + esc(i.prenom + ' ' + i.nom) + '</b></p><p>' + le(i.jour) + ', ' + h(i.debut) + ' – ' + h(i.fin) + '</p><p>' + esc(i.epreuve) + ', ' + esc(i.categorie) + '</p><p>' + esc(ou(i)) +
+        '</p><p>Contact de l’organisateur : ' + esc(i.contact) + '</p></div><p>Pour changer de série, désinscrivez-vous puis refaites une inscription. <a href="inscription.html?m=' + i.match + '">Voir le match</a></p><p class="m-acts"><button type="button" class="ics" id="a-non">Me désinscrire</button></p>';
+      deuxFois($('a-non'), 'Confirmer la désinscription', function () {
+        return rpc('insc_annuler', { p_jeton: k }).then(function () { try { sessionStorage.removeItem('insc-' + page); } catch (e) {} zone.innerHTML = '<p>Votre place est libérée et vos informations sont effacées. <a href="inscriptions.html">Voir les matchs</a></p>'; message('Vous êtes désinscrit.', true); });
+      });
+    }).catch(indispo);
+  }
+
+  ({ 'inscriptions': liste, 'inscription': fiche, 'inscription-creer': creer, 'inscription-gerer': gerer, 'inscription-annuler': annuler })[page]();
+})();

@@ -1,0 +1,38 @@
+/* MonTirSportif – site Prov : inscriptions aux matchs (en complément de site.css et prov.css) */
+.insc-msg{padding:.9rem 1rem;border-radius:12px;border:2px solid;font-weight:700;margin:1rem 0}
+.insc-msg.ok{background:#e3f3e6;color:#17501f;border-color:#21672f}.insc-msg.ko{background:#fff4d6;color:#5c3d00;border-color:#a86f00}
+.insc-cache{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#insc .match{display:flex;gap:.9rem;align-items:flex-start;margin:0 0 .8rem}#insc .match .m-date{background:#c8102e}
+#insc .m-acts a,#insc button.ics{display:inline-flex;align-items:center;min-height:44px;padding:.3rem 1rem;border:2px solid var(--mts-acc,#c8102e);border-radius:99px;background:transparent;color:var(--mts-acc-texte,#c8102e);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+#insc .m-acts a.cal-b,#insc button.ics.sur{background:#c8102e;border-color:#c8102e;color:#fff}
+#insc button:disabled{opacity:.55;cursor:wait}
+#insc form.annonce{display:grid;gap:1rem;max-width:48rem}.insc-champs{display:grid;gap:1rem}
+#insc .annonce label{font-size:1rem}#insc .annonce small,.insc-serie small{font-weight:400;font-size:.89rem}
+.annonce .obl{font-weight:400;font-size:.89rem}
+#insc .annonce label>input:not([type=checkbox]):not([type=radio]),#insc .annonce select,#insc .annonce textarea,.insc-lien input{box-sizing:border-box;width:100%;min-height:44px;font:inherit;font-size:1rem;padding:.45rem .65rem;border:1px solid #7b8794;border-radius:10px;background:var(--card,#fff);color:var(--txt,#1b2430)}
+#insc .annonce label.ck{display:flex;flex-direction:row;gap:.6rem;align-items:center;min-height:44px;font-weight:400}
+#insc input[type=checkbox],#insc input[type=radio]{flex:none;width:1.35rem;height:1.35rem;accent-color:#c8102e}
+#insc .annonce .dop-btn{min-height:48px;font-size:1.05rem;background:#c8102e;color:#fff}
+#insc .annonce legend{font-size:1rem}
+#insc :focus-visible{outline:3px solid var(--mts-acc,#c8102e);outline-offset:2px}
+.insc-series{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.6rem}
+#insc .annonce .insc-serie{display:flex;flex-direction:row;align-items:center;gap:.7rem;padding:.7rem .9rem;border:2px solid var(--line,#d5dbe3);border-radius:12px;background:var(--card,#fff);cursor:pointer}
+.insc-serie b,.insc-serie small{display:block}
+#insc .annonce .insc-serie:has(input:checked){border-color:#c8102e;background:#ffe36e;color:#1b2430}
+#insc .annonce .insc-serie.non{cursor:not-allowed;border-style:dashed}
+.insc-l4{display:grid;grid-template-columns:1.3fr 1fr 1fr .8fr;gap:.7rem;margin-bottom:.6rem}.insc-l4 label{min-width:0}
+.s-liste{display:grid;gap:.8rem}.insc-infos{white-space:pre-line}.insc-rgpd{font-size:.95rem}
+.insc-lien{margin:0 0 .9rem}.insc-lien h3{margin-top:0}
+.insc-tab{overflow-x:auto;margin:0 0 1.2rem}.insc-tab table{border-collapse:collapse;width:100%;font-size:.95rem}
+.insc-tab th,.insc-tab td{text-align:left;vertical-align:top;padding:.55rem .6rem;border-bottom:1px solid var(--line,#d5dbe3)}
+@media(max-width:600px){.insc-l4{grid-template-columns:1fr 1fr}}
+@media print{.np,.m-acts,.insc-lien,#g-form,#insc section:has(#g-form),#insc section:has(#g-suppr){display:none!important}.insc-tab{overflow:visible}}
+/* une seule colonne alignée sur le titre ; pas de case barrée ; « obligatoire » à côté du libellé */
+#insc section{max-width:none;margin:0 0 2rem;padding:0;border:0}
+#insc form.annonce section{margin:0 0 1rem}
+#insc .annonce label:not(.ck):not(.insc-serie){display:block}
+#insc .annonce label>input:not([type=checkbox]):not([type=radio]),#insc .annonce select,#insc .annonce textarea{display:block;margin:.3rem 0;font-weight:400}
+#insc .row2,.insc-l4{align-items:end}#insc .row2 label{align-self:end}
+#insc .annonce label.ck,#insc .annonce label.ck *{text-decoration:none!important;border:0;color:var(--txt,#1b2430)}
+#insc .annonce .insc-serie:has(input:checked) *{color:#1b2430}
+.nextnav,.mts-pn{display:none!important}
