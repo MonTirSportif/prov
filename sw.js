@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-25-jaune';
+var VERSION = 'mts-prov-2026-12-25-sombre';
 var PRECACHE = [
   "./",
   "index.html",
@@ -45,7 +45,7 @@ var PRECACHE = [
   "js/plan.js?v=20261223harmo",
   "img/matchs-en-provence-logo.png",
   "css/site.css?v=20261221menu",
-  "css/prov.css?v=20261225jaune",
+  "css/prov.css?v=20261225sombre",
   "fonts/barlow-condensed-latin-600-normal.woff2",
   "fonts/barlow-condensed-latin-700-normal.woff2",
   "fonts/inter-latin-400-normal.woff2",

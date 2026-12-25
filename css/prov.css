@@ -87,8 +87,8 @@ h2 .prov-badge{font-family:Inter,system-ui,sans-serif;font-size:.85rem;line-heig
 
 /* ===== Harmonisation de toutes les pages (menu, tête de page, sommaire, boutons) ===== */
 /* couleurs du blason : rouge et jaune, jamais de lavande (remplace la couleur « prov » de la feuille commune) */
-html:root[data-mts-site="prov"]{--mts-acc:#c8102e;--mts-lien:#c8102e;--mts-sombre:#ff8a94;--mts-acc-texte:#c8102e;--acc:#c8102e}
-@media (prefers-color-scheme:dark){html:root[data-mts-site="prov"]{--mts-acc:#ff8a94;--mts-lien:#ff8a94;--mts-acc-texte:#ff8a94}}
+html:root[data-mts-site="prov"]{--mts-acc:#c8102e;--mts-lien:#c8102e;--mts-sombre:#ffe36e;--mts-acc-texte:#c8102e;--acc:#c8102e}
+@media (prefers-color-scheme:dark){html:root[data-mts-site="prov"]{--mts-acc:#ffe36e;--mts-lien:#ffe36e;--mts-acc-texte:#ffe36e}}
 html[data-mts-site="prov"] header #nav a.on,html[data-mts-site="prov"] header #nav .nav-dd-btn.on{background:#c8102e!important;color:#fff!important}
 /* tête de page : même marge, même titre partout */
 .hero:has(>div:only-child){grid-template-columns:minmax(0,1fr)}
@@ -115,7 +115,7 @@ main .apt-hero h1{font-size:clamp(1.7rem,4vw,2.5rem)}
 .actions .lis-btn[aria-pressed="true"]{background:#c8102e;border-color:#c8102e;color:#fff}
 .actions .ico,.fin-tools .ico,.pdf-btn .ico,.apt-btn-sec .ico,.pod-btn .ico,.m-acts .ics .ico{width:1.15rem;height:1.15rem;margin:0;flex:none;fill:none;stroke:#c8102e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .actions .lis-btn:not([aria-pressed="true"]) svg{stroke:#c8102e;width:1.15rem;height:1.15rem}
-@media (prefers-color-scheme:dark){.actions .ico,.fin-tools .ico,.pdf-btn .ico,.apt-btn-sec .ico,.pod-btn .ico,.m-acts .ics .ico,.actions .lis-btn:not([aria-pressed="true"]) svg{stroke:#ff8a94}}
+@media (prefers-color-scheme:dark){.actions .ico,.fin-tools .ico,.pdf-btn .ico,.apt-btn-sec .ico,.pod-btn .ico,.m-acts .ics .ico,.actions .lis-btn:not([aria-pressed="true"]) svg{stroke:#ffe36e}}
 .share-menu{z-index:60}
 @media(max-width:700px){.actions{position:relative}.actions .share-wrap{position:static}.actions .share-menu{left:0;right:0;top:100%}}
 /* « Voir aussi » : les pages voisines, toujours au-dessus du sommaire */
