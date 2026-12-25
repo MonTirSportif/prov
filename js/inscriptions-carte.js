@@ -23,7 +23,7 @@ window.mtsCarteMatchs = function (matchs, outils) {
     P.forEach(function (m) { var k = m.lat.toFixed(3) + ',' + m.lon.toFixed(3); if (!G[k]) { G[k] = []; ordre.push(k); } G[k].push(m); });
     ordre.forEach(function (k) {
       var g = G[k], n = g.length, nom = n > 1 ? n + ' matchs à ' + g[0].ville : g[0].titre + ', ' + g[0].ville;
-      L.marker([g[0].lat, g[0].lon], { title: nom, alt: nom, icon: L.divIcon({ className: 'insc-pin', html: '<span aria-hidden="true">' + (n > 1 ? n : '●') + '</span>', iconSize: [44, 44], iconAnchor: [22, 44], popupAnchor: [0, -42] }) })
+      L.marker([g[0].lat, g[0].lon], { title: nom, alt: nom, icon: L.divIcon({ className: 'insc-pin', html: '<span aria-hidden="true"><b>' + (n > 1 ? n : '●') + '</b></span>', iconSize: [44, 44], iconAnchor: [22, 44], popupAnchor: [0, -42] }) })
         .bindPopup(g.map(function (m) {
           return '<p><b>' + esc(m.titre) + '</b><br>' + outils.dates(m) + '<br>' + esc(outils.ou(m)) + '<br>' + outils.places(m) + '<br><a href="inscription.html?m=' + m.id + '">Voir le match<span class="insc-cache"> : ' + esc(m.titre) + '</span></a></p>';
         }).join(''), { maxWidth: 260, maxHeight: 170, closeButton: true, autoPanPadding: [12, 12] }).addTo(c);
