@@ -130,10 +130,20 @@
       '<label for="f-ville">Ville' + OBL + '<span class="v-zone"></span></label></div><p class="v-msg" id="v-msg" aria-live="polite"></p>' +
       (hors ? '<label class="ck"><input type="checkbox" name="etranger" value="1"' + (v.etranger ? ' checked' : '') + '><span>J’habite hors de France</span></label>' : '');
   }
+  var CENTRES = {};
+  /* position du match pour la carte : l'adresse du stand si elle est reconnue avec certitude, sinon le centre de la commune */
+  function position(p) {
+    var c = CENTRES[p.code_postal + '|' + p.ville], centre = c ? { lon: c[0], lat: c[1] } : null;
+    if (!(p.lieu || '').trim()) return Promise.resolve(centre);
+    var fin = new Promise(function (ok) { setTimeout(function () { ok(centre); }, 3000); });
+    return Promise.race([fin, fetch('https://data.geopf.fr/geocodage/search?limit=1&postcode=' + encodeURIComponent(p.code_postal) + '&q=' + encodeURIComponent((p.lieu + ' ' + p.ville).slice(0, 200))).then(function (x) { if (!x.ok) throw new Error(x.status); return x.json(); })
+      .then(function (d) { var f = d.features && d.features[0]; return f && f.properties.score >= .6 && /^(housenumber|street|locality)$/.test(f.properties.type) ? { lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] } : centre; })
+      .catch(function () { return centre; })]);
+  }
   function communes(code) {
-    if (code === '98000') return Promise.resolve(['Monaco']);
-    return fetch('https://geo.api.gouv.fr/communes?codePostal=' + code + '&fields=nom&format=json').then(function (x) { if (!x.ok) throw new Error(x.status); return x.json(); })
-      .then(function (l) { return l.map(function (c) { return c.nom; }).sort(function (a, b) { return a.localeCompare(b, 'fr'); }); });
+    if (code === '98000') { CENTRES['98000|Monaco'] = [7.4246, 43.7384]; return Promise.resolve(['Monaco']); }
+    return fetch('https://geo.api.gouv.fr/communes?codePostal=' + code + '&fields=nom,centre&format=json').then(function (x) { if (!x.ok) throw new Error(x.status); return x.json(); })
+      .then(function (l) { return l.map(function (c) { if (c.centre) CENTRES[code + '|' + c.nom] = c.centre.coordinates; return c.nom; }).sort(function (a, b) { return a.localeCompare(b, 'fr'); }); });
   }
   function brancherVille(f, v) {
     var cp = f.elements.code_postal, hors = f.elements.etranger, z = f.querySelector('.v-zone'), m = f.querySelector('.v-msg'), tour = 0;
@@ -165,6 +175,8 @@
   /* ---- liste ---- */
   function liste() {
     rpc('insc_liste').then(function (l) {
+      function places(m) { var n = m.series.reduce(function (t, s) { return t + (s.passee ? 0 : restantes(s)); }, 0); return !m.inscriptible ? 'Inscriptions closes' : n ? pl(n, 'place') + (n > 1 ? ' libres' : ' libre') : 'Complet'; }
+      if (window.mtsCarteMatchs) window.mtsCarteMatchs(l, { esc: esc, dates: dates, ou: ou, places: places });
       zone.innerHTML = l.map(function (m) {
         var n = m.series.reduce(function (t, s) { return t + (s.passee ? 0 : restantes(s)); }, 0), a = m.series[0].jour;
         return '<article class="match card"><div class="m-date" aria-hidden="true"><b>' + (+a.slice(8)) + '</b><span>' + new Date(a + 'T12:00:00').toLocaleDateString('fr-FR', { month: 'short' }) + '</span></div>' +
@@ -373,7 +385,10 @@
         p.categories = coches(f, 'categories'); p.series = [].map.call(L.children, lire);
         p.site = p.site.trim(); if (p.site && !/^https?:\/\//i.test(p.site)) p.site = 'https://' + p.site;
         occuper(f.querySelector('[type=submit]'), function () {
-          return pret.then(function (b) { var n = f.querySelector('#aff-non'); return envoyer(p, { fichier: b, retirer: !!(n && n.checked) }); });
+          return position(p).then(function (o) {
+            if (!o && !neuf && m.code_postal === p.code_postal && m.ville === p.ville && typeof m.lat === 'number') o = m;
+            if (o) { p.lat = o.lat; p.lon = o.lon; } return pret;
+          }).then(function (b) { var n = f.querySelector('#aff-non'); return envoyer(p, { fichier: b, retirer: !!(n && n.checked) }); });
         });
       });
       return f;

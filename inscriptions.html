@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="css/site.css?v=20261221menu">
 <link rel="stylesheet" href="css/prov.css?v=20261225sombre">
 <link rel="stylesheet" href="https://pistol.montirsportif.com/css/mts-commun.css">
-<link rel="stylesheet" href="css/inscriptions.css?v=20261225aff">
+<link rel="stylesheet" href="css/inscriptions.css?v=20261225carte">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 </head>
@@ -49,10 +49,14 @@
 <p class="voir"><b>Voir aussi</b> <a href="calendrier.html">Calendrier</a></p>
 </div></div>
 <section id="matchs" class="first"><h2>Matchs ouverts à l’inscription</h2>
+<div id="carte" hidden><h3>La carte des matchs</h3><p>Touchez un repère pour voir le match. Il est placé à l’adresse du stand quand elle est connue, sinon au centre de la ville.</p>
+<div id="insc-carte" role="region" aria-label="Carte des lieux des matchs"></div>
+<p class="carte-bas"><button type="button" id="carte-tout">Voir tous les matchs</button> <span id="carte-sans"></span></p>
+<h3>La liste des matchs</h3></div>
 <div id="insc-msg" class="insc-msg" role="status" hidden></div>
 <div id="insc"><p>Chargement…</p></div><noscript><p>Cette page a besoin de JavaScript.</p></noscript></section>
 <section id="organiser"><h2>Vous organisez un match ?</h2><p>Créez-le en quelques minutes, sans compte. Vous recevez un lien secret pour voir les inscrits et modifier le match.</p><p><a class="dop-btn" href="inscription-creer.html">Créer un match</a></p></section>
-<section id="donnees"><h2>Vos données</h2><p>Les informations demandées servent seulement à organiser le match choisi : nom, prénom, licence, club, code postal, ville, catégorie, épreuve, e-mail et, si vous le voulez, téléphone.</p><p>Le code postal seul est envoyé au service public geo.api.gouv.fr pour trouver la ville.</p><p>L’organisateur du match les voit. MonTirSportif, qui gère l’outil, y a accès pour la maintenance. Elles ne sont ni publiées ni vendues. La base est hébergée à Paris (service Supabase). Les e-mails passent par le service français Brevo.</p><p>Si vous cochez la case du compte MonTirSportif, votre e-mail sert aussi à créer ce compte, commun à tous nos sites. Il est facultatif et séparé de l’inscription : il reste après le match, jusqu’à ce que vous le supprimiez.</p><p>Vous pouvez effacer votre inscription vous-même avec votre lien de désinscription. Sinon, elles sont effacées automatiquement un an après le match. Pour les consulter, les corriger ou les faire effacer, écrivez à l’organisateur ou à <a href="mailto:contact@MonTirSportif.fr">contact@MonTirSportif.fr</a>. Vous pouvez aussi vous adresser à la CNIL (Commission nationale de l’informatique et des libertés).</p></section>
+<section id="donnees"><h2>Vos données</h2><p>Les informations demandées servent seulement à organiser le match choisi : nom, prénom, licence, club, code postal, ville, catégorie, épreuve, e-mail et, si vous le voulez, téléphone.</p><p>Le code postal seul est envoyé au service public geo.api.gouv.fr pour trouver la ville. La carte des matchs est fournie par l’IGN (Institut national de l’information géographique et forestière).</p><p>L’organisateur du match les voit. MonTirSportif, qui gère l’outil, y a accès pour la maintenance. Elles ne sont ni publiées ni vendues. La base est hébergée à Paris (service Supabase). Les e-mails passent par le service français Brevo.</p><p>Si vous cochez la case du compte MonTirSportif, votre e-mail sert aussi à créer ce compte, commun à tous nos sites. Il est facultatif et séparé de l’inscription : il reste après le match, jusqu’à ce que vous le supprimiez.</p><p>Vous pouvez effacer votre inscription vous-même avec votre lien de désinscription. Sinon, elles sont effacées automatiquement un an après le match. Pour les consulter, les corriger ou les faire effacer, écrivez à l’organisateur ou à <a href="mailto:contact@MonTirSportif.fr">contact@MonTirSportif.fr</a>. Vous pouvez aussi vous adresser à la CNIL (Commission nationale de l’informatique et des libertés).</p></section>
 <p class="haut-page"><a href="#top">↑ Haut de page</a></p>
 </main>
 
@@ -66,6 +70,7 @@
 <script src="js/search.js?v=20261223harmo" data-base=""></script>
 <script src="js/listen.js?v=20261223"></script>
 <script src="js/mts-ref.js?v=20261223prov"></script>
-<script src="js/inscriptions.js?v=20261225aff"></script>
+<script src="js/inscriptions-carte.js?v=1"></script>
+<script src="js/inscriptions.js?v=20261225carte"></script>
 </body>
 </html>
