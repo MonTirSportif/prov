@@ -20,12 +20,12 @@
 .insc-serie b,.insc-serie small{display:block}
 #insc .annonce .insc-serie:has(input:checked){border-color:#c8102e;background:#ffe36e;color:#1b2430}
 #insc .annonce .insc-serie.non{cursor:not-allowed;border-style:dashed}
-.insc-l4{display:grid;grid-template-columns:1.3fr 1fr 1fr .8fr;gap:.7rem;margin-bottom:.6rem}.insc-l4 label{min-width:0}
+.insc-l4{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.7rem;margin-bottom:.6rem}.insc-l4 label{min-width:0}
 .s-liste{display:grid;gap:.8rem}.insc-infos{white-space:pre-line}.insc-rgpd{font-size:.95rem}
 .insc-lien{margin:0 0 .9rem}.insc-lien h3{margin-top:0}
 .insc-tab{overflow-x:auto;margin:0 0 1.2rem}.insc-tab table{border-collapse:collapse;width:100%;font-size:.95rem}
 .insc-tab th,.insc-tab td{text-align:left;vertical-align:top;padding:.55rem .6rem;border-bottom:1px solid var(--line,#d5dbe3)}
-@media(max-width:600px){.insc-l4{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.insc-l4{grid-template-columns:1fr}}
 @media print{.np,.m-acts,.insc-lien,#g-form,#insc section:has(#g-form),#insc section:has(#g-suppr){display:none!important}.insc-tab{overflow:visible}}
 /* une seule colonne alignée sur le titre ; pas de case barrée ; « obligatoire » à côté du libellé */
 #insc section{max-width:none;margin:0 0 2rem;padding:0;border:0}
