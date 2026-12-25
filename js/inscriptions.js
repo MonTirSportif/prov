@@ -208,12 +208,21 @@
   function minutes(t) { return +t.slice(0, 2) * 60 + +t.slice(3); }
   function heure(n) { return deux(Math.floor(n / 60)) + ':' + deux(n % 60); }
   function formulaire(m, bouton, envoyer) {
-    return Promise.all([window.mtsRef(), clubs()]).then(function (r) {
+    return Promise.all([window.mtsRef(), clubs(), SB.get('epreuves?select=groupe,libelle&active=is.true&order=groupe_ordre,ordre')]).then(function (r) {
       var R = r[0], neuf = !m; m = m || { epreuves: [], series: [] };
-      var E = R.discOrdre.map(R.discLib), K = R.catOrdre.map(function (c) { return R.cat[c]; });
+      var E = r[2].map(function (e) { return e.libelle; }), K = R.catOrdre.map(function (c) { return R.cat[c]; });
       var autres = m.epreuves.filter(function (x) { return E.indexOf(x) < 0; });
       var plus = (m.categories || []).filter(function (x) { return K.indexOf(x) < 0; });
       function cases(n, l, choisis) { return '<div class="ck-grid">' + l.map(function (x) { return '<label class="ck"><input type="checkbox" name="' + n + '" value="' + esc(x) + '"' + (choisis.indexOf(x) >= 0 ? ' checked' : '') + '><span>' + esc(x) + '</span></label>'; }).join('') + '</div>'; }
+      /* une partie repliable par discipline, avec le nombre d'épreuves cochées */
+      function groupes() {
+        var G = [], par = {};
+        r[2].forEach(function (e) { if (!par[e.groupe]) { par[e.groupe] = []; G.push(e.groupe); } par[e.groupe].push(e.libelle); });
+        return G.map(function (g) {
+          var ouvert = par[g].some(function (x) { return m.epreuves.indexOf(x) >= 0; });
+          return '<details class="e-grp"' + (ouvert ? ' open' : '') + '><summary><b>' + esc(g) + '</b> <span class="e-nb"></span></summary>' + cases('epreuves', par[g], m.epreuves) + '</details>';
+        }).join('');
+      }
       function ligne(s) {
         return '<fieldset class="insc-ligne" data-id="' + esc(s.id || '') + '"><legend>Série</legend><div class="insc-l4"><label>Date<input type="date" class="s-jour" required value="' + esc(s.jour) + '"></label><label>Début du tir<input type="time" class="s-debut" required value="' + esc(s.debut) +
           '"></label><label>Fin du tir<input type="time" class="s-fin" required value="' + esc(s.fin) + '"></label><label>Places<input type="number" class="s-places" required min="' + Math.max(1, s.prises || 0) + '" max="200" inputmode="numeric" value="' + esc(s.places) + '"></label></div>' +
@@ -223,7 +232,7 @@
       f.innerHTML = '<h3>Le match</h3>' + champ('titre', 'Nom du match' + OBL, 'required minlength="3" maxlength="120" autocomplete="off"', m.titre) +
         champ('club', 'Club organisateur' + OBL, 'required minlength="2" maxlength="120" list="insc-clubs" autocomplete="off"', m.club, 'Tapez quelques lettres, ou écrivez le nom du club s’il n’est pas proposé.') + datalist(r[1]) +
         champ('lieu', 'Stand et adresse', 'maxlength="200" autocomplete="off"', m.lieu) + champsVille(m) +
-        '<fieldset><legend>Épreuves' + OBL + '</legend>' + cases('epreuves', E, m.epreuves) + champ('autres', 'Autres épreuves', 'maxlength="600" autocomplete="off"', autres.join(', '), 'Séparez-les par une virgule. Exemple : Pistolet 25 m (252), Pistolet standard 25 m (253)') + '</fieldset>' +
+        '<fieldset><legend>Épreuves' + OBL + '</legend>' + '<p>Ouvrez une discipline, ou cherchez par nom ou par code.</p><label for="e-q">Rechercher une épreuve<input id="e-q" type="search" autocomplete="off"></label><p class="v-msg" id="e-msg" aria-live="polite"></p>' + groupes() + champ('autres', 'Autres épreuves', 'maxlength="600" autocomplete="off"', autres.join(', '), 'Seulement si l’épreuve n’est pas dans la liste. Séparez-les par une virgule.') + '</fieldset>' +
         '<fieldset><legend>Catégories admises' + OBL + '</legend>' + cases('categories', K.concat(plus), neuf ? K : m.categories) + '</fieldset>' +
         '<h3>Les séries</h3><div class="s-liste">' + (m.series.length ? m.series : [{ jour: '', debut: '09:00', fin: '10:15', places: 10 }]).map(ligne).join('') + '</div>' +
         '<p><button type="button" class="ics s-plus">Ajouter une série</button> <small>Elle reprend la précédente, à la suite, avec 15 minutes de pause.</small></p>' +
@@ -234,6 +243,23 @@
           '<label class="ck"><input type="checkbox" name="engage" required><span>J’organise ce match avec l’accord du club. J’utiliserai les informations des tireurs seulement pour ce match.</span></label>' : '') +
         '<p><button type="submit" class="dop-btn">' + bouton + '</button></p>';
       brancherVille(f, m);
+      var q = f.querySelector('#e-q'), D = [].slice.call(f.querySelectorAll('.e-grp'));
+      function sansAccent(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+      function compter() {
+        D.forEach(function (d) { var n = d.querySelectorAll('input:checked').length; d.querySelector('.e-nb').textContent = pl(d.querySelectorAll('input').length, 'épreuve') + (n ? ', ' + pl(n, 'choisie') : ''); });
+      }
+      D.forEach(function (d) { d.avant = d.open; });
+      q.addEventListener('input', function () {
+        var mots = sansAccent(q.value).split(/\s+/).filter(Boolean), n = 0;
+        D.forEach(function (d) {
+          var g = sansAccent(d.querySelector('summary b').textContent), vus = 0;
+          [].forEach.call(d.querySelectorAll('label.ck'), function (l) { var t = g + ' ' + sansAccent(l.textContent), ok = mots.every(function (x) { return t.indexOf(x) >= 0; }); l.hidden = !ok; if (ok) vus++; });
+          d.hidden = !vus; d.open = mots.length ? vus > 0 : d.avant || !!d.querySelector('input:checked'); n += vus;
+        });
+        f.querySelector('#e-msg').textContent = !mots.length ? '' : n ? pl(n, 'épreuve') + (n > 1 ? ' trouvées.' : ' trouvée.') : 'Aucune épreuve trouvée. Vous pouvez l’écrire dans « Autres épreuves ».';
+      });
+      q.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });
+      f.addEventListener('change', compter); compter();
       var L = f.querySelector('.s-liste');
       function lire(x) { return { id: x.getAttribute('data-id'), jour: x.querySelector('.s-jour').value, debut: x.querySelector('.s-debut').value, fin: x.querySelector('.s-fin').value, places: x.querySelector('.s-places').value }; }
       function numeros() { [].forEach.call(L.children, function (x, i) { x.querySelector('legend').textContent = 'Série ' + (i + 1); }); }
