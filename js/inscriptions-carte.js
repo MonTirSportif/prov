@@ -14,7 +14,7 @@ window.mtsCarteMatchs = function (matchs, outils) {
     bloc.hidden = false;
     var L = window.L, esc = outils.esc, calme = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
     var c = L.map(zone, { scrollWheelZoom: false, zoomControl: false, zoomAnimation: !calme, fadeAnimation: !calme, markerZoomAnimation: !calme });
-    L.control.zoom({ zoomInTitle: 'Agrandir la carte', zoomOutTitle: 'Réduire la carte' }).addTo(c);
+    L.control.zoom({ position: 'bottomleft', zoomInTitle: 'Agrandir la carte', zoomOutTitle: 'Réduire la carte' }).addTo(c);
     c.attributionControl.setPrefix('');
     L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
       { minZoom: 5, maxZoom: 18, attribution: '© IGN – Géoplateforme' }).addTo(c);
@@ -26,7 +26,7 @@ window.mtsCarteMatchs = function (matchs, outils) {
       L.marker([g[0].lat, g[0].lon], { title: nom, alt: nom, icon: L.divIcon({ className: 'insc-pin', html: '<span aria-hidden="true">' + (n > 1 ? n : '●') + '</span>', iconSize: [44, 44], iconAnchor: [22, 44], popupAnchor: [0, -42] }) })
         .bindPopup(g.map(function (m) {
           return '<p><b>' + esc(m.titre) + '</b><br>' + outils.dates(m) + '<br>' + esc(outils.ou(m)) + '<br>' + outils.places(m) + '<br><a href="inscription.html?m=' + m.id + '">Voir le match<span class="insc-cache"> : ' + esc(m.titre) + '</span></a></p>';
-        }).join(''), { maxWidth: 260, maxHeight: 220, closeButton: true }).addTo(c);
+        }).join(''), { maxWidth: 260, maxHeight: 170, closeButton: true, autoPanPadding: [12, 12] }).addTo(c);
     });
     var b = L.latLngBounds(P.map(function (m) { return [m.lat, m.lon]; }));
     function cadrer() { c.fitBounds(b, { padding: [45, 45], maxZoom: 11, animate: false }); }
