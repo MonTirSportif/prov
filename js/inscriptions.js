@@ -198,7 +198,7 @@
       $('insc-lead').textContent = dates(m) + ', ' + ou(m) + '.';
       var g = garde || {}, dispo = m.inscriptible && m.series.some(function (s) { return !s.passee && restantes(s); });
       function opt(l, v) { return (l.length > 1 ? '<option value="">Choisir</option>' : '') + l.map(function (x) { return '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
-      zone.innerHTML = '<section><h2>Le match</h2><div class="card">' + vueAffiche(m) + '<p><b>Organisateur :</b> ' + esc(m.club) + (m.site ? '<br>' + lienClub(m) : '') + '</p><p><b>Lieu :</b> ' + esc(ou(m)) + '</p><p><b>Épreuves :</b> ' + m.epreuves.map(esc).join(', ') +
+      zone.innerHTML = '<section><h2>Le match</h2><div class="card">' + (m.prive ? '<p><b>Match privé.</b> Il n’est pas dans la liste publique : gardez le lien de cette page.</p>' : '') + vueAffiche(m) + '<p><b>Organisateur :</b> ' + esc(m.club) + (m.site ? '<br>' + lienClub(m) : '') + '</p><p><b>Lieu :</b> ' + esc(ou(m)) + '</p><p><b>Épreuves :</b> ' + m.epreuves.map(esc).join(', ') +
         '</p><p><b>Catégories :</b> ' + m.categories.map(esc).join(', ') + '</p>' + (m.limite ? '<p><b>Inscriptions jusqu’au :</b> ' + le(m.limite) + '</p>' : '') +
         (m.infos ? '<p class="insc-infos">' + esc(m.infos) + '</p>' : '') + '<p><b>Contact :</b> ' + esc(m.contact) + '</p></div></section>' +
         '<form class="annonce" id="insc-form" data-mts-prive><section><h2>Choisir une série</h2><p>L’heure en gras est celle du début du match'  + (m.series.some(function (s) { return s.fin; }) ? ', puis de la fin prévue' : '') + '.</p>' +
@@ -278,7 +278,9 @@
           (s.prises ? '<small>' + pl(s.prises, 'inscrit') + ' : cette série ne peut pas être supprimée.</small>' : '<button type="button" class="ics s-moins">Supprimer cette série</button>') + '</fieldset>';
       }
       var f = document.createElement('form'); f.className = 'annonce insc-champs'; f.setAttribute('data-mts-prive', '');
-      f.innerHTML = '<h3>Le match</h3>' + champ('titre', 'Nom du match' + OBL, 'required minlength="3" maxlength="120" autocomplete="off"', m.titre) +
+      function choix(v, titre, texte, coche) { return '<label class="insc-serie"><input type="radio" name="visible" value="' + v + '" required' + (coche ? ' checked' : '') + '><span><b>' + titre + '</b><small>' + texte + '</small></span></label>'; }
+      f.innerHTML = '<fieldset><legend>Le match est-il public ou privé ?' + OBL + '</legend><div class="insc-series">' +
+        choix('public', 'Public', 'Visible par tous, dans la liste et sur la carte.', !neuf && !m.prive) + choix('prive', 'Privé', 'Absent de la liste et de la carte. Il faut le lien pour le voir et s’inscrire.', !neuf && m.prive) + '</div></fieldset><h3>Le match</h3>' + champ('titre', 'Nom du match' + OBL, 'required minlength="3" maxlength="120" autocomplete="off"', m.titre) +
         champ('club', 'Club organisateur' + OBL, 'required minlength="2" maxlength="120" list="insc-clubs" autocomplete="off"', m.club, 'Tapez quelques lettres, ou écrivez le nom du club s’il n’est pas proposé.') + datalist(r[1]) +
         champ('site', 'Lien vers le site du club (facultatif)', 'type="text" inputmode="url" maxlength="300" autocomplete="url"', m.site, 'Exemple : https://www.mon-club.fr') +
         champ('lieu', 'Stand et adresse', 'maxlength="200" autocomplete="off"', m.lieu) + champsVille(m) +
@@ -383,6 +385,7 @@
         /* virgules entre parenthèses gardées dans le nom de l'épreuve */
         p.epreuves = coches(f, 'epreuves').concat((p.autres || '').split(/,(?![^(]*\))/).map(function (x) { return x.trim(); }).filter(Boolean)); delete p.autres;
         p.categories = coches(f, 'categories'); p.series = [].map.call(L.children, lire);
+        p.prive = coches(f, 'visible')[0] === 'prive' ? 'true' : 'false';
         p.site = p.site.trim(); if (p.site && !/^https?:\/\//i.test(p.site)) p.site = 'https://' + p.site;
         occuper(f.querySelector('[type=submit]'), function () {
           return position(p).then(function (o) {
@@ -401,7 +404,7 @@
         /* le match existe déjà : une affiche refusée ne le fait pas perdre */
         return envoyerAffiche(r.jeton, aff).then(function () { return r; }, function (e) { r.alerte = e.message; return r; });
       }).then(function (r) {
-        message('Le match « ' + p.titre + ' » est créé. Les inscriptions sont ouvertes.', true);
+        message('Le match « ' + p.titre + ' » est créé. Les inscriptions sont ouvertes.' + (p.prive === 'true' ? ' Il est privé : seules les personnes qui ont le lien peuvent le voir.' : ''), true);
         zone.innerHTML = (r.alerte ? '<p class="v-msg ko">' + esc(r.alerte) + ' Vous pourrez l’ajouter depuis votre page de gestion.</p>' : '') + '<p id="insc-mail" aria-live="polite">Envoi de l’e-mail avec vos liens…</p>' +
           blocLien('Votre lien de gestion, à garder secret', 'Il sert à voir les inscrits et à modifier le match. Toute personne qui a ce lien peut faire de même. Sans lui, le match ne peut plus être géré.', adresse('inscription-gerer.html#k=' + r.jeton)) +
           blocLien('Le lien à donner aux tireurs', 'Mettez-le sur votre affiche, votre site ou vos réseaux.', adresse('inscription.html?m=' + r.id));
@@ -421,7 +424,7 @@
         if (!m) { zone.innerHTML = '<p>Ce lien de gestion est inconnu, ou le match a été supprimé.</p>'; return; }
         $('insc-titre').textContent = m.titre;
         var N = m.inscrits.length, P = m.series.reduce(function (t, s) { return t + s.places; }, 0);
-        zone.innerHTML = '<section><h2>Le point sur le match</h2><p>' + (m.masquee ? '<b>Ce match a été retiré du site par MonTirSportif.</b> ' : '') + 'Inscriptions ' + (m.inscriptible ? 'ouvertes' : 'fermées') + '. ' + pl(N, 'inscrit') + ' pour ' + pl(P, 'place') + '.</p>' +
+        zone.innerHTML = '<section><h2>Le point sur le match</h2><p>' + (m.masquee ? '<b>Ce match a été retiré du site par MonTirSportif.</b> ' : '') + 'Match ' + (m.prive ? 'privé' : 'public') + '. Inscriptions ' + (m.inscriptible ? 'ouvertes' : 'fermées') + '. ' + pl(N, 'inscrit') + ' pour ' + pl(P, 'place') + '.</p>' +
           '<p class="m-acts"><button type="button" class="ics" id="g-ouvrir">' + (m.ouverte ? 'Fermer les inscriptions' : 'Rouvrir les inscriptions') + '</button> <a href="inscription.html?m=' + m.id + '">Voir la page du match, ou inscrire un tireur</a></p>' +
           blocLien('Le lien à donner aux tireurs', 'Mettez-le sur votre affiche, votre site ou vos réseaux.', adresse('inscription.html?m=' + m.id)) + '</section>' +
           '<section data-mts-prive><h2>Les inscrits</h2>' + m.series.map(function (s) {
