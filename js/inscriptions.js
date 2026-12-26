@@ -476,17 +476,21 @@
     return '<div class="insc-dep"><select aria-label="Nouvelle série pour ' + esc(i.prenom + ' ' + i.nom) + '"><option value="">Autre série…</option>' + l.map(function (s) { return '<option value="' + s.id + '">' + esc(le(s.jour, true) + ', ' + h(s.debut) + ' (' + pl(restantes(s), 'place') + ')') + '</option>'; }).join('') +
       '</select><button type="button" class="ics" data-deplacer="' + i.id + '">Changer</button></div>';
   }
-  /* liste des inscrits pour un tableur : point-virgule et accents lus par Excel ; un texte qui ressemble à une formule est neutralisé */
-  function csv(m) {
-    function c(v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
-    var L = [['Date', 'Entrée', 'Début', 'Fin', 'Nom', 'Prénom', 'Licence', 'Club', 'Catégorie', 'Épreuve', 'E-mail', 'Téléphone', 'Code postal', 'Ville']];
-    m.series.forEach(function (s) { m.inscrits.forEach(function (i) { if (i.serie === s.id) L.push([s.jour.split('-').reverse().join('/'), s.entree, s.debut, s.fin, i.nom, i.prenom, i.licence, i.club, i.categorie, i.epreuve, i.email, i.telephone, i.code_postal, i.ville]); }); });
-    return '\ufeff' + L.map(function (l) { return l.map(c).join(';'); }).join('\r\n');
+  /* colonnes de score : 6, ou 8 si une épreuve du match se tire en plus de 6 séries dans les résultats enregistrés, ou n'y figure pas encore */
+  function colonnes(m) {
+    var e = m.epreuves, codes = e.map(function (x) { return (/\((\d{3})\)$/.exec(x) || [])[1]; });
+    if (codes.some(function (c) { return !c; }) || codes.length > 12) return Promise.resolve(8);
+    return Promise.all(codes.map(function (c) { return SB.get('resultats_publics?select=serie_7&discipline=eq.' + c + '&order=serie_7.desc.nullslast&limit=1'); }))
+      .then(function (r) { return r.every(function (l) { return l.length && l[0].serie_7 === null; }) ? 6 : 8; }).catch(function () { return 8; });
   }
+  /* classeur Excel : les inscrits, puis une feuille de match à compléter par série (js/feuille-match.js) */
   function telecharger(m) {
-    var a = document.createElement('a'), u = URL.createObjectURL(new Blob([csv(m)], { type: 'text/csv;charset=utf-8' }));
-    a.href = u; a.download = 'inscrits-' + (m.titre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'match') + '.csv';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+    if (!window.MTS_FEUILLES) return Promise.reject(new Error('Le fichier n’a pas pu être préparé. Rechargez la page.'));
+    return colonnes(m).then(function (n) {
+      var a = document.createElement('a'), u = URL.createObjectURL(window.MTS_FEUILLES(m, n));
+      a.href = u; a.download = 'feuilles-de-match-' + (m.titre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'match') + '.xlsx';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+    });
   }
   function gerer() {
     var k = secret();
@@ -501,7 +505,7 @@
         zone.innerHTML = '<section><h2>Le point sur le match</h2><p>' + 'Match ' + (m.prive ? 'privé' : 'public') + '. Inscriptions ' + (m.inscriptible ? 'ouvertes' : 'fermées') + '. ' + pl(N, 'inscrit') + ' pour ' + pl(P, 'place') + '.</p>' +
           '<p class="m-acts"><button type="button" class="ics" id="g-ouvrir">' + (m.ouverte ? 'Fermer les inscriptions' : 'Rouvrir les inscriptions') + '</button> <a href="inscription.html?m=' + m.id + '">Voir la page du match, ou inscrire un tireur</a></p>' +
           blocLien('Le lien à donner aux tireurs', 'Mettez-le sur votre affiche, votre site ou vos réseaux.', adresse('inscription.html?m=' + m.id)) + '<div class="insc-part" id="g-part"></div></section>' +
-          '<section data-mts-prive><h2>Les inscrits</h2>' + (N ? '<p class="m-acts"><button type="button" class="ics" id="g-csv">Télécharger la liste (Excel)</button></p>' : '') + m.series.map(function (s) {
+          '<section data-mts-prive><h2>Les inscrits</h2>' + '<p>Le fichier Excel contient la liste des inscrits, puis une feuille de match à compléter pour chaque série.</p><p class="m-acts"><button type="button" class="ics" id="g-xls">Télécharger les feuilles de match (Excel)</button></p>' + m.series.map(function (s) {
             var l = m.inscrits.filter(function (i) { return i.serie === s.id; });
             return '<h3>' + le(s.jour) + ', ' + plage(s) + ' (' + l.length + ' sur ' + s.places + ')</h3>' + (s.entree ? '<p>' + entree(s) + '</p>' : '') + (l.length ? '<div class="insc-tab" tabindex="0" role="region" aria-label="Inscrits, ' + le(s.jour) + ' à ' + h(s.debut) + '"><table><thead><tr><th>Tireur</th><th>Licence</th><th>Club</th><th>Ville</th><th>Catégorie</th><th>Épreuve</th><th>Contact</th><th class="np">Action</th></tr></thead><tbody>' +
               l.map(function (i) { return '<tr><td><b>' + esc(i.nom) + '</b> ' + esc(i.prenom) + '</td><td>' + esc(i.licence) + '</td><td>' + esc(i.club) + '</td><td>' + esc([i.code_postal, i.ville].filter(Boolean).join(' ')) + '</td><td>' + esc(i.categorie) + '</td><td>' + esc(i.epreuve) + '</td><td><a href="mailto:' + esc(encodeURIComponent(i.email).replace('%40', '@')) + '">' + esc(i.email) + '</a>' + (i.telephone ? '<br>' + esc(i.telephone) : '') +
@@ -513,7 +517,7 @@
             .then(function (al) { return charger().then(function () { message(al ? 'Le match est modifié, mais pas l’affiche. ' + al : 'Modifications enregistrées.', !al); }); });
         }).then(function (f) { $('g-form').appendChild(f); });
         partager(m, $('g-part'));
-        if ($('g-csv')) $('g-csv').addEventListener('click', function () { telecharger(m); });
+        $('g-xls').addEventListener('click', function () { occuper(this, function () { return telecharger(m); }); });
         $('g-ouvrir').addEventListener('click', function () { var b = this; occuper(b, function () { return rpc('insc_ouvrir', { p_jeton: k, p_ouverte: !m.ouverte }).then(charger).then(function () { message(m.ouverte ? 'Inscriptions fermées.' : 'Inscriptions rouvertes.', true); }); }); });
         deuxFois($('g-suppr'), 'Confirmer la suppression', function () {
           return envoyerAffiche(k, m.affiche ? { retirer: true } : null).catch(function () {}).then(function () { return rpc('insc_supprimer', { p_jeton: k }); }).then(function () { try { sessionStorage.removeItem('insc-' + page); } catch (e) {} zone.innerHTML = '<p><a href="inscriptions.html">Voir les matchs</a></p>'; message('Le match et ses inscriptions sont supprimés.', true); });
