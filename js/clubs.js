@@ -32,7 +32,7 @@
       (P.length ? '<ul class="cl-p" aria-label="Distances et disciplines">' + P.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p>Distances et disciplines non renseignées.</p>') +
       '<p class="cl-acts">' + (/^https?:\/\//i.test(c.site || '') ? '<a class="cl-b" href="' + esc(c.site) + '" target="_blank" rel="noopener">Site du club' + qui + nv + '</a> ' : '') +
       (c.ville ? L.map(function (s) { return '<a href="' + esc(maps(c, s)) + '" target="_blank" rel="noopener">Google Maps' + (s.nom ? ' : ' + esc(s.nom) : '') + qui + nv + '</a>'; }).join(' ') + ' ' : '') +
-      '<a href="https://www.fftir.org/ou-pratiquer/?club_num=' + esc(c.numero_fftir) + '" target="_blank" rel="noopener">Fiche FFTir' + qui + nv + '</a></p></li>';
+      '<a href="https://www.fftir.org/ou-pratiquer/?club_num=' + esc(c.numero_fftir) + '" target="_blank" rel="noopener">Fiche FFTir' + qui + nv + '</a> <a href="club-modifier.html?club=' + esc(c.numero_fftir) + '">Corriger la fiche' + qui + '</a></p></li>';
   }
   function choisis() {
     var mots = cle(F.q.value).split(' ').filter(Boolean), dep = F.dep.value, lig = F.ligue.value, reg = F.region.value, dist = F.dist.value, prat = F.prat.value;

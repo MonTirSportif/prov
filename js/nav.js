@@ -65,6 +65,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     'plan-du-site.html': ['Plan du site', 'a-propos.html']
   };
   /* inscriptions aux matchs : en essai, fil d'Ariane sur ces pages seulement */
+  if (/\/club-modifier/.test(location.pathname)) T['club-modifier.html'] = ['Mettre à jour un club', 'clubs.html'];
   if (/\/inscription/.test(location.pathname)) {
     T['inscriptions.html'] = ['Inscriptions', 'index.html'];
     T['inscription.html'] = ['Le match', 'inscriptions.html'];

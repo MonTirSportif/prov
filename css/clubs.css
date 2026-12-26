@@ -16,3 +16,7 @@
 @media(max-width:800px){#clubs-form{grid-template-columns:1fr 1fr}#clubs-form label:first-child{grid-column:1/-1}}@media(max-width:600px){#clubs-carte{height:19rem}}
 @media print{#carte,#clubs-form,.cl-acts,.cl-b2{display:none!important}.cl{break-inside:avoid}}
 #clubs-plus{margin-top:1rem}.cl-b2[hidden]{display:none}
+/* proposition de mise à jour */
+.cm-lieu{border:1px solid var(--line,#d5dbe3);border-radius:12px;padding:.8rem;margin:0 0 .8rem;min-width:0}.cm-lieu .cl-b2{margin:.3rem 0 0}
+.cm-piege{position:absolute!important;left:-9999px}a.cl-b2{text-decoration:none}
+.cl-b2,.cl-acts a:not(.cl-b){color:var(--mts-acc,#c8102e)}#insc h3{color:var(--txt,#1b2430)}
