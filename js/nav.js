@@ -72,6 +72,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     T['inscription.html'] = ['Le match', 'inscriptions.html'];
     T['inscription-creer.html'] = ['Créer un match', 'inscriptions.html'];
     T['inscription-gerer.html'] = ['Gérer un match', 'inscriptions.html'];
+    T['inscription-admin.html'] = ['Administrer les matchs', 'inscriptions.html'];
     T['inscription-annuler.html'] = ['Votre inscription', 'inscriptions.html'];
   }
   window.MTS_T = T; window.MTS_KEY = key; window.MTS_BASE = base;

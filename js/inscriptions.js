@@ -235,7 +235,7 @@
         '<div class="row2">' + champ('email', 'E-mail' + OBL, 'type="email" required maxlength="160" autocomplete="email"', g.email) + champ('telephone', 'Téléphone (facultatif)', 'type="tel" maxlength="30" autocomplete="tel"', g.telephone) + '</div>' +
         '<label class="ck"><input type="checkbox" name="accord" value="1" required><span>J’accepte que ces informations soient enregistrées pour organiser ce match. Pour un mineur, je suis son responsable légal ou j’ai son accord.</span></label>' +
         (compteFait ? '' : '<label class="ck"><input type="checkbox" name="compte" value="1"><span>Créer aussi mon compte MonTirSportif gratuit avec cet e-mail (facultatif). Il garde vos favoris et vos données d’entraînement sur tous vos appareils.</span></label>') +
-        '<p class="insc-rgpd">Seul l’organisateur voit vos informations. Elles sont effacées au plus tard un an après le match. Vous pouvez vous désinscrire à tout moment avec votre lien personnel. <a href="inscriptions.html#donnees">Vos données</a></p>' +
+        '<p class="insc-rgpd">Seuls l’organisateur et MonTirSportif, qui gère l’outil, voient vos informations. Elles sont effacées au plus tard un an après le match. Vous pouvez vous désinscrire à tout moment avec votre lien personnel. <a href="inscriptions.html#donnees">Vos données</a></p>' +
         '<p><button type="submit" class="dop-btn">Valider mon inscription</button></p></div></section></form>');
       var f = $('insc-form'); if (dispo) brancherVille(f, g);
       f.addEventListener('submit', function (e) {
@@ -511,5 +511,7 @@
     }).catch(indispo);
   }
 
-  ({ 'inscriptions': liste, 'inscription': fiche, 'inscription-creer': creer, 'inscription-gerer': gerer, 'inscription-annuler': annuler })[page]();
+  ({ 'inscriptions': liste, 'inscription': fiche, 'inscription-creer': creer, 'inscription-gerer': gerer, 'inscription-annuler': annuler,
+    'inscription-admin': function () { window.mtsInscAdmin({ zone: zone, esc: esc, le: le, h: h, plage: plage, entree: entree, pl: pl, champ: champ, valeurs: valeurs, dates: dates, ou: ou, message: message, occuper: occuper, indispo: indispo,
+      deuxFois: deuxFois, formulaire: formulaire, avecQR: avecQR, vueAffiche: vueAffiche }); } })[page]();
 })();

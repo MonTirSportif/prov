@@ -55,3 +55,9 @@
 #insc-carte .leaflet-bar a{width:44px;height:44px;line-height:44px;font-size:1.4rem}#insc-carte .leaflet-popup-close-button{width:44px;height:44px;line-height:40px;font-size:1.5rem}#insc-carte .leaflet-popup-content{margin-right:46px}
 #carte-tout{min-height:44px;padding:.3rem 1rem;border:2px solid var(--mts-acc,#c8102e);border-radius:99px;background:transparent;color:var(--mts-acc-texte,#c8102e);font:inherit;font-weight:700;cursor:pointer}
 @media(max-width:600px){#insc-carte{height:19rem}}@media print{#carte{display:none}}
+/* mode administrateur */
+.ad-etats{display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0}.ad-etats span{border:1px solid #7b8794;border-radius:99px;padding:.1rem .7rem;font-size:.89rem}
+.ad-vues{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}#insc .ad-filtre{grid-template-columns:2fr 1fr;align-items:start;margin:0 0 1rem}
+#insc [data-match]{position:relative}.ad-act{white-space:nowrap}.ad-lien{font-size:.95rem}.ad-lien a{display:inline-block;padding:.6rem 0}#ad-t:focus{outline:none}
+@media(max-width:600px){#insc .ad-filtre{grid-template-columns:1fr}.ad-act{white-space:normal}.ad-act button{margin:0 0 .4rem}}
+#insc .insc-tab td{overflow-wrap:normal;word-break:normal}
