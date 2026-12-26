@@ -41,7 +41,7 @@
   }
 
   /* ---- dessin ---- */
-  function dessiner(D, logo) {
+  function dessiner(D, logo, QR) {
     var doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
     var M = 12, PW = 210, PH = 297, BAS = PH - 14, W = PW - 2 * M, EC = 6, CW = (W - EC) / 2, y = M;
     var COL = { 1: [222, 188, 80], 2: [193, 200, 208], 3: [216, 158, 110] }, HM = { 1: 25, 2: 21, 3: 17 }, LH = 3.7;
@@ -121,6 +121,7 @@
     noir(); police(true, 17); doc.text(D.titre, tx, y + 6.5);
     police(true, 11); encre(200, 16, 46); doc.text(D.saison + (D.prov ? ' · provisoire' : ''), tx, y + 12);
     police(false, 9); encre(90, 102, 118); doc.text('Au ' + new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er '), tx, y + 16.5);
+    if (QR) QR.pdf(doc, QR.page(), PW - M - 18, y - 1, 18);
     y += 22;
     if (D.prov) { police(false, 9); noir(); var pl = doc.splitTextToSize(D.prov, W); doc.text(pl, M, y + 1); y += pl.length * 4 + 2; }
 
@@ -168,8 +169,8 @@
     if (valable()) return Promise.resolve(F);
     if (encours) return encours;
     if (!pret()) return Promise.reject(new Error('attente'));
-    encours = Promise.all([charger(), logo()]).then(function (r) {
-      var D = lire(), sig = signature(), blob = dessiner(D, r[1]).output('blob');
+    encours = Promise.all([charger(), logo(), window.MTS_QR_PRET]).then(function (r) {
+      var D = lire(), sig = signature(), blob = dessiner(D, r[1], r[2]).output('blob');
       var nom = (barre.getAttribute('data-nom') || 'podiums-' + D.saison).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/-$/, '') + '.pdf';
       F = { sig: sig, blob: blob, nom: nom, titre: D.titre + ' – ' + D.saison, file: new File([blob], nom, { type: 'application/pdf' }) };
       encours = null; return F;

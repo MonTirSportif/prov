@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-26-mon-parcours';
+var VERSION = 'mts-prov-2026-12-26-qr';
 var PRECACHE = [
   "./",
   "index.html",
@@ -22,19 +22,19 @@ var PRECACHE = [
   "js/parcours.js?v=20261226",
   "calendrier.html",
   "clubs.html",
-  "js/calendrier.js?v=20261223harmo",
+  "js/calendrier.js?v=20261226qr",
   "podiums-arbalete.html",
   "js/podiums-arbalete.js?v=20261223harmo",
   "js/podiums.js?v=20261223liens",
-  "js/podiums-pdf.js?v=20261223harmo",
-  "js/accueil.js?v=20261223rappel",
+  "js/podiums-pdf.js?v=20261226qr",
+  "js/accueil.js?v=20261226qr",
   "js/resultats-tous.js?v=20261223harmo",
-  "js/mts-ref.js?v=20261223prov",
+  "js/mts-ref.js?v=20261226qr",
   "js/resultats.js?v=20261223harmo",
   "js/classement.js?v=20261223pdclub",
   "js/assiduite.js?v=20261223pdclub",
   "js/plan-tir.js?v=20261223trois",
-  "js/pdf-liste.js?v=20261223harmo",
+  "js/pdf-liste.js?v=20261226qr",
   "img/apt-logo.png",
   "img/pertuis-logo.png",
   "img/avignon-logo.png",
@@ -65,7 +65,10 @@ var PRECACHE = [
   "js/listen.js?v=20261223",
   "js/nav.js?v=20261224mlaic",
   "js/search.js?v=20261223harmo",
-  "js/share.js?v=20261223harmo",
+  "js/share.js?v=20261226qr",
+  "js/qr.js?v=20261226qr",
+  "affiche.html",
+  "js/affiche.js?v=20261226qr",
   "manifest.webmanifest"
 ];
 

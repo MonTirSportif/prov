@@ -106,19 +106,30 @@
   var me = document.currentScript, base = me ? me.src.replace(/js\/share\.js(\?.*)?$/, '') : '';
   var S = [['pistol', 'Pistolet'], ['rifle', 'Carabine'], ['edt', 'École de tir'], ['handi', 'Handi'], ['qcm', 'QCM'], ['club', 'Club'], ['iau', 'Arbalète'], ['prov', 'Prov'], ['sq', 'SQ'], ['tar', 'TAR'], ['thot', 'Thot'], ['actu', 'Actu']];
   var host = location.hostname, cur = S.filter(function (s) { return host.indexOf(s[0] + '.') === 0; })[0];
+  /* QR code des impressions, des PDF et des affiches (js/qr.js) : sans lui, tout s'imprime comme avant */
+  window.MTS_QR_PRET = new Promise(function (ok) {
+    var s = document.createElement('script'); s.src = base + 'js/qr.js?v=20261226qr';
+    s.onload = function () { ok(window.MTS_QR || null); }; s.onerror = function () { ok(null); };
+    document.head.appendChild(s);
+  });
   var head = '<div class="mts-ph"><img src="' + base + 'img/logo.png" alt="MonTirSportif" width="700" height="449"><span>' + (cur ? 'Site ' + cur[1] + ' · ' + cur[0] + '.montirsportif.com' : 'montirsportif.com') + '</span></div>';
   var foot = '<div class="mts-pf"><b>Les sites MonTirSportif</b> : ' + S.map(function (s) { return s[1] + ' ' + s[0] + '.montirsportif.com'; }).join(' · ') + '</div>';
   window.MTS_PRINT = { head: head, foot: foot };
   var st = document.createElement('style');
   st.textContent = '.mts-ph,.mts-pf{display:none}' +
     '@media print{.mts-ph{display:flex!important;align-items:center;justify-content:space-between;gap:6mm;border-bottom:1px solid #999;padding-bottom:3mm;margin-bottom:5mm}' +
-    '.mts-ph img{height:14mm;width:auto!important}.mts-ph span{font-size:9pt;color:#444}' +
+    '.mts-ph img{height:14mm;width:auto!important}.mts-ph span{font-size:9pt;color:#444;margin-left:auto;text-align:right}.mts-ph .mts-qr{width:24mm;height:24mm;flex:none;margin:-2mm}' +
     '.mts-pf{display:block!important;break-inside:avoid;border-top:1px solid #999;margin-top:6mm;padding-top:2.5mm;font-size:8pt;line-height:1.45;color:#444}}';
   document.head.appendChild(st);
   function add() {
     if (document.querySelector('.mts-ph')) return;
     var h = document.createElement('div'); h.innerHTML = head; document.body.insertBefore(h.firstChild, document.body.firstChild);
     var f = document.createElement('div'); f.innerHTML = foot; document.body.appendChild(f.firstChild);
+    window.MTS_QR_PRET.then(function (Q) {
+      var p = Q && document.querySelector('.mts-ph'); if (!p) return;
+      p.querySelector('span').insertAdjacentHTML('beforeend', '<br>Scannez pour ouvrir le site');
+      p.insertAdjacentHTML('beforeend', Q.svg(Q.page()));
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();

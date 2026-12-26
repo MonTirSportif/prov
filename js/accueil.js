@@ -28,7 +28,7 @@
       '<p class="rq-d"><b>' + esc((m.date_fin && new Date(m.date_fin) - new Date(m.date_debut) === 864e5 ? dates(m).replace(' – ', ' et ') : dates(m))) + '</b>' + (ou ? ' · ' + esc(ou) : '') + '</p>' +
       '<p>C’est le dernier match qui compte pour la finale' + (org ? '. Organisateur : ' + esc(org) : '') + '.</p>' +
       '<p class="rq-b">' + (ouvert && web.test(m.inscription || '') ? '<a class="rq-oui" href="' + esc(m.inscription) + '" target="_blank" rel="noopener" aria-label="S’inscrire (site externe, nouvel onglet)">S’inscrire ↗</a>' : '') +
-      (m.affiche ? '<a href="' + esc(m.affiche) + '" target="_blank" rel="noopener" aria-label="Voir l’affiche (nouvel onglet)">Voir l’affiche</a>' : '') +
+      (m.affiche ? '<a href="affiche.html?a=' + window.mtsAncre(m) + '">Voir l’affiche</a>' : '') +
       '<a href="#calendrier">Horaires et détails</a></p>';
     z.hidden = false;
   }

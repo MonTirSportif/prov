@@ -78,7 +78,7 @@
     });
   }
 
-  function buildPdf(data) {
+  function buildPdf(data, QR) {
     var doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
     var M = 12, PW = 297, PH = 210, W = PW - 2 * M, y = M;
     function newPage() { doc.addPage(); y = M; }
@@ -89,11 +89,13 @@
       tx = M + lw + 5;
     }
     doc.setTextColor(27, 36, 48);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(data.title, tx, y + 6); y += 10;
+    doc.setFont('helvetica', 'bold'); var tq = QR ? 20 : 0, lt = PW - M - tq - tx - 2;  /* QR code en haut à droite */
+    if (QR) QR.pdf(doc, QR.page(), PW - M - tq + 2, y - 1, tq - 2);
+    doc.setFontSize(15); doc.setFontSize(Math.min(15, 15 * lt / doc.getTextWidth(data.title))); doc.text(data.title, tx, y + 6); y += 10;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90, 102, 118);
     doc.text(dateFr() + (data.mode === 'simple' ? ' · impression simple' : ' · impression complète'), tx, y + 1);
     doc.setTextColor(200, 16, 46);
-    var lbl = 'prov.montirsportif.com'; doc.textWithLink(lbl, PW - M - doc.getTextWidth(lbl), y + 1, { url: SITE });
+    var lbl = 'prov.montirsportif.com'; doc.textWithLink(lbl, PW - M - tq - (tq ? 2 : 0) - doc.getTextWidth(lbl), y + 1, { url: SITE });
     y += 5;
     doc.setTextColor(90, 102, 118); doc.text(data.url, tx, y + 1); y += 5;
     if (data.ligue) { doc.setFont('helvetica', 'italic'); doc.setFontSize(9.5); doc.setTextColor(27, 36, 48); doc.text(doc.splitTextToSize(data.ligue, W), M, y + 3); y += 6; doc.setFont('helvetica', 'normal'); }
@@ -152,9 +154,9 @@
 
   function makeFile(mode, form) {
     var data = collect(mode || 'complet', form);
-    return Promise.all([loadJsPdf(), loadLogo()]).then(function (r) {
+    return Promise.all([loadJsPdf(), loadLogo(), window.MTS_QR_PRET]).then(function (r) {
       data.logo = r[1];
-      var doc = buildPdf(data);
+      var doc = buildPdf(data, r[2]);
       var name = slug(data.title || 'classement') + (data.mode === 'simple' ? '-simple' : '') + '-' + new Date().toISOString().slice(0, 10) + '.pdf';
       var blob = doc.output('blob');
       return { blob: blob, name: name, file: new File([blob], name, { type: 'application/pdf' }), title: data.title, url: data.url };

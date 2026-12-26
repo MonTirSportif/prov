@@ -52,7 +52,7 @@
   }
 
   /* ---- partage d'un match : adresse directe de sa carte (calendrier.html#m-…) ---- */
-  function ancre(m) { return 'm-' + m.date_debut + '-' + norm(m.tournoi).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  var ancre = window.mtsAncre;  /* js/mts-ref.js */
   function apercu(m) {
     var ou = [m.lieu, m.ville].filter(Boolean).join(', ') || deps(m).map(function (x) { return DEPS[x] || x; }).join(', ');
     return { url: 'https://prov.montirsportif.com/calendrier.html#' + ancre(m), titre: m.titre + (m.annule ? ' (annulé)' : ''),
@@ -105,7 +105,7 @@
       (!p && m.limite ? '<p>Inscriptions jusqu’au ' + le(m.limite, { day: 'numeric', month: 'long' }) + (clos ? ' (closes)' : '') + '</p>' : '') +
       (m.note && !m.page ? '<p class="m-note">' + esc(m.note) + '</p>' : '') +
       (act ? '<p class="m-acts">' + act + '</p>' : '') + '</div>' +
-      (m.affiche ? '<a class="m-aff" href="' + esc(m.affiche) + '" target="_blank" rel="noopener"><img src="' + esc(m.affiche) + '" alt="Affiche : ' + esc(m.titre) + '" loading="lazy" width="90" height="127"></a>' : '') + '</article>';
+      (m.affiche ? '<a class="m-aff" href="affiche.html?a=' + ancre(m) + '"><img src="' + esc(m.affiche) + '" alt="Affiche : ' + esc(m.titre) + '" loading="lazy" width="90" height="127"></a>' : '') + '</article>';
   }
 
   window.mtsRef().then(function (R) {

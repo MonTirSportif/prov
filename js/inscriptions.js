@@ -114,8 +114,17 @@
         return new Promise(function (ok, ko) { c.toBlob(function (b) { if (b && b.size <= MAX_AFF) ok(b); else ko(new Error('Cette image est trop lourde.')); }, 'image/jpeg', .88); });
       }).then(function (b) { URL.revokeObjectURL(u); return b; }, function (e) { URL.revokeObjectURL(u); throw e; });
   }
-  function envoyerAffiche(jeton, a) {
+  /* bandeau avec le QR code de la page du match, sous l'affiche (js/qr.js) ; en cas d'échec, l'affiche part telle quelle */
+  function avecQR(f, id) {
+    return Promise.resolve(window.MTS_QR_PRET).then(function (Q) {
+      if (!Q) return f;
+      var u = Q.site + 'inscription.html?m=' + id, t = 'Scannez pour vous inscrire';
+      return (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '') ? Q.affichePdf : Q.image)(f, u, t);
+    }).then(function (b) { return b.size <= MAX_AFF ? b : f; }, function () { return f; });
+  }
+  function envoyerAffiche(jeton, a, id) {
     if (!a || !(a.fichier || a.retirer)) return Promise.resolve();
+    if (a.fichier && id) return avecQR(a.fichier, id).then(function (b) { return envoyerAffiche(jeton, { fichier: b }); });
     var d = new FormData(); d.append('jeton', jeton);
     if (a.fichier) d.append('fichier', a.fichier, 'affiche'); else d.append('retirer', '1');
     return fetch(SB.BASE.replace('rest/v1/', 'functions/v1/insc-affiche'), { method: 'POST', headers: { apikey: SB.KEY }, body: d }).then(function (r) {
@@ -302,7 +311,7 @@
         '<p><button type="button" class="ics s-plus">Ajouter une série</button> <button type="button" class="ics s-prop">Remettre les heures proposées</button></p><p><small>Une série ajoutée suit la précédente, avec le temps de sortir, puis de s’installer.</small></p>' +
         '<h3>Les renseignements</h3>' + champ('limite', 'Dernier jour pour s’inscrire', 'type="date"', m.limite) +
         '<label for="f-infos">Informations pratiques<textarea id="f-infos" name="infos" rows="5" maxlength="2000" aria-describedby="a-infos">' + esc(m.infos) + '</textarea><small id="a-infos">Droits d’inscription, règlement sur place, cibles, récompenses, repas…</small></label>' +
-        '<label for="f-affiche">' + (m.affiche ? 'Remplacer l’affiche' : 'Affiche du match (facultatif)') + '<input id="f-affiche" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" aria-describedby="a-affiche"><small id="a-affiche">Une image ou un PDF, 5 Mo au plus. Elle est visible par tous sur la page du match.</small></label><p class="v-msg" id="aff-msg" aria-live="polite"></p>' +
+        '<label for="f-affiche">' + (m.affiche ? 'Remplacer l’affiche' : 'Affiche du match (facultatif)') + '<input id="f-affiche" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" aria-describedby="a-affiche"><small id="a-affiche">Une image ou un PDF, 5 Mo au plus. Elle est visible par tous sur la page du match. Un bandeau avec le QR code de cette page est ajouté dessous.</small></label><p class="v-msg" id="aff-msg" aria-live="polite"></p>' +
         (m.affiche ? '<p><a href="' + esc(urlAffiche(m)) + '" target="_blank" rel="noopener">Voir l’affiche actuelle (nouvel onglet)</a></p><label class="ck"><input type="checkbox" id="aff-non"><span>Retirer l’affiche actuelle</span></label>' : '') +
         champ('contact', 'Contact affiché aux tireurs' + OBL, 'required minlength="5" maxlength="160" autocomplete="off"', m.contact, 'Un e-mail ou un téléphone, visible par tous sur la page du match.') +
         (neuf ? champ('email', 'Votre e-mail d’organisateur' + OBL, 'type="email" required maxlength="160" autocomplete="email"', '', 'Il n’est pas affiché. Il sert à vous envoyer le lien de gestion.') +
@@ -432,7 +441,7 @@
     formulaire(null, 'Créer le match', function (p, aff) {
       return rpc('insc_creer', { p: p }).then(function (r) {
         /* le match existe déjà : une affiche refusée ne le fait pas perdre */
-        return envoyerAffiche(r.jeton, aff).then(function () { return r; }, function (e) { r.alerte = e.message; return r; });
+        return envoyerAffiche(r.jeton, aff, r.id).then(function () { return r; }, function (e) { r.alerte = e.message; return r; });
       }).then(function (r) {
         message('Le match « ' + p.titre + ' » est créé. Les inscriptions sont ouvertes.' + (p.prive === 'true' ? ' Il est privé : seules les personnes qui ont le lien peuvent le voir.' : ''), true);
         zone.innerHTML = (r.alerte ? '<p class="v-msg ko">' + esc(r.alerte) + ' Vous pourrez l’ajouter depuis votre page de gestion.</p>' : '') + '<p id="insc-mail" aria-live="polite">Envoi de l’e-mail avec vos liens…</p>' +
@@ -465,7 +474,7 @@
           }).join('') + '</section><section><h2>Modifier le match</h2><p>Les tireurs déjà inscrits ne sont pas prévenus. Écrivez-leur si une date ou une heure change.</p><div id="g-form"></div></section>' +
           '<section><h2>Supprimer le match</h2><p>Le match et toutes ses inscriptions sont effacés tout de suite, sans retour possible.</p><p class="m-acts"><button type="button" class="ics" id="g-suppr">Supprimer le match</button></p></section>';
         formulaire(m, 'Enregistrer les modifications', function (p, aff) {
-          return rpc('insc_modifier', { p_jeton: k, p: p }).then(function () { return envoyerAffiche(k, aff); }).then(function () { return ''; }, function (e) { if (/affiche/.test(e.message)) return e.message; throw e; })
+          return rpc('insc_modifier', { p_jeton: k, p: p }).then(function () { return envoyerAffiche(k, aff, m.id); }).then(function () { return ''; }, function (e) { if (/affiche/.test(e.message)) return e.message; throw e; })
             .then(function (al) { return charger().then(function () { message(al ? 'Le match est modifié, mais pas l’affiche. ' + al : 'Modifications enregistrées.', !al); }); });
         }).then(function (f) { $('g-form').appendChild(f); });
         $('g-ouvrir').addEventListener('click', function () { var b = this; occuper(b, function () { return rpc('insc_ouvrir', { p_jeton: k, p_ouverte: !m.ouverte }).then(charger).then(function () { message(m.ouverte ? 'Inscriptions fermées.' : 'Inscriptions rouvertes.', true); }); }); });

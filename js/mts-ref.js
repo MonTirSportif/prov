@@ -23,6 +23,8 @@
   }
   var P = null;
   window.MTS_SB = { KEY: KEY, BASE: BASE, get: get, getTout: getTout };
+  /* repère d'un match dans une adresse : calendrier.html#m-… et affiche.html?a=m-… */
+  window.mtsAncre = function (m) { return 'm-' + m.date_debut + '-' + String(m.tournoi || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
   window.mtsRef = function () {
     if (P) return P;
     P = Promise.all([
