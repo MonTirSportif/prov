@@ -1,0 +1,35 @@
+name: Clubs FFTir (chaque mois et à la demande)
+on:
+  schedule:
+    - cron: "37 3 1 * *"   # le 1er du mois
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  issues: write
+concurrency: clubs-fftir
+jobs:
+  clubs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comparer la base et l'annuaire de la FFTir (lecture seule)
+        id: releve
+        continue-on-error: true
+        run: python3 tools/clubs_fftir.py
+      - name: Signaler les écarts dans une fiche GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETAT: ${{ steps.releve.outcome }}
+        run: |
+          T="Clubs FFTir : écarts avec la base"
+          [ "$ETAT" = success ] || T="Clubs FFTir : la vérification a échoué"
+          [ -f rapport.md ] || [ "$ETAT" = success ] || echo "Erreur du script : voir le journal." > rapport.md
+          num() { gh issue list --state open --limit 100 --json number,title --jq ".[] | select(.title==\"$1\") | .number" | head -1; }
+          if [ "$ETAT" = success ]; then n=$(num "Clubs FFTir : la vérification a échoué"); [ -z "$n" ] || gh issue close "$n" --comment "La vérification fonctionne de nouveau."; fi
+          n=$(num "$T")
+          if [ -f rapport.md ]; then
+            if [ -z "$n" ]; then gh issue create --title "$T" --body-file rapport.md
+            else gh issue edit "$n" --body-file rapport.md; gh issue comment "$n" --body "Vérifié le $(date +%d/%m/%Y) : la liste ci-dessus est à jour."; fi
+          elif [ -n "$n" ]; then gh issue close "$n" --comment "Vérifié le $(date +%d/%m/%Y) : plus aucun écart."; fi
+          [ "$ETAT" = success ]

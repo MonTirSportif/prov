@@ -13,7 +13,7 @@
       return i && /^(de|des|du|la|le|les|en|et|sur|d|l)$/.test(m) ? m : m.charAt(0).toUpperCase() + m.slice(1);
     });
   }
-  var DEP = {}, PAS = 48, montres = PAS;
+  var DEP = {}, REG = {}, PAS = 48, montres = PAS;
   /* l'API rend 1000 lignes au plus : lecture par tranches */
   function tout(q, deja) { deja = deja || []; return SB.get(q + '&limit=1000&offset=' + deja.length).then(function (l) { deja = deja.concat(l); return l.length === 1000 ? tout(q, deja) : deja; }); }
   var F = $('clubs-form'), C = [], moi = null, carte = null;
@@ -35,9 +35,9 @@
       '<a href="https://www.fftir.org/ou-pratiquer/?club_num=' + esc(c.numero_fftir) + '" target="_blank" rel="noopener">Fiche FFTir' + qui + nv + '</a></p></li>';
   }
   function choisis() {
-    var mots = cle(F.q.value).split(' ').filter(Boolean), dep = F.dep.value, lig = F.ligue.value, dist = F.dist.value, prat = F.prat.value;
+    var mots = cle(F.q.value).split(' ').filter(Boolean), dep = F.dep.value, lig = F.ligue.value, reg = F.region.value, dist = F.dist.value, prat = F.prat.value;
     return C.filter(function (c) {
-      return (!lig || c.ligue === lig) && (!dep || c.departement === dep) && (!dist || c.distances.indexOf(dist) >= 0) && (!prat || c.pratiques.indexOf(prat) >= 0) && mots.every(function (m) { return c.cle.indexOf(m) >= 0; });
+      return (!lig || c.ligue === lig) && (!reg || REG[c.departement] === reg) && (!dep || c.departement === dep) && (!dist || c.distances.indexOf(dist) >= 0) && (!prat || c.pratiques.indexOf(prat) >= 0) && mots.every(function (m) { return c.cle.indexOf(m) >= 0; });
     }).sort(function (a, b) {
       if (moi) { var x = km(a), y = km(b); if (x !== y) return x === null ? 1 : y === null ? -1 : x - y; }
       return a.nom.localeCompare(b.nom, 'fr');
@@ -45,15 +45,15 @@
   }
   function rendre() {
     var l = choisis(), vus = l.slice(0, montres), reste = l.length - vus.length, z = $('clubs-france');
-    $('clubs-nb').textContent = l.length ? pl(l.length, 'club') + (moi ? ', du plus proche au plus loin' : '') + '.' : 'Aucun club ne correspond' + (F.ligue.value ? ' dans cette ligue.' : '. Enlevez un critère.');
-    z.hidden = !(F.ligue.value && F.q.value && !l.length);
+    $('clubs-nb').textContent = l.length ? pl(l.length, 'club') + (moi ? ', du plus proche au plus loin' : '') + '.' : 'Aucun club ne correspond' + (F.ligue.value ? ' dans cette ligue.' : F.region.value ? ' dans cette région.' : '. Enlevez un critère.');
+    z.hidden = !((F.ligue.value || F.region.value) && F.q.value && !l.length);
     $('clubs-plus').hidden = !reste; $('clubs-plus').textContent = 'Afficher plus de clubs (' + reste + ' restants)';
     zone.innerHTML = vus.map(fiche).join('');
     if (carte) carte(l);
   }
-  /* départements de la ligue choisie seulement */
+  /* départements de la ligue ou de la région choisie seulement */
   function departements() {
-    var v = F.dep.value, D = {}; C.forEach(function (c) { if (!F.ligue.value || c.ligue === F.ligue.value) D[c.departement] = 1; });
+    var v = F.dep.value, D = {}; C.forEach(function (c) { if ((!F.ligue.value || c.ligue === F.ligue.value) && (!F.region.value || REG[c.departement] === F.region.value)) D[c.departement] = 1; });
     F.dep.innerHTML = '<option value="">Tous</option>' + Object.keys(D).sort().map(function (d) { return '<option value="' + esc(d) + '"' + (d === v ? ' selected' : '') + '>' + esc(DEP[d] || d) + ' (' + esc(d) + ')</option>'; }).join('');
   }
   function changer() { montres = PAS; rendre(); }
@@ -104,7 +104,7 @@
   }
   function montrer(id) {
     var e = $(id);
-    if (!e && C.some(function (c) { return 'club-' + c.numero_fftir === id; })) { F.dist.value = F.prat.value = F.dep.value = F.ligue.value = ''; departements(); F.q.value = id.slice(5); changer(); e = $(id); }
+    if (!e && C.some(function (c) { return 'club-' + c.numero_fftir === id; })) { F.dist.value = F.prat.value = F.dep.value = F.ligue.value = F.region.value = ''; departements(); F.q.value = id.slice(5); changer(); e = $(id); }
     if (!e) return false;
     [].forEach.call(zone.querySelectorAll('.vise'), function (x) { x.classList.remove('vise'); });
     e.classList.add('vise'); e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); return true;
@@ -115,20 +115,22 @@
     if (!navigator.geolocation) { t.textContent = 'Votre appareil ne donne pas sa position. Cherchez par ville.'; return; }
     b.disabled = true; t.textContent = 'Recherche de votre position…';
     navigator.geolocation.getCurrentPosition(function (p) {
-      b.disabled = false; moi = [p.coords.latitude, p.coords.longitude]; F.ligue.value = ''; departements(); montres = PAS; b.textContent = 'Revenir à l’ordre alphabétique';
+      b.disabled = false; moi = [p.coords.latitude, p.coords.longitude]; F.ligue.value = F.region.value = ''; departements(); montres = PAS; b.textContent = 'Revenir à l’ordre alphabétique';
       t.textContent = 'Clubs classés par distance à vol d’oiseau. Votre position reste dans votre appareil.'; rendre();
     }, function () { b.disabled = false; t.textContent = 'Position indisponible ou refusée. Cherchez plutôt par ville.'; }, { timeout: 10000, maximumAge: 300000 });
   });
   window.addEventListener('hashchange', function () { if (/^#club-\d+$/.test(location.hash)) montrer(location.hash.slice(1)); });
   F.addEventListener('submit', function (e) { e.preventDefault(); });
-  F.addEventListener('input', function (e) { if (e.target === F.ligue) { F.dep.value = ''; departements(); } changer(); });
+  F.addEventListener('input', function (e) { /* ligue ou région : l'une remplace l'autre */
+    if (e.target === F.ligue || e.target === F.region) { (e.target === F.ligue ? F.region : F.ligue).value = ''; F.dep.value = ''; departements(); } changer(); });
   F.addEventListener('reset', function () { setTimeout(function () { F.ligue.value = moi ? '' : 'Provence'; departements(); changer(); }, 0); });
-  $('clubs-france').addEventListener('click', function () { F.ligue.value = ''; F.dep.value = ''; departements(); changer(); F.q.focus(); });
+  $('clubs-france').addEventListener('click', function () { F.ligue.value = F.region.value = ''; F.dep.value = ''; departements(); changer(); F.q.focus(); });
   $('clubs-plus').addEventListener('click', function () { var n = zone.children.length; montres += PAS; rendre(); if (zone.children[n]) zone.children[n].focus(); });
-  Promise.all([tout('clubs?select=numero_fftir,nom,abreviation,ligue,departement,ville,code_postal,adresse,stands,site,distances,pratiques,lat,lon,position_precise&order=numero_fftir'), SB.get('departements?select=code,nom')]).then(function (r) {
-    C = r[0]; r[1].forEach(function (d) { DEP[d.code] = d.nom; }); var P = {}, G = {};
-    C.forEach(function (c) { c.distances = c.distances || []; c.pratiques = c.pratiques || []; c.pratiques.forEach(function (p) { P[p] = 1; }); c.cle = cle([c.nom, c.abreviation, c.ville, c.code_postal, DEP[c.departement], c.ligue, c.numero_fftir].concat(lieux(c).map(function (s) { return s.adresse; })).join(' ')); });
-    C.forEach(function (c) { if (c.ligue) G[c.ligue] = 1; });
+  Promise.all([tout('clubs?select=numero_fftir,nom,abreviation,ligue,departement,ville,code_postal,adresse,stands,site,distances,pratiques,lat,lon,position_precise&order=numero_fftir'), SB.get('departements?select=code,nom,region')]).then(function (r) {
+    C = r[0]; r[1].forEach(function (d) { DEP[d.code] = d.nom; REG[d.code] = d.region; }); var P = {}, G = {}, H = {};
+    C.forEach(function (c) { c.distances = c.distances || []; c.pratiques = c.pratiques || []; c.pratiques.forEach(function (p) { P[p] = 1; }); c.cle = cle([c.nom, c.abreviation, c.ville, c.code_postal, DEP[c.departement], REG[c.departement], c.ligue, c.numero_fftir].concat(lieux(c).map(function (s) { return s.adresse; })).join(' ')); });
+    C.forEach(function (c) { if (c.ligue) G[c.ligue] = 1; if (REG[c.departement]) H[REG[c.departement]] = 1; });
+    options(F.region, Object.keys(H).sort(function (a, b) { return a.localeCompare(b, 'fr'); }));
     options(F.ligue, Object.keys(G).sort(function (a, b) { return a.localeCompare(b, 'fr'); })); F.ligue.value = 'Provence'; departements();
     options(F.prat, Object.keys(P).sort(function (a, b) { return a.localeCompare(b, 'fr'); }));
     rendre(); creerCarte(); if (/^#club-\d+$/.test(location.hash)) montrer(location.hash.slice(1));

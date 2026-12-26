@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : annuaire des clubs (en complément de site.css et prov.css) */
 .cl-cache{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-#clubs-form{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:.8rem;align-items:end;margin:0 0 .8rem}
+#clubs-form{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;align-items:end;margin:0 0 .8rem}
 #clubs-form label{font-weight:700;min-width:0}#clubs-form input,#clubs-form select{display:block;box-sizing:border-box;width:100%;min-height:44px;margin-top:.3rem;padding:.4rem .6rem;font:inherit;font-weight:400;font-size:1rem;border:1px solid #7b8794;border-radius:10px;background:var(--card,#fff);color:var(--txt,#1b2430)}
 .cl-b2,.cl-acts a{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:.3rem 1rem;border:2px solid var(--mts-acc,#c8102e);border-radius:99px;background:transparent;color:var(--mts-acc-texte,#c8102e);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
 .cl-b2{margin:0 .3rem .5rem 0}#carte-tout{margin-top:.6rem}.cl-b2:disabled{opacity:.55}.cl-acts{display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0 0}.cl-acts a.cl-b{background:#c8102e;border-color:#c8102e;color:#fff}
