@@ -88,3 +88,15 @@
 .insc-ep{display:block;font-style:normal;font-weight:600}.insc-serie[hidden],.insc-series[hidden]{display:none!important}#insc .annonce .s-ep-l{margin-bottom:.7rem}.s-epreuve{width:100%;min-height:44px}
 .insc-part{display:flex;flex-wrap:wrap;gap:.6rem}
 @media print{.insc-part{display:none}}
+/* « Ce qui sera enregistré » : bandeau à déplier sur téléphone, colonne à côté du formulaire sur grand écran */
+#insc form.a-recap{display:flex;flex-direction:column;align-items:stretch}
+.rec-c{position:sticky;top:4.4rem;z-index:5}
+.rec{background:var(--card,#fff);color:var(--txt,#1b2430);border:1px solid var(--line,#d5dbe3);border-top:5px solid #ffcf33;border-radius:12px;box-shadow:0 6px 18px rgba(27,36,48,.12)}
+.rec summary{position:relative;min-height:44px;box-sizing:border-box;padding:.55rem 2.6rem .55rem .9rem;cursor:pointer}.rec-d{display:block;font-size:.89rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rec[open] .rec-d{display:none}.rec-r{display:block;font-size:.89rem;font-weight:400}
+.rec-l{position:relative;max-height:min(50vh,26rem);overflow-y:auto;padding:0 .9rem .7rem}.rec-l p{margin:.6rem 0 0;font-size:.89rem}
+#insc .rec dl{display:block;margin:0}#insc .rec dl div{display:block;margin:0;padding:.4rem 0;border-top:1px solid var(--line,#d5dbe3)}.rec dt{font-size:.89rem}.rec dd{margin:0;font-weight:700;overflow-wrap:anywhere;white-space:pre-line}
+.rec dd.rec-v{font-weight:400}.rec dd.rec-m{color:var(--mts-acc-texte,#c8102e)}
+@media(prefers-reduced-motion:no-preference){.rec .maj{animation:rec-maj 1.6s}@keyframes rec-maj{0%{background:#ffe36e;color:#1b2430}100%{background:transparent}}}
+#insc form.a-recap :is(input,select,textarea,summary){scroll-margin-top:10rem}
+@media(min-width:1000px){#insc form.a-recap{position:relative;max-width:none;padding-right:22rem}.rec-c{position:absolute;top:0;right:0;bottom:0;width:20rem}.rec{position:sticky;top:5.5rem}.rec-l{max-height:calc(100vh - 13rem)}}
+#insc .rec summary::after{right:.9rem;top:.35rem}
