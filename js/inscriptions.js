@@ -479,10 +479,10 @@
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (x) { if (r.ok && x.id) return x; throw new Error(x.erreur || 'Le match n’a pas pu être créé. Réessayez plus tard.'); });
       }, function () { throw new Error('Pas de connexion. Vérifiez le réseau et réessayez.'); }).then(function (r) {
-        message('Le match « ' + p.titre + ' » est enregistré. Il reste à le confirmer.', true);
+        message('Votre demande est enregistrée. Le match « ' + p.titre + ' » sera créé quand vous l’aurez confirmé.', true);
         zone.innerHTML = '<section data-mts-prive><h2>Confirmez avec l’e-mail reçu</h2>' + (r.affiche === false ? '<p class="v-msg ko">L’affiche n’a pas pu être enregistrée. Vous pourrez l’ajouter depuis votre page de gestion.</p>' : '') +
-          '<ol><li>Ouvrez l’e-mail envoyé à <b>' + esc(p.email) + '</b>. Regardez aussi dans les courriers indésirables.</li><li>Ouvrez le lien « Confirmer et gérer le match » dans les 2 jours.</li><li>Le match devient visible et les inscriptions s’ouvrent.</li></ol>' +
-          '<p>Gardez cet e-mail : son lien sert ensuite à voir les inscrits et à modifier le match.</p><p>Rien reçu, ou adresse mal écrite ? <a href="inscription-creer.html">Créez le match à nouveau</a> : celui-ci sera effacé tout seul.</p></section>';
+          '<ol><li>Ouvrez l’e-mail envoyé à <b>' + esc(p.email) + '</b>. Regardez aussi dans les courriers indésirables.</li><li>Ouvrez le lien « Confirmer et gérer le match » dans les 2 jours.</li><li>Le match est créé et les inscriptions s’ouvrent.</li></ol>' +
+          '<p>Gardez cet e-mail : son lien sert ensuite à voir les inscrits et à modifier le match.</p><p>Rien reçu, ou adresse mal écrite ? <a href="inscription-creer.html">Remplissez le formulaire à nouveau</a> : cette demande sera effacée toute seule.</p></section>';
       });
     }).then(function (f) { zone.innerHTML = ''; zone.appendChild(f); }).catch(indispo);
   }
@@ -515,12 +515,23 @@
   function gerer() {
     var k = secret();
     if (!k) { zone.innerHTML = '<p>Ouvrez cette page avec votre lien de gestion, reçu à la création du match.</p>'; return; }
+    /* match pas encore confirmé : ouvrir ce lien le crée vraiment, et MonTirSportif est prévenu (fonction insc-confirmer) */
+    function confirmerMatch() {
+      zone.innerHTML = '<p>Confirmation de votre match…</p>';
+      function echec() { throw new Error('La confirmation n’a pas pu se faire. Votre match n’est pas encore créé : rouvrez le lien de l’e-mail dans quelques minutes.'); }
+      return fetch(SB.BASE.replace('rest/v1/', 'functions/v1/insc-confirmer'), { method: 'POST', headers: { apikey: SB.KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ jeton: k }) })
+        .then(function (r) { return r.ok ? r.json() : {}; }, function () { return {}; }).then(function (d) {
+          if (!d.confirme) echec();
+          return charger().then(function () { message('C’est confirmé : votre match est créé et les inscriptions sont ouvertes. Gardez votre lien de gestion.', true); });
+        });
+    }
+    var tente = false;
     function charger() {
       return rpc('insc_gerer', { p_jeton: k }).then(function (m) {
         if (!m) { zone.innerHTML = '<p>Ce lien de gestion est inconnu, ou le match a été supprimé.</p>'; return; }
         $('insc-titre').textContent = m.titre;
         if (m.masquee) { zone.innerHTML = '<p><b>Ce match a été retiré du site par MonTirSportif.</b> Les inscrits ne sont plus visibles ici. Pour toute question, écrivez à <a href="mailto:contact@montirsportif.fr">contact@montirsportif.fr</a>.</p>'; return; }
-        if (m.confirme_maintenant) message('C’est confirmé : le match est visible et les inscriptions sont ouvertes. Gardez votre lien de gestion.', true);
+        if (m.a_confirmer && !tente) { tente = true; return confirmerMatch(); }
         var N = m.inscrits.length, P = m.series.reduce(function (t, s) { return t + s.places; }, 0);
         zone.innerHTML = '<section><h2>Le point sur le match</h2><p>' + 'Match ' + (m.prive ? 'privé' : 'public') + '. Inscriptions ' + (m.inscriptible ? 'ouvertes' : 'fermées') + '. ' + pl(N, 'inscrit') + ' pour ' + pl(P, 'place') + '.</p>' +
           '<p class="m-acts"><button type="button" class="ics" id="g-ouvrir">' + (m.ouverte ? 'Fermer les inscriptions' : 'Rouvrir les inscriptions') + '</button> <a href="inscription.html?m=' + m.id + '">Voir la page du match, ou inscrire un tireur</a></p>' +
