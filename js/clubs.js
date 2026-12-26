@@ -67,22 +67,37 @@
       var m = L.map('clubs-carte', { scrollWheelZoom: false, zoomControl: false, zoomAnimation: !calme, fadeAnimation: !calme, markerZoomAnimation: !calme }).setView([43.95, 5.6], 8);
       L.control.zoom({ position: 'bottomleft', zoomInTitle: 'Agrandir la carte', zoomOutTitle: 'Réduire la carte' }).addTo(m); m.attributionControl.setPrefix('');
       L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}', { minZoom: 5, maxZoom: 18, attribution: '© IGN – Géoplateforme' }).addTo(m);
-      function cadrer() { if (vus.length) m.fitBounds(L.latLngBounds(vus), { padding: [40, 40], maxZoom: 13, animate: false }); }
+      /* cadrage : la métropole d'abord ; l'outre-mer seulement s'il est seul dans la recherche */
+      function cadrer() {
+        var F1 = vus.filter(function (p) { return p[0] > 41 && p[0] < 52 && p[1] > -6 && p[1] < 10; });
+        if (vus.length) m.fitBounds(L.latLngBounds(F1.length ? F1 : vus), { padding: [40, 40], maxZoom: 13, animate: false });
+      }
       $('carte-tout').addEventListener('click', cadrer);
       $('clubs-carte').addEventListener('click', function (e) {
         var a = e.target.closest('a[href^="#club-"]'); if (!a) return; e.preventDefault(); montrer(a.getAttribute('href').slice(1));
       });
-      carte = function (l) {
-        var G = {}; if (pins) pins.remove(); pins = L.layerGroup().addTo(m); if (ici) ici.remove();
-        l.forEach(function (c) { if (typeof c.lat === 'number') { var k = c.lat.toFixed(3) + ',' + c.lon.toFixed(3); (G[k] = G[k] || []).push(c); } });
-        vus = Object.keys(G).map(function (k) {
-          var g = G[k], n = g.length, p = [g[0].lat, g[0].lon], nom = n > 1 ? n + ' clubs à ' + ville(g[0].ville) : g[0].nom + ', ' + ville(g[0].ville);
-          L.marker(p, { title: nom, alt: nom, icon: L.divIcon({ className: 'cl-pin', html: '<span aria-hidden="true"><b>' + (n > 1 ? n : '●') + '</b></span>', iconSize: [44, 44], iconAnchor: [22, 44], popupAnchor: [0, -42] }) })
-            .bindPopup('<p><b>' + esc(ville(g[0].ville)) + '</b></p><ul>' + g.map(function (c) { return '<li><a href="#club-' + esc(c.numero_fftir) + '">' + esc(c.nom) + '</a></li>'; }).join('') + '</ul>', { maxWidth: 260, maxHeight: 190, autoPanPadding: [12, 12] }).addTo(pins);
-          return p;
+      var liste = [];
+      /* repères regroupés quand ils se touchent ; un gros groupe s'ouvre en agrandissant la carte */
+      function placer() {
+        var G = {}, z = m.getZoom(), pas = z >= 13 ? .001 : 360 / (256 * Math.pow(2, z)) * 40;
+        if (pins) pins.remove(); pins = L.layerGroup().addTo(m);
+        liste.forEach(function (c) { var k = Math.round(c.lat / pas) + ',' + Math.round(c.lon / pas); (G[k] = G[k] || []).push(c); });
+        Object.keys(G).forEach(function (k) {
+          var g = G[k], n = g.length, p = [g[0].lat, g[0].lon], V = {}; g.forEach(function (c) { V[ville(c.ville)] = 1; }); V = Object.keys(V);
+          if (V.length > 1) p = [0, 1].map(function (i) { return g.reduce(function (t, c) { return t + (i ? c.lon : c.lat); }, 0) / n; });
+          var nom = n > 1 ? n + ' clubs ' + (V.length > 1 ? 'autour de ' : 'à ') + V[0] : g[0].nom + ', ' + V[0], gros = n > 12 && V.length > 1 && z < 13;
+          var r = L.marker(p, { title: nom, alt: nom, icon: L.divIcon({ className: 'cl-pin', html: '<span aria-hidden="true"><b>' + (n > 1 ? n : '●') + '</b></span>', iconSize: [44, 44], iconAnchor: [22, 44], popupAnchor: [0, -42] }) }).addTo(pins);
+          function ouvrir() { m.fitBounds(L.latLngBounds(g.map(function (c) { return [c.lat, c.lon]; })), { padding: [40, 40], maxZoom: 13 }); if (m.getZoom() === z) m.setView(p, z + 2); }
+          if (gros) r.on('click', ouvrir).on('keypress', function (e) { if (e.originalEvent.key === 'Enter') ouvrir(); });
+          else r.bindPopup('<p><b>' + esc(V.length > 1 ? nom : V[0]) + '</b></p><ul>' + g.map(function (c) { return '<li><a href="#club-' + esc(c.numero_fftir) + '">' + esc(c.nom) + (V.length > 1 ? ', ' + esc(ville(c.ville)) : '') + '</a></li>'; }).join('') + '</ul>', { maxWidth: 260, maxHeight: 190, autoPanPadding: [12, 12] });
         });
+      }
+      m.on('zoomend', placer);
+      carte = function (l) {
+        if (ici) ici.remove();
+        liste = l.filter(function (c) { return typeof c.lat === 'number'; }); vus = liste.map(function (c) { return [c.lat, c.lon]; });
         if (moi) { ici = L.circleMarker(moi, { radius: 9, color: '#fff', weight: 3, fillColor: '#1f5591', fillOpacity: 1 }).bindTooltip('Vous êtes ici').addTo(m); vus = vus.slice(0, 5).concat([moi]); }
-        cadrer();
+        cadrer(); placer();
       };
       carte(choisis());
     }).catch(function () { $('carte').hidden = true; });
