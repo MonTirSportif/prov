@@ -68,7 +68,7 @@
     if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copie')).then(fait, main); else main();
   });
 
-  function clubs() { return SB.get('clubs?select=nom,abreviation,ville,adresse,code_postal,site&order=nom').catch(function () { return []; }); }
+  function clubs() { return SB.get('clubs?select=nom,abreviation,ville,adresse,code_postal,stands,site&order=nom').catch(function () { return []; }); }
   function datalist(l) { return '<datalist id="insc-clubs">' + l.map(function (c) { return '<option value="' + esc(c.nom) + '">' + esc([c.abreviation, c.ville].filter(Boolean).join(' – ')) + '</option>'; }).join('') + '</datalist>'; }
   function champ(id, lib, attrs, v, aide) {
     return '<label for="f-' + id + '">' + lib + '<input id="f-' + id + '" name="' + id + '" ' + attrs + ' value="' + esc(v) + '"' + (aide ? ' aria-describedby="a-' + id + '"' : '') + '>' +
@@ -288,7 +288,7 @@
       function choix(v, titre, texte, coche) { return '<label class="insc-serie"><input type="radio" name="visible" value="' + v + '" required' + (coche ? ' checked' : '') + '><span><b>' + titre + '</b><small>' + texte + '</small></span></label>'; }
       f.innerHTML = '<fieldset><legend>Le match est-il public ou privé ?' + OBL + '</legend><div class="insc-series">' +
         choix('public', 'Public', 'Visible par tous, dans la liste et sur la carte.', !neuf && !m.prive) + choix('prive', 'Privé', 'Absent de la liste et de la carte. Il faut le lien pour le voir et s’inscrire.', !neuf && m.prive) + '</div></fieldset><h3>Le match</h3>' + champ('titre', 'Nom du match' + OBL, 'required minlength="3" maxlength="120" autocomplete="off"', m.titre) +
-        champ('club', 'Club organisateur' + OBL, 'required minlength="2" maxlength="120" list="insc-clubs" autocomplete="off"', m.club, 'Tapez le nom, l’abréviation ou la ville. L’adresse et le site connus se remplissent seuls.') + datalist(r[1]) + '<p class="v-msg" id="club-info" aria-live="polite"></p>' +
+        champ('club', 'Club organisateur' + OBL, 'required minlength="2" maxlength="120" list="insc-clubs" autocomplete="off"', m.club, 'Tapez le nom, l’abréviation ou la ville. L’adresse et le site connus se remplissent seuls.') + datalist(r[1]) + '<p class="v-msg" id="club-info" aria-live="polite"></p><p class="m-acts" id="club-stands"></p>' +
         champ('site', 'Lien vers le site du club (facultatif)', 'type="text" inputmode="url" maxlength="300" autocomplete="url"', m.site, 'Exemple : https://www.mon-club.fr') +
         champ('lieu', 'Stand et adresse', 'maxlength="200" autocomplete="off"', m.lieu) + champsVille(m) +
         '<fieldset><legend>Épreuves' + OBL + '</legend>' + '<p>Ouvrez une discipline, ou cherchez par nom ou par code.</p><label for="e-q">Rechercher une épreuve<input id="e-q" type="search" autocomplete="off"></label><p class="v-msg" id="e-msg" aria-live="polite"></p>' + groupes() + champ('autres', 'Autres épreuves', 'maxlength="600" autocomplete="off"', autres.join(', '), 'Seulement si l’épreuve n’est pas dans la liste. Séparez-les par une virgule.') + '</fieldset>' +
@@ -329,17 +329,27 @@
       numeros();
       /* heures proposées : la plus longue des épreuves choisies. Une heure tapée ou effacée à la main n'est plus touchée. */
       /* club connu de la base : son site et l'adresse de son stand sont proposés. Un champ rempli à la main n'est jamais remplacé. */
-      var parClub = {}, fc = f.elements.club, fl = f.elements.lieu, fs = f.elements.site, fp = f.elements.code_postal, info = f.querySelector('#club-info');
+      var parClub = {}, fc = f.elements.club, fl = f.elements.lieu, fs = f.elements.site, fp = f.elements.code_postal, info = f.querySelector('#club-info'), zs = f.querySelector('#club-stands');
       r[1].forEach(function (c) { parClub[c.nom] = c; });
       function libre(i) { return !i.value || i.dataset.auto === i.value; }
       function poser(i, v) { if (libre(i)) i.value = i.dataset.auto = v || ''; }
       fc.addEventListener('change', function () {
-        var c = parClub[fc.value]; info.textContent = ''; if (!c) return;
+        var c = parClub[fc.value]; info.textContent = zs.innerHTML = ''; if (!c) return;
         var place = libre(fl) && libre(fp);
         poser(fs, c.site);
         if (!place) return;
         poser(fl, c.adresse); fp.value = fp.dataset.auto = c.code_postal || ''; f.chercherVille(c.ville);
+        if (c.stands) {
+          info.textContent = 'Ce club a plusieurs stands : choisissez celui du match.';
+          zs.innerHTML = c.stands.map(function (x, i) { return '<button type="button" class="ics" data-stand="' + i + '">' + esc(x.nom) + '</button>'; }).join(' ');
+          return;
+        }
         info.textContent = c.adresse ? 'L’adresse du stand est proposée ci-dessous : vérifiez-la.' : c.code_postal ? 'La ville du club est proposée ci-dessous. Ajoutez l’adresse du stand.' : 'L’adresse de ce club n’est pas connue : indiquez le lieu du match.';
+      });
+      zs.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-stand]'), x = b && parClub[fc.value] && parClub[fc.value].stands[b.dataset.stand]; if (!x) return;
+        fl.value = fl.dataset.auto = x.adresse; fp.value = fp.dataset.auto = x.code_postal; f.chercherVille(x.ville);
+        info.textContent = 'Adresse proposée : ' + x.adresse + '. Vérifiez-la ci-dessous.';
       });
       /* affiche : vérifiée dès le choix du fichier */
       var fa = f.querySelector('#f-affiche'), am = f.querySelector('#aff-msg'), pret = Promise.resolve(null);
