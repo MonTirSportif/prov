@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-26-qr-admin-son-menu-fin-details';
+var VERSION = 'mts-prov-2026-12-26-qr-admin-son-menu-fin-details-aide';
 var PRECACHE = [
   "./",
   "index.html",
@@ -44,6 +44,8 @@ var PRECACHE = [
   "img/salon-logo.png",
   "img/aubagne-logo.png",
   "offline.html",
+  "inscription-mode-emploi-club.html",
+  "inscription-mode-emploi-tireur.html",
   "reglement-10m-2026-2027.html",
   "js/plan.js?v=20261223harmo",
   "img/matchs-en-provence-logo.png",
