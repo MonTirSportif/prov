@@ -1,6 +1,6 @@
 /* MonTirSportif – site Prov : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-prov-2026-12-26-annuaire-cp';
+var VERSION = 'mts-prov-2026-12-26-mon-parcours';
 var PRECACHE = [
   "./",
   "index.html",
@@ -18,6 +18,8 @@ var PRECACHE = [
   "resultats.html",
   "classements.html",
   "podiums.html",
+  "mon-parcours.html",
+  "js/parcours.js?v=20261226",
   "calendrier.html",
   "clubs.html",
   "js/calendrier.js?v=20261223harmo",

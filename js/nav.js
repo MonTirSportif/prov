@@ -55,6 +55,7 @@ function MTS_L(fr, en) { return window.MTS_IT ? (window.MTS_ITD ? window.MTS_ITD
     'classements.html': ['Classements', 'index.html'],
     'calendrier.html': ['Calendrier', 'index.html'],
     'clubs.html': ['Annuaire des clubs', 'index.html'],
+    'mon-parcours.html': ['Mon parcours', 'classements.html'],
     'podiums.html': ['Podiums', 'classements.html'],
     'podiums-arbalete.html': ['Podiums de l’arbalète', 'classements.html'],
     'calendrier.html': ['Calendrier', 'index.html'],
