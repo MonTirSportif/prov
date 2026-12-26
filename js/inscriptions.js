@@ -488,11 +488,25 @@
     }
     charger().catch(indispo);
   }
-  /* action sans retour : un premier appui demande confirmation, le second agit */
+  /* deux notes brèves quand une confirmation est demandée ; sans son possible, rien ne change */
+  var audio = null;
+  function signal() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      [[660, 0], [440, .18]].forEach(function (x) {
+        var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + x[1] + .02;
+        o.frequency.value = x[0]; o.connect(g); g.connect(audio.destination);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .16);
+        o.start(t); o.stop(t + .17);
+      });
+    } catch (e) {}
+  }
+  /* action sans retour : un premier appui demande confirmation, avec un signal sonore, le second agit */
   function deuxFois(b, texte, f) {
     var t0 = b.textContent, t;
     b.addEventListener('click', function () {
-      if (!b.classList.contains('sur')) { b.classList.add('sur'); b.textContent = texte; b.removeAttribute('aria-label'); t = setTimeout(function () { b.classList.remove('sur'); b.textContent = t0; }, 6000); return; }
+      if (!b.classList.contains('sur')) { b.classList.add('sur'); signal(); b.textContent = texte; b.removeAttribute('aria-label'); t = setTimeout(function () { b.classList.remove('sur'); b.textContent = t0; }, 6000); return; }
       clearTimeout(t); occuper(b, f);
     });
   }
