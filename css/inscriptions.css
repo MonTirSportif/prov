@@ -85,3 +85,4 @@
 .insc-dep{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem}.insc-dep select{min-height:44px;max-width:13rem;font-size:1rem}
 .insc-part{position:relative;margin:.8rem 0}.insc-part .share-wrap{margin-left:0}.insc-part .share-btn{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.35rem 1rem;font-size:1rem;font-weight:700;border-color:var(--acc,#c8102e)}.insc-part .share-menu a,.insc-part .share-menu button{min-height:44px}
 @media print{.insc-part{display:none}}
+.insc-ep{display:block;font-style:normal;font-weight:600}.insc-serie[hidden],.insc-series[hidden]{display:none!important}#insc .annonce .s-ep-l{margin-bottom:.7rem}.s-epreuve{width:100%;min-height:44px}

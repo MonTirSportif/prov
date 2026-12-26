@@ -227,14 +227,16 @@
       $('insc-titre').textContent = m.titre;
       $('insc-lead').textContent = dates(m) + ', ' + ou(m) + '.';
       var g = garde || {}, dispo = m.inscriptible && m.series.some(function (s) { return !s.passee && restantes(s); });
+      /* épreuves des séries ; une série ancienne sans épreuve laisse le choix au tireur */
+      var E = m.epreuves.filter(function (x) { return m.series.some(function (s) { return s.epreuve === x; }); }), libreE = m.series.some(function (s) { return !s.epreuve; });
       function opt(l, v) { return (l.length > 1 ? '<option value="">Choisir</option>' : '') + l.map(function (x) { return '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
       zone.innerHTML = '<section><h2>Le match</h2><div class="card">' + (m.prive ? '<p><b>Match privé.</b> Il n’est pas dans la liste publique : gardez le lien de cette page.</p>' : '') + vueAffiche(m) + '<p><b>Organisateur :</b> ' + esc(m.club) + (m.site ? '<br>' + lienClub(m) : '') + '</p><p><b>Lieu :</b> ' + esc(ou(m)) + '<br>' + lienMaps(m) + '</p><p><b>Épreuves :</b> ' + m.epreuves.map(esc).join(', ') +
         '</p><p><b>Catégories :</b> ' + m.categories.map(esc).join(', ') + '</p>' + (m.limite ? '<p><b>Inscriptions jusqu’au :</b> ' + le(m.limite) + '</p>' : '') +
         (m.infos ? '<p class="insc-infos">' + esc(m.infos) + '</p>' : '') + '<p><b>Contact :</b> ' + esc(m.contact) + '</p></div></section>' +
-        '<form class="annonce" id="insc-form" data-mts-prive><section><h2>Choisir une série</h2><p>L’heure en gras est celle du début du match'  + (m.series.some(function (s) { return s.fin; }) ? ', puis de la fin prévue' : '') + '.</p>' +
+        '<form class="annonce" id="insc-form" data-mts-prive><section><h2>Choisir une série</h2>' + (E.length > 1 ? '<label for="f-filtre">Votre épreuve<select id="f-filtre"><option value="">Toutes les épreuves</option>' + E.map(function (x) { return '<option' + (x === g.epreuve ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label><p class="v-msg" id="f-filtre-msg" aria-live="polite"></p>' : '') + '<p>Chaque série correspond à une épreuve. L’heure en gras est celle du début du match'  + (m.series.some(function (s) { return s.fin; }) ? ', puis de la fin prévue' : '') + '.</p>' +
         parJour(m.series, function (s) {
           var r = restantes(s), non = !m.inscriptible || s.passee || !r;
-          return '<label class="insc-serie' + (non ? ' non' : '') + '"><input type="radio" name="serie" value="' + s.id + '" required' + (non ? ' disabled' : '') + '><span><b>' + plage(s) + '</b>' + (s.entree ? '<small>' + entree(s) + '</small>' : '') + '<small>' +
+          return '<label class="insc-serie' + (non ? ' non' : '') + '"><input type="radio" name="serie" value="' + s.id + '" required' + (non ? ' disabled' : '') + '><span><b>' + plage(s) + '</b>' + (s.epreuve ? '<em class="insc-ep">' + esc(s.epreuve) + '</em>' : '') + (s.entree ? '<small>' + entree(s) + '</small>' : '') + '<small>' +
             (s.passee ? 'Passée' : r ? pl(r, 'place') + (r > 1 ? ' libres' : ' libre') + ' sur ' + s.places : 'Complet') + '</small></span></label>';
         }) + '</section>' + (!dispo ? '<p class="card">' + (m.inscriptible ? 'Toutes les séries sont complètes.' : 'Les inscriptions à ce match sont closes.') + ' Pour toute question, contactez l’organisateur.</p></form>' :
         '<section><h2>Vos informations</h2><div class="insc-champs"><div class="row2">' + champ('nom', 'Nom' + OBL, 'required maxlength="80" autocomplete="family-name"', g.nom) + champ('prenom', 'Prénom' + OBL, 'required maxlength="80" autocomplete="given-name"', g.prenom) + '</div>' +
@@ -242,17 +244,29 @@
         champ('club', 'Club' + OBL, 'required minlength="2" maxlength="120" list="insc-clubs" autocomplete="off"', g.club, 'Tapez le nom, l’abréviation ou la ville, ou écrivez le nom de votre club s’il n’est pas proposé.') + datalist(C) +
         champsVille(g, true) +
         '<div class="row2"><label for="f-categorie">Catégorie' + OBL + '<select id="f-categorie" name="categorie" required>' + opt(m.categories, g.categorie) + '</select></label>' +
-        '<label for="f-epreuve">Épreuve' + OBL + '<select id="f-epreuve" name="epreuve" required>' + opt(m.epreuves, g.epreuve) + '</select></label></div>' +
+        (libreE ? '<label for="f-epreuve">Épreuve' + OBL + '<select id="f-epreuve" name="epreuve" required>' + opt(m.epreuves, g.epreuve) + '</select></label>' : '') + '</div>' +
         '<div class="row2">' + champ('email', 'E-mail' + OBL, 'type="email" required maxlength="160" autocomplete="email"', g.email) + champ('telephone', 'Téléphone (facultatif)', 'type="tel" maxlength="30" autocomplete="tel"', g.telephone) + '</div>' +
         '<label class="ck"><input type="checkbox" name="accord" value="1" required><span>J’accepte que ces informations soient enregistrées pour organiser ce match. Pour un mineur, je suis son responsable légal ou j’ai son accord.</span></label>' +
         (compteFait ? '' : '<label class="ck"><input type="checkbox" name="compte" value="1"><span>Créer aussi mon compte MonTirSportif gratuit avec cet e-mail (facultatif). Il garde vos favoris et vos données d’entraînement sur tous vos appareils.</span></label>') +
         '<p class="insc-rgpd">Seuls l’organisateur et MonTirSportif, qui gère l’outil, voient vos informations. Elles sont effacées au plus tard un an après le match. Vous pouvez vous désinscrire à tout moment avec votre lien personnel. <a href="inscriptions.html#donnees">Vos données</a></p>' +
         '<p><button type="submit" class="dop-btn">Valider mon inscription</button></p></div></section></form>');
       var f = $('insc-form'); if (dispo) brancherVille(f, g);
+      /* filtre par épreuve : montre seulement les séries de l'épreuve choisie */
+      var fi = $('f-filtre');
+      function filtrer() {
+        var v = fi.value, n = 0;
+        [].forEach.call(f.querySelectorAll('.insc-serie'), function (l) {
+          var i = l.querySelector('input'), s = m.series.filter(function (x) { return x.id === i.value; })[0], ok = !v || !s.epreuve || s.epreuve === v;
+          l.hidden = !ok; if (!ok) i.checked = false; else n++;
+        });
+        [].forEach.call(f.querySelectorAll('.insc-series'), function (z) { var vide = !z.querySelector('.insc-serie:not([hidden])'); z.hidden = vide; z.previousElementSibling.hidden = vide; });
+        $('f-filtre-msg').textContent = v ? pl(n, 'série') + ' pour cette épreuve.' : '';
+      }
+      if (fi) { fi.addEventListener('change', filtrer); filtrer(); }
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         var veut = coches(f, 'compte').length > 0, p = valeurs(f), s = m.series.filter(function (x) { return x.id === coches(f, 'serie')[0]; })[0];
-        p.serie = s && s.id; p.accord = 'true'; p.etranger = coches(f, 'etranger').length ? 'true' : '';
+        p.serie = s && s.id; if (s && s.epreuve) p.epreuve = s.epreuve; p.accord = 'true'; p.etranger = coches(f, 'etranger').length ? 'true' : '';
         occuper(f.querySelector('[type=submit]'), function () {
           return rpc('insc_inscrire', { p: p }).then(function (r) {
             garde = p; confirmer(m, s, p, r.jeton, veut);
@@ -303,10 +317,10 @@
         }).join('');
       }
       function ligne(s) {
-        return '<fieldset class="insc-ligne" data-id="' + esc(s.id || '') + '"><legend>Série</legend><div class="insc-l4"><label>Date<input type="date" class="s-jour" required value="' + esc(s.jour) +
+        return '<fieldset class="insc-ligne" data-id="' + esc(s.id || '') + '"><legend>Série</legend><label class="s-ep-l">Épreuve de cette série<select class="s-epreuve" required data-v="' + esc(s.epreuve || '') + '"' + (s.prises && s.epreuve ? ' disabled' : '') + '></select></label>' + '<div class="insc-l4"><label>Date<input type="date" class="s-jour" required value="' + esc(s.jour) +
           '"></label><label>Début du match<input type="time" class="s-debut" required value="' + esc(s.debut) + '"></label><label>Places<input type="number" class="s-places" required min="' + Math.max(1, s.prises || 0) + '" max="200" inputmode="numeric" value="' + esc(s.places) +
           '"></label><label>Entrée sur le pas de tir (facultatif)<input type="time" class="s-entree" value="' + esc(s.entree) + '"></label><label>Fin du match (facultatif)<input type="time" class="s-fin" value="' + esc(s.fin) + '"></label></div>' +
-          (s.prises ? '<small>' + pl(s.prises, 'inscrit') + ' : cette série ne peut pas être supprimée.</small>' : '<button type="button" class="ics s-moins">Supprimer cette série</button>') + '</fieldset>';
+          (s.prises ? '<small>' + pl(s.prises, 'inscrit') + ' : cette série garde son épreuve et ne peut pas être supprimée.</small>' : '<button type="button" class="ics s-moins">Supprimer cette série</button>') + '</fieldset>';
       }
       var f = document.createElement('form'); f.className = 'annonce insc-champs'; f.setAttribute('data-mts-prive', '');
       function choix(v, titre, texte, coche) { return '<label class="insc-serie"><input type="radio" name="visible" value="' + v + '" required' + (coche ? ' checked' : '') + '><span><b>' + titre + '</b><small>' + texte + '</small></span></label>'; }
@@ -317,7 +331,7 @@
         champ('lieu', 'Stand et adresse', 'maxlength="200" autocomplete="off"', m.lieu) + champsVille(m) +
         '<fieldset><legend>Épreuves' + OBL + '</legend>' + '<p>Ouvrez une discipline, ou cherchez par nom ou par code.</p><label for="e-q">Rechercher une épreuve<input id="e-q" type="search" autocomplete="off"></label><p class="v-msg" id="e-msg" aria-live="polite"></p>' + groupes() + champ('autres', 'Autres épreuves', 'maxlength="600" autocomplete="off"', autres.join(', '), 'Seulement si l’épreuve n’est pas dans la liste. Séparez-les par une virgule.') + '</fieldset>' +
         '<fieldset><legend>Catégories admises' + OBL + '</legend>' + cases('categories', K.concat(plus), neuf ? K : m.categories) + '</fieldset>' +
-        '<h3>Les séries</h3><p>Indiquez le début du match. L’entrée sur le pas de tir et la fin sont proposées d’après les épreuves choisies, quand leur durée est connue. Vous pouvez les changer ou les effacer.</p>' +
+        '<h3>Les séries</h3><p>Chaque série correspond à <b>une épreuve</b>. Deux épreuves tirées en même temps ? Créez deux séries à la même heure, avec leurs places.</p><p>Indiquez le début du match. L’entrée sur le pas de tir et la fin sont proposées d’après l’épreuve de la série, quand sa durée est connue. Vous pouvez les changer ou les effacer.</p>' +
         '<label for="s-cibles">Type de cibles<select id="s-cibles"><option value="duree_elec">Électroniques</option><option value="duree_papier">Papier</option></select></label>' +
         '<p id="s-info" aria-live="polite"></p><div class="s-liste">' + (m.series.length ? m.series : [{ jour: '', debut: '09:00', places: 10 }]).map(ligne).join('') + '</div>' +
         '<p><button type="button" class="ics s-plus">Ajouter une série</button> <button type="button" class="ics s-prop">Remettre les heures proposées</button></p><p><small>Une série ajoutée suit la précédente, avec le temps de sortir, puis de s’installer.</small></p>' +
@@ -348,7 +362,7 @@
       q.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });
       f.addEventListener('change', compter); compter();
       var L = f.querySelector('.s-liste');
-      function lire(x) { return { id: x.getAttribute('data-id'), jour: x.querySelector('.s-jour').value, debut: x.querySelector('.s-debut').value, entree: x.querySelector('.s-entree').value, fin: x.querySelector('.s-fin').value, places: x.querySelector('.s-places').value }; }
+      function lire(x) { return { id: x.getAttribute('data-id'), epreuve: x.querySelector('.s-epreuve').value, jour: x.querySelector('.s-jour').value, debut: x.querySelector('.s-debut').value, entree: x.querySelector('.s-entree').value, fin: x.querySelector('.s-fin').value, places: x.querySelector('.s-places').value }; }
       function numeros() { [].forEach.call(L.children, function (x, i) { x.querySelector('legend').textContent = 'Série ' + (i + 1); }); }
       numeros();
       /* heures proposées : la plus longue des épreuves choisies. Une heure tapée ou effacée à la main n'est plus touchée. */
@@ -382,32 +396,36 @@
         pret = x ? preparerAffiche(x).then(function (b) { am.textContent = 'Affiche prête : ' + x.name + '.'; return b; }) : Promise.resolve(null);
         pret.catch(function (e) { am.className = 'v-msg ko'; am.textContent = e.message; });
       });
-      var parLib = {}, cib = f.querySelector('#s-cibles'); r[2].forEach(function (e) { parLib[e.libelle] = e; });
-      function reperes() {
-        var o = { avant: 0, duree: 0, sans: [], long: '' }, l = coches(f, 'epreuves');
-        l.forEach(function (x) {
-          var e = parLib[x] || {}, d = e[cib.value];
-          if (e.avant_min) o.avant = Math.max(o.avant, e.avant_min);
-          if (d) { if (d > o.duree) { o.duree = d; o.long = x; } } else o.sans.push(x);
+      /* épreuves du match : cases cochées et texte libre ; virgules entre parenthèses gardées dans le nom de l'épreuve */
+      function choisies() { return coches(f, 'epreuves').concat(f.elements.autres.value.split(/,(?![^(]*\))/).map(function (x) { return x.trim(); }).filter(Boolean)); }
+      /* liste d'épreuves de chaque série, tenue à jour ; une seule épreuve : elle est choisie d'office */
+      function epreuvesSeries() {
+        var l = choisies();
+        [].forEach.call(L.querySelectorAll('.s-epreuve'), function (i) {
+          var v = i.value || i.dataset.v || '';
+          /* épreuve décochée par erreur : retrouvée si elle est cochée à nouveau */
+          if (v) i.dataset.v = v;
+          i.innerHTML = '<option value="">' + (l.length ? 'Choisir' : 'Choisissez d’abord les épreuves du match') + '</option>' + l.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join('');
+          i.value = l.indexOf(v) >= 0 ? v : l.length === 1 ? l[0] : '';
         });
-        o.n = l.length; return o;
       }
+      var parLib = {}, cib = f.querySelector('#s-cibles'); r[2].forEach(function (e) { parLib[e.libelle] = e; });
+      function reperes(ep) { var e = parLib[ep] || {}; return { avant: e.avant_min || 0, duree: e[cib.value] || 0 }; }
       function proposer(tout) {
-        var o = reperes();
+        epreuvesSeries();
         [].forEach.call(L.children, function (x) {
-          var d = x.querySelector('.s-debut').value;
+          var d = x.querySelector('.s-debut').value, o = reperes(x.querySelector('.s-epreuve').value);
           [['.s-entree', d && o.avant ? minutes(d) - o.avant : -1], ['.s-fin', d && o.duree ? minutes(d) + o.duree : -1]].forEach(function (c) {
             var i = x.querySelector(c[0]); if (tout) delete i.dataset.main;
             if (!i.dataset.main) i.value = c[1] >= 0 && c[1] < 1440 ? heure(c[1]) : '';
           });
         });
-        var t = '';
-        if (!o.n) t = 'Choisissez d’abord les épreuves pour obtenir une proposition.';
-        else {
-          t = (o.avant ? 'Entrée proposée ' + o.avant + ' minutes avant le match, pour l’installation et les essais. ' : 'Pas d’heure d’entrée connue pour ces épreuves. ') +
-            (o.duree ? 'Fin proposée après ' + (o.duree >= 60 ? Math.floor(o.duree / 60) + '\u00a0h' + (o.duree % 60 ? '\u00a0' + deux(o.duree % 60) : '') : o.duree + ' minutes') + (o.n > 1 ? ', la durée la plus longue (' + o.long + ')' : '') + '. ' : '') +
-            (o.sans.length ? 'Durée inconnue pour ' + (o.sans.length > 3 ? o.sans.length + ' épreuves' : o.sans.join(', ')) + ' : vérifiez l’heure de fin.' : '');
-        }
+        var t = [], vu = {};
+        [].forEach.call(L.querySelectorAll('.s-epreuve'), function (i) {
+          var e = i.value, o = reperes(e); if (!e || vu[e]) return; vu[e] = 1;
+          t.push(e + ' : ' + (o.avant ? 'entrée ' + o.avant + ' minutes avant le match' : 'heure d’entrée non connue') + ', ' + (o.duree ? 'fin après ' + (o.duree >= 60 ? Math.floor(o.duree / 60) + '\u00a0h' + (o.duree % 60 ? '\u00a0' + deux(o.duree % 60) : '') : o.duree + ' minutes') : 'durée non connue, à vérifier') + '.');
+        });
+        t = t.length ? t.join(' ') : 'Choisissez l’épreuve de chaque série pour obtenir une proposition d’heures.';
         f.querySelector('#s-info').textContent = t;
       }
       /* heures déjà enregistrées, même vides : gardées telles quelles */
@@ -416,14 +434,14 @@
         if (e.target.matches('.s-entree,.s-fin')) e.target.dataset.main = '1';
         else if (e.target.matches('.s-debut')) proposer();
       });
-      f.addEventListener('change', function (e) { if (e.target.name === 'epreuves' || e.target === cib) proposer(); });
+      f.addEventListener('change', function (e) { if (e.target.name === 'epreuves' || e.target.name === 'autres' || e.target === cib) proposer(); else if (e.target.matches('.s-epreuve')) { e.target.dataset.v = e.target.value; proposer(); } });
       f.querySelector('.s-prop').addEventListener('click', function () { proposer(true); });
       proposer();
       f.addEventListener('click', function (e) {
         if (e.target.closest('.s-plus')) {
           var d = L.lastElementChild ? lire(L.lastElementChild) : { jour: '', debut: '09:00', places: 10 }; d.id = '';
           /* la suivante commence après 5 minutes de sortie et le temps d'installation (15 minutes au moins), arrondi à 5 minutes */
-          var suite = d.fin ? Math.ceil((minutes(d.fin) + Math.max(15, reperes().avant + 5)) / 5) * 5 : 1440;
+          var suite = d.fin ? Math.ceil((minutes(d.fin) + Math.max(15, reperes(d.epreuve).avant + 5)) / 5) * 5 : 1440;
           if (L.lastElementChild) d.debut = suite < 1440 ? heure(suite) : '';
           d.entree = d.fin = '';
           L.insertAdjacentHTML('beforeend', ligne(d)); numeros(); proposer(); L.lastElementChild.querySelector('input').focus();
@@ -432,10 +450,10 @@
       });
       f.addEventListener('submit', function (e) {
         e.preventDefault();
-        var p = valeurs(f);
-        /* virgules entre parenthèses gardées dans le nom de l'épreuve */
-        p.epreuves = coches(f, 'epreuves').concat((p.autres || '').split(/,(?![^(]*\))/).map(function (x) { return x.trim(); }).filter(Boolean)); delete p.autres;
+        var p = valeurs(f); p.epreuves = choisies(); delete p.autres;
         p.categories = coches(f, 'categories'); p.series = [].map.call(L.children, lire);
+        var seules = p.epreuves.filter(function (x) { return !p.series.some(function (s) { return s.epreuve === x; }); });
+        if (seules.length) { message('Ajoutez une série pour : ' + seules.join(', ') + '. Sinon, décochez cette épreuve.'); return; }
         p.prive = coches(f, 'visible')[0] === 'prive' ? 'true' : 'false';
         p.site = p.site.trim(); if (p.site && !/^https?:\/\//i.test(p.site)) p.site = 'https://' + p.site;
         occuper(f.querySelector('[type=submit]'), function () {
@@ -473,15 +491,17 @@
   /* changement de série : les autres séries du match qui ont encore une place */
   function deplacer(m, i) {
     var l = m.series.filter(function (s) { return s.id !== i.serie && restantes(s); }); if (!l.length) return '';
-    return '<div class="insc-dep"><select aria-label="Nouvelle série pour ' + esc(i.prenom + ' ' + i.nom) + '"><option value="">Autre série…</option>' + l.map(function (s) { return '<option value="' + s.id + '">' + esc(le(s.jour, true) + ', ' + h(s.debut) + ' (' + pl(restantes(s), 'place') + ')') + '</option>'; }).join('') +
+    return '<div class="insc-dep"><select aria-label="Nouvelle série pour ' + esc(i.prenom + ' ' + i.nom) + '"><option value="">Autre série…</option>' + l.map(function (s) { return '<option value="' + s.id + '">' + esc(le(s.jour, true) + ', ' + h(s.debut) + (s.epreuve && s.epreuve !== i.epreuve ? ', ' + s.epreuve : '') + ' (' + pl(restantes(s), 'place') + ')') + '</option>'; }).join('') +
       '</select><button type="button" class="ics" data-deplacer="' + i.id + '">Changer</button></div>';
   }
-  /* colonnes de score : 6, ou 8 si une épreuve du match se tire en plus de 6 séries dans les résultats enregistrés, ou n'y figure pas encore */
+  /* colonnes de score de chaque série : 6, ou 8 si son épreuve se tire en plus de 6 séries de coups dans les résultats enregistrés, ou n'y figure pas encore */
   function colonnes(m) {
-    var e = m.epreuves, codes = e.map(function (x) { return (/\((\d{3})\)$/.exec(x) || [])[1]; });
-    if (codes.some(function (c) { return !c; }) || codes.length > 12) return Promise.resolve(8);
-    return Promise.all(codes.map(function (c) { return SB.get('resultats_publics?select=serie_7&discipline=eq.' + c + '&order=serie_7.desc.nullslast&limit=1'); }))
-      .then(function (r) { return r.every(function (l) { return l.length && l[0].serie_7 === null; }) ? 6 : 8; }).catch(function () { return 8; });
+    var lu = {};
+    function nb(x) {
+      var c = (/\((\d{3})\)$/.exec(x || '') || [])[1]; if (!c) return Promise.resolve(8);
+      return lu[c] = lu[c] || SB.get('resultats_publics?select=serie_7&discipline=eq.' + c + '&order=serie_7.desc.nullslast&limit=1').then(function (l) { return l.length && l[0].serie_7 === null ? 6 : 8; }).catch(function () { return 8; });
+    }
+    return Promise.all(m.series.map(function (s) { return nb(s.epreuve); }));
   }
   /* classeur Excel : les inscrits, puis une feuille de match à compléter par série (js/feuille-match.js) */
   function telecharger(m) {
@@ -507,7 +527,7 @@
           blocLien('Le lien à donner aux tireurs', 'Mettez-le sur votre affiche, votre site ou vos réseaux.', adresse('inscription.html?m=' + m.id)) + '<div class="insc-part" id="g-part"></div></section>' +
           '<section data-mts-prive><h2>Les inscrits</h2>' + '<p>Le fichier Excel contient la liste des inscrits, puis une feuille de match à compléter pour chaque série.</p><p class="m-acts"><button type="button" class="ics" id="g-xls">Télécharger les feuilles de match (Excel)</button></p>' + m.series.map(function (s) {
             var l = m.inscrits.filter(function (i) { return i.serie === s.id; });
-            return '<h3>' + le(s.jour) + ', ' + plage(s) + ' (' + l.length + ' sur ' + s.places + ')</h3>' + (s.entree ? '<p>' + entree(s) + '</p>' : '') + (l.length ? '<div class="insc-tab" tabindex="0" role="region" aria-label="Inscrits, ' + le(s.jour) + ' à ' + h(s.debut) + '"><table><thead><tr><th>Tireur</th><th>Licence</th><th>Club</th><th>Ville</th><th>Catégorie</th><th>Épreuve</th><th>Contact</th><th class="np">Action</th></tr></thead><tbody>' +
+            return '<h3>' + le(s.jour) + ', ' + plage(s) + ' (' + l.length + ' sur ' + s.places + ')</h3>' + (s.epreuve ? '<p><b>' + esc(s.epreuve) + '</b></p>' : '') + (s.entree ? '<p>' + entree(s) + '</p>' : '') + (l.length ? '<div class="insc-tab" tabindex="0" role="region" aria-label="Inscrits, ' + le(s.jour) + ' à ' + h(s.debut) + '"><table><thead><tr><th>Tireur</th><th>Licence</th><th>Club</th><th>Ville</th><th>Catégorie</th><th>Épreuve</th><th>Contact</th><th class="np">Action</th></tr></thead><tbody>' +
               l.map(function (i) { return '<tr><td><b>' + esc(i.nom) + '</b> ' + esc(i.prenom) + '</td><td>' + esc(i.licence) + '</td><td>' + esc(i.club) + '</td><td>' + esc([i.code_postal, i.ville].filter(Boolean).join(' ')) + '</td><td>' + esc(i.categorie) + '</td><td>' + esc(i.epreuve) + '</td><td><a href="mailto:' + esc(encodeURIComponent(i.email).replace('%40', '@')) + '">' + esc(i.email) + '</a>' + (i.telephone ? '<br>' + esc(i.telephone) : '') +
                 '</td><td class="np"><button type="button" class="ics" data-retirer="' + i.id + '" aria-label="Retirer ' + esc(i.prenom + ' ' + i.nom) + '">Retirer</button>' + deplacer(m, i) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p>Aucun inscrit.</p>');
           }).join('') + '</section><section><h2>Modifier le match</h2><p>Les tireurs déjà inscrits ne sont pas prévenus. Écrivez-leur si une date ou une heure change.</p><div id="g-form"></div></section>' +

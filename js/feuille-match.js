@@ -1,7 +1,7 @@
 /* MonTirSportif – site Prov : classeur Excel d'un match (page de gestion de l'organisateur).
    Première feuille : tous les inscrits, avec leurs coordonnées. Ensuite, une feuille de match par série, à compléter à l'écran ou à la main :
    sans e-mail ni téléphone, elle peut être imprimée et passer de main en main.
-   window.MTS_FEUILLES(m, n) renvoie un Blob .xlsx ; m : le match lu par insc_gerer ; n : nombre de colonnes de score. Aucune bibliothèque. */
+   window.MTS_FEUILLES(m, n) renvoie un Blob .xlsx ; m : le match lu par insc_gerer ; n : nombre de colonnes de score de chaque série. Aucune bibliothèque. */
 (function () {
   'use strict';
   /* styles du classeur (numéros des cellXfs ci-dessous) */
@@ -34,20 +34,21 @@
     return feuille(L, [7, 12, 9, 20, 16, 12, 24, 18, 32, 30, 17, 12, 20], 3, ['A1:M1', 'A2:M2']);
   }
   function match(m, s, k, n) {
-    var T = ['Poste', 'Nom', 'Prénom', 'Licence', 'Club', 'Catégorie', 'Épreuve'], d = T.length, i, L = [], r = 5;
+    /* l'épreuve de la série est dans l'en-tête ; une colonne la donne seulement si la série n'en a pas */
+    var sans = !s.epreuve, T = ['Poste', 'Nom', 'Prénom', 'Licence', 'Club', 'Catégorie'].concat(sans ? ['Épreuve'] : []), d = T.length, i, L = [], r = 5;
     for (i = 1; i <= n; i++) T.push('S' + i);
     T.push('Total', 'Mouches', 'Observations');
     var fin = col(T.length - 1), l = m.inscrits.filter(function (i) { return i.serie === s.id; });
-    L.push(ligne(1, [['Feuille de match – ' + m.titre, TITRE]], 26), ligne(2, [[m.club + ' – ' + lieu(m), SOUS]], 18),
+    L.push(ligne(1, [['Feuille de match' + (s.epreuve ? ' – ' + s.epreuve : ''), TITRE]], 26), ligne(2, [[m.titre + ' – ' + m.club + ' – ' + lieu(m), SOUS]], 18),
       ligne(3, [['Série ' + (k + 1) + ' – ' + jour(s.jour) + (s.entree ? ' – Entrée : ' + h(s.entree) : '') + ' – Début : ' + h(s.debut) + (s.fin ? ' – Fin prévue : ' + h(s.fin) : ''), SOUS]], 18), ligne(4, T.map(function (t) { return [t, TETE]; }), 22));
     /* une ligne par place : les lignes vides servent aux inscriptions sur place */
     for (i = 0; i < Math.max(s.places, l.length); i++, r++) {
-      var t = l[i] || {}, c = [['', NB], [t.nom, TXT], [t.prenom, TXT], [t.licence, TXT], [t.club, TXT], [t.categorie, TXT], [t.epreuve, TXT]], z = col(d) + r + ':' + col(d + n - 1) + r;
+      var t = l[i] || {}, c = [['', NB], [t.nom, TXT], [t.prenom, TXT], [t.licence, TXT], [t.club, TXT], [t.categorie, TXT]].concat(sans ? [[t.epreuve, TXT]] : []), z = col(d) + r + ':' + col(d + n - 1) + r;
       for (var q = 0; q < n; q++) c.push(['', NB]);
       c.push({ f: 'IF(COUNT(' + z + ')=0,"",SUM(' + z + '))', s: TOTAL }, ['', NB], ['', TXT]); L.push(ligne(r, c, 24));
     }
     L.push(ligne(r + 1, [['Arbitre ou responsable du pas de tir :', LIBRE], null, null, null, ['Signature :', LIBRE]], 28));
-    return feuille(L, [7, 20, 16, 12, 22, 16, 30].concat(Array(n).fill(7), [9, 9, 24]), 4, ['A1:' + fin + '1', 'A2:' + fin + '2', 'A3:' + fin + '3']);
+    return feuille(L, [7, 22, 18, 13, 26, 18].concat(sans ? [30] : [], Array(n).fill(7), [9, 9, 24]), 4, ['A1:' + fin + '1', 'A2:' + fin + '2', 'A3:' + fin + '3']);
   }
 
   /* archive zip sans compression */
@@ -65,7 +66,7 @@
   }
 
   window.MTS_FEUILLES = function (m, n) {
-    var S = [['Inscrits', inscrits(m), 3]].concat(m.series.map(function (s, k) { return ['Série ' + (k + 1) + ' - ' + s.jour.slice(8) + '-' + s.jour.slice(5, 7) + ' ' + s.debut.replace(':', 'h'), match(m, s, k, n), 4]; }));
+    var S = [['Inscrits', inscrits(m), 3]].concat(m.series.map(function (s, k) { return ['Série ' + (k + 1) + ' - ' + s.jour.slice(8) + '-' + s.jour.slice(5, 7) + ' ' + s.debut.replace(':', 'h'), match(m, s, k, n[k]), 4]; }));
     var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', M = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', PK = 'http://schemas.openxmlformats.org/package/2006/', CT = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
     var bord = '<border><left/><right/><top/><bottom/><diagonal/></border><border>' + ['left', 'right', 'top', 'bottom'].map(function (c) { return '<' + c + ' style="thin"><color rgb="FF8A94A3"/></' + c + '>'; }).join('') + '<diagonal/></border>';
     function f(gras, t, coul) { return '<font>' + (gras ? '<b/>' : '') + '<sz val="' + t + '"/><color rgb="' + coul + '"/><name val="Calibri"/><family val="2"/></font>'; }
