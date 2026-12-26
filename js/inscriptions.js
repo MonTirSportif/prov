@@ -293,8 +293,9 @@
           return '<label class="insc-serie' + (non ? ' non' : '') + '"><input type="radio" name="serie" value="' + s.id + '" required' + (non ? ' disabled' : '') + '><span><b>' + plage(s) + '</b>' + (s.epreuve ? '<em class="insc-ep">' + esc(s.epreuve) + '</em>' : '') + (s.entree ? '<small>' + entree(s) + '</small>' : '') + '<small>' +
             (s.passee ? 'Passée' : r ? pl(r, 'place') + (r > 1 ? ' libres' : ' libre') + ' sur ' + s.places : 'Complet') + '</small></span></label>';
         }) + '</section>' + (!dispo ? '<p class="card">' + (m.inscriptible ? 'Toutes les séries sont complètes.' : 'Les inscriptions à ce match sont closes.') + ' Pour toute question, contactez l’organisateur.</p></form>' :
-        '<section><h2>Vos informations</h2><div class="insc-champs"><div class="row2">' + champ('nom', 'Nom' + OBL, 'required maxlength="80" autocomplete="family-name"', g.nom) + champ('prenom', 'Prénom' + OBL, 'required maxlength="80" autocomplete="given-name"', g.prenom) + '</div>' +
+        '<section><h2>Vos informations</h2><div class="insc-champs">' +
         champ('licence', 'Numéro de licence' + OBL, 'required minlength="5" maxlength="16" inputmode="numeric" autocomplete="off"', g.licence) +
+        '<div class="row2">' + champ('nom', 'Nom' + OBL, 'required maxlength="80" autocomplete="family-name"', g.nom) + champ('prenom', 'Prénom' + OBL, 'required maxlength="80" autocomplete="given-name"', g.prenom) + '</div>' +
         champ('club', 'Club' + OBL, 'required minlength="2" maxlength="120" list="insc-clubs" autocomplete="off"', g.club, 'Tapez le nom, la ville ou le code FFTir du club (7 chiffres), ou écrivez son nom s’il n’est pas proposé.') + datalist(C) +
         champsVille(g, true) +
         '<div class="row2"><label for="f-categorie">Catégorie' + OBL + '<select id="f-categorie" name="categorie" required>' + opt(m.categories, g.categorie) + '</select></label>' +
@@ -327,7 +328,7 @@
       if (dispo) recap(f, 'Valider mon inscription', ['La date et l’heure de votre accord sont enregistrées aussi.'], function () {
         var p = donnees(), s = serieChoisie(), E = f.elements;
         return [['serie', 'Série', s && [le(s.jour) + ', ' + plage(s), entree(s)], 1], ['epreuve', 'Épreuve', p.epreuve, 1],
-          ['nom', 'Nom', p.nom.trim().toUpperCase(), 1, E.nom], ['prenom', 'Prénom', p.prenom.trim(), 1, E.prenom], ['licence', 'Licence', p.licence.replace(/[^0-9a-z]/gi, '').toUpperCase(), 1, E.licence], ['club', 'Club', p.club.trim(), 1, E.club],
+          ['licence', 'Licence', p.licence.replace(/[^0-9a-z]/gi, '').toUpperCase(), 1, E.licence], ['nom', 'Nom', p.nom.trim().toUpperCase(), 1, E.nom], ['prenom', 'Prénom', p.prenom.trim(), 1, E.prenom], ['club', 'Club', p.club.trim(), 1, E.club],
           ['ville', 'Ville', [p.etranger ? '' : p.code_postal, p.ville].filter(Boolean).join(' '), 1, p.etranger ? E.ville : E.code_postal], ['categorie', 'Catégorie', p.categorie, 1], ['email', 'E-mail', p.email.trim().toLowerCase(), 1, E.email], ['telephone', 'Téléphone', p.telephone.trim(), 0],
           ['accord', 'Votre accord', coches(f, 'accord').length && 'Donné', 1]].concat(E.compte ? [['compte', 'Compte MonTirSportif', coches(f, 'compte').length ? 'À créer avec cet e-mail' : 'Non demandé', 0]] : []);
       });
