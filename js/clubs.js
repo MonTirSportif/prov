@@ -1,8 +1,40 @@
-/* MonTirSportif – site Prov : annuaire des clubs de tir : Provence d'abord, et toute la France (clubs.html).
+/* MonTirSportif – annuaire des clubs de tir. Programme commun aux sites prov, club et actu : ne le modifier qu'ici (dépôt prov).
+   Chaque site a sa page clubs.html avec <div id="annuaire-clubs" data-ligue="Provence"> : tout le reste est construit ici.
+   data-ligue : ligue choisie à l'ouverture ; vide = toute la France. Couleurs du site : --cl-fond et --cl-txt (voir css/clubs.css).
    Tout est lu dans la table « clubs » de la base. Aucune personne, aucun téléphone, aucun e-mail.
    Carte : Leaflet et Plan IGN, chargés après la liste ; la liste donne les mêmes informations. */
 (function () {
-  var SB = window.MTS_SB, zone = document.getElementById('clubs-liste'); if (!SB || !zone) return;
+  var SB = window.MTS_SB, app = document.getElementById('annuaire-clubs'); if (!SB || !app) return;
+  /* adresse du site prov, d'où viennent ce programme, la carte et la page de correction */
+  var BASE = document.currentScript.src.replace(/js\/clubs\.js.*$/, ''), DEHORS = BASE.indexOf(location.origin + '/') !== 0, LIGUE = app.getAttribute('data-ligue') || '';
+  var EXT = DEHORS ? ' target="_blank" rel="noopener"' : '';
+  app.innerHTML = [
+    '<section id="chercher" class="first"><h2>Trouver un club</h2>',
+    '<form id="clubs-form" role="search" aria-label="Rechercher un club">',
+    '<label>Rechercher <input type="search" name="q" placeholder="Club, ville, code postal" autocomplete="off"></label>',
+    '<label>Ligue de tir <select name="ligue"><option value="">Toutes</option></select></label>',
+    '<label>Région <select name="region"><option value="">Toutes</option></select></label>',
+    '<label>Département <select name="dep"><option value="">Tous</option></select></label>',
+    '<label>Distance <select name="dist"><option value="">Toutes</option><option>10 m</option><option>25 m</option><option>50 m</option><option>100 m</option></select></label>',
+    '<label>Discipline <select name="prat"><option value="">Toutes</option></select></label>',
+    '</form>',
+    '<p><button type="button" class="cl-b2" id="clubs-moi">Les clubs près de moi</button> <button type="reset" form="clubs-form" class="cl-b2">Effacer les critères</button></p>',
+    '<p id="clubs-geo" aria-live="polite"></p>',
+    '<div id="carte" hidden><div id="clubs-carte" role="region" aria-label="Carte des clubs"></div>',
+    '<p><button type="button" class="cl-b2" id="carte-tout">Recadrer la carte</button></p>',
+    '<p>Le repère est au stand quand son adresse est connue, sinon au centre de la ville.</p></div>',
+    '</section>',
+    '<section id="liste"><h2>Les clubs</h2><p id="clubs-nb" aria-live="polite"></p>',
+    '<p><button type="button" class="cl-b2" id="clubs-france" hidden>Chercher dans toute la France</button></p>',
+    '<ul id="clubs-liste"><li>Chargement…</li></ul>',
+    '<p><button type="button" class="cl-b2" id="clubs-plus" hidden>Afficher plus de clubs</button></p>',
+    '</section>',
+    '<section id="a-savoir"><h2>Avant de vous déplacer</h2>',
+    '<p>Certains clubs sont réservés aux membres d’une entreprise ou d’une administration. Contactez toujours le club avant de venir. Ses coordonnées et ses horaires sont sur sa fiche FFTir ou sur son site.</p>',
+    '<p>Source : annuaire « Où pratiquer » de la Fédération française de tir, relevé en décembre 2026. Pour la Provence, aussi les fiches de la ligue et les sites des clubs. Fond de carte : IGN (Institut national de l’information géographique et forestière).</p>',
+    '<p>Une erreur ou un stand qui manque ? Touchez « Corriger la fiche » sous le club.</p><p><a class="cl-b2" href="@club-modifier.html"@ext>Signaler un club qui manque</a></p></section>'
+  ].join('\n').replace('"@club-modifier.html"@ext', '"' + BASE + 'club-modifier.html"' + EXT);
+  var zone = document.getElementById('clubs-liste');
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function cle(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').replace(/\bste\b/g, 'sainte').replace(/\bst\b/g, 'saint').trim(); }
@@ -32,7 +64,7 @@
       (P.length ? '<ul class="cl-p" aria-label="Distances et disciplines">' + P.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p>Distances et disciplines non renseignées.</p>') +
       '<p class="cl-acts">' + (/^https?:\/\//i.test(c.site || '') ? '<a class="cl-b" href="' + esc(c.site) + '" target="_blank" rel="noopener">Site du club' + qui + nv + '</a> ' : '') +
       (c.ville ? L.map(function (s) { return '<a href="' + esc(maps(c, s)) + '" target="_blank" rel="noopener">Google Maps' + (s.nom ? ' : ' + esc(s.nom) : '') + qui + nv + '</a>'; }).join(' ') + ' ' : '') +
-      '<a href="https://www.fftir.org/ou-pratiquer/?club_num=' + esc(c.numero_fftir) + '" target="_blank" rel="noopener">Fiche FFTir' + qui + nv + '</a> <a href="club-modifier.html?club=' + esc(c.numero_fftir) + '">Corriger la fiche' + qui + '</a></p></li>';
+      '<a href="https://www.fftir.org/ou-pratiquer/?club_num=' + esc(c.numero_fftir) + '" target="_blank" rel="noopener">Fiche FFTir' + qui + nv + '</a> <a href="' + BASE + 'club-modifier.html?club=' + esc(c.numero_fftir) + '"' + EXT + '>Corriger la fiche' + qui + (DEHORS ? nv : '') + '</a></p></li>';
   }
   function choisis() {
     var mots = cle(F.q.value).split(' ').filter(Boolean), dep = F.dep.value, lig = F.ligue.value, reg = F.region.value, dist = F.dist.value, prat = F.prat.value;
@@ -60,8 +92,8 @@
   function options(s, l) { l.forEach(function (v) { var o = document.createElement('option'); o.value = o.textContent = v; s.appendChild(o); }); }
 
   function creerCarte() {
-    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/leaflet-1.9.4.css'; document.head.appendChild(css);
-    return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'js/vendor/leaflet-1.9.4.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }).then(function () {
+    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'css/leaflet-1.9.4.css'; document.head.appendChild(css);
+    return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = BASE + 'js/vendor/leaflet-1.9.4.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }).then(function () {
       $('carte').hidden = false;
       var L = window.L, calme = matchMedia('(prefers-reduced-motion:reduce)').matches, pins = null, ici = null, vus = [];
       var m = L.map('clubs-carte', { scrollWheelZoom: false, zoomControl: false, zoomAnimation: !calme, fadeAnimation: !calme, markerZoomAnimation: !calme }).setView([43.95, 5.6], 8);
@@ -123,7 +155,7 @@
   F.addEventListener('submit', function (e) { e.preventDefault(); });
   F.addEventListener('input', function (e) { /* ligue ou région : l'une remplace l'autre */
     if (e.target === F.ligue || e.target === F.region) { (e.target === F.ligue ? F.region : F.ligue).value = ''; F.dep.value = ''; departements(); } changer(); });
-  F.addEventListener('reset', function () { setTimeout(function () { F.ligue.value = moi ? '' : 'Provence'; departements(); changer(); }, 0); });
+  F.addEventListener('reset', function () { setTimeout(function () { F.ligue.value = moi ? '' : LIGUE; departements(); changer(); }, 0); });
   $('clubs-france').addEventListener('click', function () { F.ligue.value = F.region.value = ''; F.dep.value = ''; departements(); changer(); F.q.focus(); });
   $('clubs-plus').addEventListener('click', function () { var n = zone.children.length; montres += PAS; rendre(); if (zone.children[n]) zone.children[n].focus(); });
   Promise.all([tout('clubs?select=numero_fftir,nom,abreviation,ligue,departement,ville,code_postal,adresse,stands,site,distances,pratiques,lat,lon,position_precise&order=numero_fftir'), SB.get('departements?select=code,nom,region')]).then(function (r) {
@@ -131,7 +163,7 @@
     C.forEach(function (c) { c.distances = c.distances || []; c.pratiques = c.pratiques || []; c.pratiques.forEach(function (p) { P[p] = 1; }); c.cle = cle([c.nom, c.abreviation, c.ville, c.code_postal, DEP[c.departement], REG[c.departement], c.ligue, c.numero_fftir].concat(lieux(c).map(function (s) { return s.adresse; })).join(' ')); });
     C.forEach(function (c) { if (c.ligue) G[c.ligue] = 1; if (REG[c.departement]) H[REG[c.departement]] = 1; });
     options(F.region, Object.keys(H).sort(function (a, b) { return a.localeCompare(b, 'fr'); }));
-    options(F.ligue, Object.keys(G).sort(function (a, b) { return a.localeCompare(b, 'fr'); })); F.ligue.value = 'Provence'; departements();
+    options(F.ligue, Object.keys(G).sort(function (a, b) { return a.localeCompare(b, 'fr'); })); F.ligue.value = LIGUE; departements();
     options(F.prat, Object.keys(P).sort(function (a, b) { return a.localeCompare(b, 'fr'); }));
     rendre(); creerCarte(); if (/^#club-\d+$/.test(location.hash)) montrer(location.hash.slice(1));
   }).catch(function () { zone.innerHTML = '<li>La liste des clubs ne répond pas. Vérifiez le réseau et rechargez la page.</li>'; });
