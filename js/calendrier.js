@@ -34,21 +34,10 @@
     return '<a href="' + esc(h) + '"' + (web ? ' target="_blank" rel="noopener"' : '') + '>' + t + '</a>';
   }
 
-  /* fichier pour l'agenda du téléphone ou de l'ordinateur */
-  function agenda(m) {
-    function t(s) { return String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n'); }
-    var f = new Date(fin(m) + 'T12:00:00'); f.setDate(f.getDate() + 1);
-    var lieu = [m.lieu, m.ville].filter(Boolean).join(', ');
-    var texte = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MonTirSportif//Prov//FR', 'BEGIN:VEVENT',
-      'UID:' + m.date_debut + '-' + norm(m.tournoi).replace(/[^a-z0-9]+/g, '-') + '@prov.montirsportif.com',
-      'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''),
-      'DTSTART;VALUE=DATE:' + m.date_debut.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + iso(f).replace(/-/g, ''),
-      'SUMMARY:' + t(m.titre), lieu && 'LOCATION:' + t(lieu),
-      'DESCRIPTION:' + t([m.inscription && 'Inscription : ' + m.inscription, 'https://prov.montirsportif.com/calendrier.html'].filter(Boolean).join('\n')),
-      'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
-    var u = URL.createObjectURL(new Blob([texte], { type: 'text/calendar;charset=utf-8' })), a = document.createElement('a');
-    a.href = u; a.download = norm(m.titre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.ics';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+  /* agenda : menu Google, Outlook ou fichier (js/agenda.js) */
+  function agenda(m, b) {
+    window.MTS_AGENDA.basculer(b, { titre: m.titre, lieu: [m.lieu, m.ville].filter(Boolean).join(', '), jour: m.date_debut, fin: fin(m), id: m.date_debut + '-' + norm(m.tournoi).replace(/[^a-z0-9]+/g, '-'),
+      texte: [m.inscription && 'Inscription : ' + m.inscription, 'https://prov.montirsportif.com/calendrier.html#' + ancre(m)].filter(Boolean).join('\n') });
   }
 
   /* ---- partage d'un match : adresse directe de sa carte (calendrier.html#m-…) ---- */
@@ -95,7 +84,7 @@
     var act = [m.page && m.date_debut <= AUJ ? '<a class="cal-b" href="' + esc(m.page) + '">Voir les résultats</a>' : '',
       p || m.annule || clos ? '' : lien(m.inscription, 'S’inscrire').replace('<a ', '<a class="cal-b" '),
       p ? '' : lien(m.mandat, 'Voir le mandat'),
-      p || m.annule ? '' : '<button type="button" class="ics" data-i="' + i + '">Ajouter à mon agenda</button>',
+      p || m.annule || !window.MTS_AGENDA ? '' : '<span class="ag-w"><button type="button" class="ics" data-i="' + i + '" aria-expanded="false" aria-label="' + esc('Ajouter à mon agenda : ' + m.titre) + '">Ajouter à mon agenda</button></span>',
       '<span class="cal-pw"><button type="button" class="ics part" data-i="' + i + '" aria-expanded="false" aria-label="' + esc('Partager le lien : ' + m.titre) + '">' + (window.MTS_ICO ? window.MTS_ICO('lien') : '') + 'Partager le lien</button></span>'].filter(Boolean).join('');
     return '<article id="' + ancre(m) + '" class="match card' + (m.annule ? ' annule' : '') + (p ? ' passe' : '') + '"><div class="m-date" aria-hidden="true">' + pastille(m) + '</div>' +
       '<div class="m-body"><h4>' + esc(m.titre) + (m.annule ? ' <span class="niv niv-ann">Annulé</span>' : '') + (n ? ' <span class="niv ' + n[1] + '">' + n[0] + '</span>' : '') + '</h4>' +

@@ -101,6 +101,14 @@
     return w;
   }
 
+  /* bouton « Ajouter à mon agenda » du tireur (js/agenda.js) : de l'entrée sur le pas de tir à la fin de sa série.
+     o : titre, lieu et ville, épreuve, jour, heures, contact et numéro du match ; le lien secret n'y est jamais. */
+  function agenda(o, dans) {
+    if (!window.MTS_AGENDA || !dans) return;
+    dans.appendChild(window.MTS_AGENDA.bouton({ titre: 'Match : ' + o.titre, lieu: ou(o), jour: o.jour, debut: o.entree || o.debut, arret: o.fin, id: o.match + '-' + o.jour + '-' + o.debut.replace(':', ''),
+      texte: [o.epreuve, entree(o), 'Début du match : ' + h(o.debut), o.fin ? 'Fin prévue : ' + h(o.fin) : 'Heure de fin non indiquée : durée d’une heure par défaut', 'Contact du club : ' + o.contact, adresse('inscription.html?m=' + o.match)].filter(Boolean).join('\n') }));
+  }
+
   /* ---- affiche du match : image ou PDF, dans le stockage public « affiches » ---- */
   var MAX_AFF = 5 * 1024 * 1024;
   function urlAffiche(m) { return SB.BASE.replace('rest/v1/', 'storage/v1/object/public/affiches/') + m.affiche; }
@@ -280,6 +288,7 @@
         (veut ? '<p id="insc-compte" aria-live="polite">Création de votre compte MonTirSportif…</p>' : '') +
         blocLien('Votre lien de désinscription', 'Gardez ce lien : il sert à revoir votre inscription ou à vous désinscrire.', adresse('inscription-annuler.html#k=' + jeton)) +
         '<p class="m-acts"><button type="button" class="ics" id="insc-encore">Faire une autre inscription</button></p><div class="insc-part" id="insc-suite"></div></section>';
+      agenda({ titre: m.titre, lieu: m.lieu, code_postal: m.code_postal, ville: m.ville, epreuve: p.epreuve, jour: s.jour, entree: s.entree, debut: s.debut, fin: s.fin, contact: m.contact, match: m.id }, $('insc-suite'));
       if (!m.prive) partager(m, $('insc-suite'));
       courriel('inscription', jeton).then(function (ok) {
         $('insc-mail') && ($('insc-mail').textContent = ok ? 'Un e-mail de confirmation part à ' + p.email + '. Regardez aussi dans les courriers indésirables.' : 'L’e-mail de confirmation n’a pas pu partir, mais votre inscription est bien enregistrée. Copiez le lien ci-dessous.');
@@ -322,26 +331,27 @@
           '"></label><label>Entrée sur le pas de tir (facultatif)<input type="time" class="s-entree" value="' + esc(s.entree) + '"></label><label>Fin du match (facultatif)<input type="time" class="s-fin" value="' + esc(s.fin) + '"></label></div>' +
           (s.prises ? '<small>' + pl(s.prises, 'inscrit') + ' : cette série garde son épreuve et ne peut pas être supprimée.</small>' : '<button type="button" class="ics s-moins">Supprimer cette série</button>') + '</fieldset>';
       }
-      var f = document.createElement('form'); f.className = 'annonce insc-champs'; f.setAttribute('data-mts-prive', '');
+      var f = document.createElement('form'); f.className = 'annonce insc-champs';  /* ordre : ce qui vaut pour tout le match d'abord, les séries en dernier */ f.setAttribute('data-mts-prive', '');
       function choix(v, titre, texte, coche) { return '<label class="insc-serie"><input type="radio" name="visible" value="' + v + '" required' + (coche ? ' checked' : '') + '><span><b>' + titre + '</b><small>' + texte + '</small></span></label>'; }
       f.innerHTML = '<fieldset><legend>Le match est-il public ou privé ?' + OBL + '</legend><div class="insc-series">' +
         choix('public', 'Public', 'Visible par tous, dans la liste et sur la carte.', !neuf && !m.prive) + choix('prive', 'Privé', 'Absent de la liste et de la carte. Il faut le lien pour le voir et s’inscrire.', !neuf && m.prive) + '</div></fieldset><h3>Le match</h3>' + champ('titre', 'Nom du match' + OBL, 'required minlength="3" maxlength="120" autocomplete="off"', m.titre) +
         champ('club', 'Club organisateur' + OBL, 'required minlength="2" maxlength="120" list="insc-clubs" autocomplete="off"', m.club, 'Tapez le nom, l’abréviation ou la ville. L’adresse et le site connus se remplissent seuls.') + datalist(r[1]) + '<p class="v-msg" id="club-info" aria-live="polite"></p><p class="m-acts" id="club-stands"></p>' +
         champ('site', 'Lien vers le site du club (facultatif)', 'type="text" inputmode="url" maxlength="300" autocomplete="url"', m.site, 'Exemple : https://www.mon-club.fr') +
         champ('lieu', 'Stand et adresse', 'maxlength="200" autocomplete="off"', m.lieu) + champsVille(m) +
+        '<h3>Les renseignements</h3>' + champ('limite', 'Fin des inscriptions', 'type="date"', m.limite) +
+        '<label for="f-infos">Détails / Description<textarea id="f-infos" name="infos" rows="5" maxlength="2000" aria-describedby="a-infos">' + esc(m.infos) + '</textarea><small id="a-infos">Droits d’inscription, règlement sur place, cibles, récompenses, repas…</small></label>' +
+        '<label for="f-affiche">' + (m.affiche ? 'Remplacer l’affiche' : 'Affiche du match (facultatif)') + '<input id="f-affiche" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" aria-describedby="a-affiche"><small id="a-affiche">Une image ou un PDF, 5 Mo au plus. Elle est visible par tous sur la page du match. Un bandeau avec le QR code de cette page est ajouté dessous.</small></label><p class="v-msg" id="aff-msg" aria-live="polite"></p>' +
+        (m.affiche ? '<p><a href="' + esc(urlAffiche(m)) + '" target="_blank" rel="noopener">Voir l’affiche actuelle (nouvel onglet)</a></p><label class="ck"><input type="checkbox" id="aff-non"><span>Retirer l’affiche actuelle</span></label>' : '') +
+        champ('contact', 'Contact affiché aux tireurs' + OBL, 'required minlength="5" maxlength="160" autocomplete="off"', m.contact, 'Un e-mail ou un téléphone, visible par tous sur la page du match.') +
+        (neuf ? champ('email', 'Votre e-mail d’organisateur' + OBL, 'type="email" required maxlength="160" autocomplete="email"', '', 'Il n’est pas affiché. Vous y recevez le lien pour confirmer et gérer le match : vérifiez-le bien.') : '') +
+        '<h3>Les épreuves et les catégories</h3>' +
         '<fieldset><legend>Épreuves' + OBL + '</legend>' + '<p>Ouvrez une discipline, ou cherchez par nom ou par code.</p><label for="e-q">Rechercher une épreuve<input id="e-q" type="search" autocomplete="off"></label><p class="v-msg" id="e-msg" aria-live="polite"></p>' + groupes() + champ('autres', 'Autres épreuves', 'maxlength="600" autocomplete="off"', autres.join(', '), 'Seulement si l’épreuve n’est pas dans la liste. Séparez-les par une virgule.') + '</fieldset>' +
         '<fieldset><legend>Catégories admises' + OBL + '</legend>' + cases('categories', K.concat(plus), neuf ? K : m.categories) + '</fieldset>' +
         '<h3>Les séries</h3><p>Chaque série correspond à <b>une épreuve</b>. Deux épreuves tirées en même temps ? Créez deux séries à la même heure, avec leurs places.</p><p>Indiquez le début du match. L’entrée sur le pas de tir et la fin sont proposées d’après l’épreuve de la série, quand sa durée est connue. Vous pouvez les changer ou les effacer.</p>' +
         '<label for="s-cibles">Type de cibles<select id="s-cibles"><option value="duree_papier">Papier</option><option value="duree_elec">Électroniques</option></select></label>' +
         '<p id="s-info" aria-live="polite"></p><div class="s-liste">' + (m.series.length ? m.series : [{ jour: '', debut: '09:00', places: 10 }]).map(ligne).join('') + '</div>' +
         '<p><button type="button" class="ics s-plus">Ajouter une série</button> <button type="button" class="ics s-prop">Remettre les heures proposées</button></p><p><small>Une série ajoutée suit la précédente, avec le temps de sortir, puis de s’installer.</small></p>' +
-        '<h3>Les renseignements</h3>' + champ('limite', 'Fin des inscriptions', 'type="date"', m.limite) +
-        '<label for="f-infos">Détails / Description<textarea id="f-infos" name="infos" rows="5" maxlength="2000" aria-describedby="a-infos">' + esc(m.infos) + '</textarea><small id="a-infos">Droits d’inscription, règlement sur place, cibles, récompenses, repas…</small></label>' +
-        '<label for="f-affiche">' + (m.affiche ? 'Remplacer l’affiche' : 'Affiche du match (facultatif)') + '<input id="f-affiche" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" aria-describedby="a-affiche"><small id="a-affiche">Une image ou un PDF, 5 Mo au plus. Elle est visible par tous sur la page du match. Un bandeau avec le QR code de cette page est ajouté dessous.</small></label><p class="v-msg" id="aff-msg" aria-live="polite"></p>' +
-        (m.affiche ? '<p><a href="' + esc(urlAffiche(m)) + '" target="_blank" rel="noopener">Voir l’affiche actuelle (nouvel onglet)</a></p><label class="ck"><input type="checkbox" id="aff-non"><span>Retirer l’affiche actuelle</span></label>' : '') +
-        champ('contact', 'Contact affiché aux tireurs' + OBL, 'required minlength="5" maxlength="160" autocomplete="off"', m.contact, 'Un e-mail ou un téléphone, visible par tous sur la page du match.') +
-        (neuf ? champ('email', 'Votre e-mail d’organisateur' + OBL, 'type="email" required maxlength="160" autocomplete="email"', '', 'Il n’est pas affiché. Vous y recevez le lien pour confirmer et gérer le match : vérifiez-le bien.') +
-          '<label class="ck"><input type="checkbox" name="engage" required><span>J’organise ce match avec l’accord du club. J’utiliserai les informations des tireurs seulement pour ce match.</span></label>' : '') +
+        (neuf ? '<label class="ck"><input type="checkbox" name="engage" required><span>J’organise ce match avec l’accord du club. J’utiliserai les informations des tireurs seulement pour ce match.</span></label>' : '') +
         '<p><button type="submit" class="dop-btn">' + bouton + '</button></p>';
       brancherVille(f, m);
       var q = f.querySelector('#e-q'), D = [].slice.call(f.querySelectorAll('.e-grp'));
@@ -596,7 +606,8 @@
     rpc('insc_mon_inscription', { p_jeton: k }).then(function (i) {
       if (!i) { zone.innerHTML = '<p>Cette inscription n’existe plus. <a href="inscriptions.html">Voir les matchs</a></p>'; return; }
       zone.innerHTML = '<div class="card" data-mts-prive><h2>' + esc(i.titre) + '</h2><p><b>' + esc(i.prenom + ' ' + i.nom) + '</b></p><p>' + le(i.jour) + ', ' + plage(i) + '</p>' + (i.entree ? '<p>' + entree(i) + '</p>' : '') + '<p>' + esc(i.epreuve) + ', ' + esc(i.categorie) + '</p><p>' + esc(ou(i)) + '<br>' + lienMaps(i) +
-        '</p><p>Contact de l’organisateur : ' + esc(i.contact) + '</p></div><p>Pour changer de série, désinscrivez-vous puis refaites une inscription. <a href="inscription.html?m=' + i.match + '">Voir le match</a></p><p class="m-acts"><button type="button" class="ics" id="a-non">Me désinscrire</button></p>';
+        '</p><p>Contact de l’organisateur : ' + esc(i.contact) + '</p></div>' + (i.passee ? '' : '<div class="insc-part" id="a-agenda"></div>') + '<p>Pour changer de série, désinscrivez-vous puis refaites une inscription. <a href="inscription.html?m=' + i.match + '">Voir le match</a></p><p class="m-acts"><button type="button" class="ics" id="a-non">Me désinscrire</button></p>';
+      agenda(i, $('a-agenda'));
       deuxFois($('a-non'), 'Confirmer la désinscription', function () {
         return rpc('insc_annuler', { p_jeton: k }).then(function () { try { sessionStorage.removeItem('insc-' + page); } catch (e) {} zone.innerHTML = '<p>Votre place est libérée et vos informations sont effacées. <a href="inscriptions.html">Voir les matchs</a></p>'; message('Vous êtes désinscrit.', true); });
       });
