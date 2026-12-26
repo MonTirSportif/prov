@@ -81,3 +81,5 @@
 @media(max-width:600px){.me-et{grid-template-columns:1fr;gap:.6rem}.me-n{flex-direction:row}.me-fr{grid-template-columns:1fr 1fr}.me-h{grid-template-columns:1fr;gap:.7rem}.me-et .me-h li{padding:0 0 0 1.9rem}.me-h li::before,.me-h li:last-child::before{top:0;bottom:-.7rem;left:.5rem;right:auto;width:4px;height:auto}.me-h li:last-child::before{display:none}}
 @media(prefers-color-scheme:dark){.me-i{stroke:#ffe36e}}
 @media print{.aide-b,#inscription-gerer .aide-mail{display:none!important}.me-et{break-inside:avoid}}
+
+.insc-dep{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem}.insc-dep select{min-height:44px;max-width:13rem;font-size:1rem}
