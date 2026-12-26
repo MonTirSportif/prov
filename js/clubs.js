@@ -56,10 +56,13 @@
     var r = Math.PI / 180, a = Math.pow(Math.sin((c.lat - moi[0]) * r / 2), 2) + Math.cos(c.lat * r) * Math.cos(moi[0] * r) * Math.pow(Math.sin((c.lon - moi[1]) * r / 2), 2);
     return 12742 * Math.asin(Math.sqrt(a));
   }
+  /* ordre de la liste : code postal ; un club sans code postal est rangé à la fin de son département */
+  function cp(c) { return c.code_postal || (lieux(c)[0] || {}).code_postal || ''; }
+  function rang(c) { return cp(c) || String(c.departement || '99').replace(/^2[AB]$/, '20') + '~'; }
   function fiche(c) {
     var d = km(c), nv = ' <span class="cl-cache">(nouvel onglet)</span>', qui = '<span class="cl-cache"> : ' + esc(c.nom) + '</span>', L = lieux(c), P = c.distances.concat(c.pratiques);
     return '<li class="card cl" id="club-' + esc(c.numero_fftir) + '" tabindex="-1"><h3>' + esc(c.nom) + (c.abreviation ? ' <span class="cl-ab">' + esc(c.abreviation) + '</span>' : '') + '</h3>' +
-      '<p class="cl-v"><b>' + (c.ville ? esc(ville(c.ville)) : 'Ville non renseignée') + '</b> · ' + esc(DEP[c.departement] || '') + ' (' + esc(c.departement) + ')' + (d === null ? '' : ' · à ' + (d < 1 ? 'moins de 1' : 'environ ' + Math.round(d)) + '\u00a0km' + (c.position_precise ? '' : ' (distance au centre de la ville)')) + '</p>' +
+      '<p class="cl-v"><b>' + (cp(c) ? esc(cp(c)) + ' ' : '') + (c.ville ? esc(ville(c.ville)) : 'Ville non renseignée') + '</b> · ' + esc(DEP[c.departement] || '') + ' (' + esc(c.departement) + ')' + (d === null ? '' : ' · à ' + (d < 1 ? 'moins de 1' : 'environ ' + Math.round(d)) + '\u00a0km' + (c.position_precise ? '' : ' (distance au centre de la ville)')) + '</p>' +
       L.filter(function (s) { return s.adresse; }).map(function (s) { return '<p>' + (s.nom ? '<b>' + esc(s.nom) + ' :</b> ' : '') + esc(s.adresse) + ', ' + esc((s.code_postal || '') + ' ' + ville(s.ville)) + '</p>'; }).join('') +
       (P.length ? '<ul class="cl-p" aria-label="Distances et disciplines">' + P.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p>Distances et disciplines non renseignées.</p>') +
       '<p class="cl-acts">' + (/^https?:\/\//i.test(c.site || '') ? '<a class="cl-b" href="' + esc(c.site) + '" target="_blank" rel="noopener">Site du club' + qui + nv + '</a> ' : '') +
@@ -72,12 +75,12 @@
       return (!lig || c.ligue === lig) && (!reg || REG[c.departement] === reg) && (!dep || c.departement === dep) && (!dist || c.distances.indexOf(dist) >= 0) && (!prat || c.pratiques.indexOf(prat) >= 0) && mots.every(function (m) { return c.cle.indexOf(m) >= 0; });
     }).sort(function (a, b) {
       if (moi) { var x = km(a), y = km(b); if (x !== y) return x === null ? 1 : y === null ? -1 : x - y; }
-      return a.nom.localeCompare(b.nom, 'fr');
+      var i = rang(a), j = rang(b); return i < j ? -1 : i > j ? 1 : a.nom.localeCompare(b.nom, 'fr');
     });
   }
   function rendre() {
     var l = choisis(), vus = l.slice(0, montres), reste = l.length - vus.length, z = $('clubs-france');
-    $('clubs-nb').textContent = l.length ? pl(l.length, 'club') + (moi ? ', du plus proche au plus loin' : '') + '.' : 'Aucun club ne correspond' + (F.ligue.value ? ' dans cette ligue.' : F.region.value ? ' dans cette région.' : '. Enlevez un critère.');
+    $('clubs-nb').textContent = l.length ? pl(l.length, 'club') + (moi ? ', du plus proche au plus loin' : ', par code postal') + '.' : 'Aucun club ne correspond' + (F.ligue.value ? ' dans cette ligue.' : F.region.value ? ' dans cette région.' : '. Enlevez un critère.');
     z.hidden = !((F.ligue.value || F.region.value) && F.q.value && !l.length);
     $('clubs-plus').hidden = !reste; $('clubs-plus').textContent = 'Afficher plus de clubs (' + reste + ' restants)';
     zone.innerHTML = vus.map(fiche).join('');
@@ -147,7 +150,7 @@
     if (!navigator.geolocation) { t.textContent = 'Votre appareil ne donne pas sa position. Cherchez par ville.'; return; }
     b.disabled = true; t.textContent = 'Recherche de votre position…';
     navigator.geolocation.getCurrentPosition(function (p) {
-      b.disabled = false; moi = [p.coords.latitude, p.coords.longitude]; F.ligue.value = F.region.value = ''; departements(); montres = PAS; b.textContent = 'Revenir à l’ordre alphabétique';
+      b.disabled = false; moi = [p.coords.latitude, p.coords.longitude]; F.ligue.value = F.region.value = ''; departements(); montres = PAS; b.textContent = 'Revenir au tri par code postal';
       t.textContent = 'Clubs classés par distance à vol d’oiseau. Votre position reste dans votre appareil.'; rendre();
     }, function () { b.disabled = false; t.textContent = 'Position indisponible ou refusée. Cherchez plutôt par ville.'; }, { timeout: 10000, maximumAge: 300000 });
   });
