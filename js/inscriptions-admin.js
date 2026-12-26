@@ -7,7 +7,7 @@ window.mtsInscAdmin = function (O) {
   'use strict';
   var GUIDE = 'https://guide.montirsportif.com', ESPACE = GUIDE + '/mon-espace.html';
   var zone = O.zone, esc = O.esc, le = O.le, h = O.h, pl = O.pl, $ = function (i) { return document.getElementById(i); };
-  var M = [], email = '', vue = 'matchs', filtre = { q: '', etat: 'tous' }, ouvert = null, connecte = false;
+  var M = [], email = '', vue = (/^#(matchs|series|tireurs)$/.exec(location.hash) || [])[1] || 'matchs', filtre = { q: '', etat: 'tous' }, ouvert = null, connecte = false;
 
   /* ---- pont vers le guide ---- */
   var cadre = document.createElement('iframe'), attente = {}, n = 0, pret;
@@ -94,7 +94,7 @@ window.mtsInscAdmin = function (O) {
       '<div class="ad-vues m-acts" role="group" aria-label="Que voulez-vous voir ?">' + [['matchs', 'Les matchs'], ['series', 'Les séries'], ['tireurs', 'Les tireurs']].map(function (v) { return '<button type="button" class="ics' + (v[0] === vue ? ' sur' : '') + '" data-vue="' + v[0] + '" aria-pressed="' + (v[0] === vue) + '">' + v[1] + '</button>'; }).join(' ') + ' <button type="button" class="ics" id="ad-act">Actualiser</button></div>' +
       '<form class="annonce ad-filtre" role="search"><label for="ad-q">Rechercher<input id="ad-q" type="search" autocomplete="off" value="' + esc(filtre.q) + '" aria-describedby="ad-qa"><small id="ad-qa">Match, club, ville, et pour les tireurs : nom, licence, e-mail…</small></label><label for="ad-e">Matchs<select id="ad-e">' + ETATS.map(function (e) { return '<option value="' + e[0] + '"' + (e[0] === filtre.etat ? ' selected' : '') + '>' + e[1] + '</option>'; }).join('') + '</select></label></form>' +
       '<p id="ad-nb" role="status"></p><div id="ad-liste"></div></section>';
-    [].forEach.call(zone.querySelectorAll('[data-vue]'), function (b) { b.addEventListener('click', function () { vue = b.getAttribute('data-vue'); O.message(''); ensemble(); zone.querySelector('[data-vue="' + vue + '"]').focus(); }); });
+    [].forEach.call(zone.querySelectorAll('[data-vue]'), function (b) { b.addEventListener('click', function () { vue = b.getAttribute('data-vue'); history.replaceState(null, '', '#' + vue); O.message(''); ensemble(); zone.querySelector('[data-vue="' + vue + '"]').focus(); }); });
     zone.querySelector('.ad-filtre').addEventListener('submit', function (e) { e.preventDefault(); });
     $('ad-q').addEventListener('input', function () { filtre.q = this.value.trim(); resultats(); });
     $('ad-e').addEventListener('change', function () { filtre.etat = this.value; resultats(); });
@@ -160,6 +160,8 @@ window.mtsInscAdmin = function (O) {
     if (ouvert && ouvert.match) { var m = M.filter(function (x) { return x.id === ouvert.match; })[0]; if (m) { match(m); return; } ouvert = null; }
     ensemble();
   }
+  /* menu « Inscriptions » choisi alors que la page est déjà ouverte */
+  window.addEventListener('hashchange', function () { var v = (/^#(matchs|series|tireurs)$/.exec(location.hash) || [])[1]; if (v && connecte) { vue = v; ouvert = null; O.message(''); dessiner(); } });
   /* retour de Mon espace : la page se vérifie toute seule */
   document.addEventListener('visibilitychange', function () { if (!document.hidden && !connecte && $('ad-re')) charger().catch(function () {}); });
   charger().catch(function (e) { if (!$('ad-re')) O.indispo(e); });
