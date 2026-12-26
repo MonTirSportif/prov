@@ -35,13 +35,14 @@
   function ico(n) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + P[n] + '</svg>'; }
   function badge(txt, col) { return '<b class="share-badge" style="background:' + col + '">' + txt + '</b>'; }
 
-  function build() {
-    var url = location.href.split('#')[0];
-    if (location.protocol === 'file:') url = 'https://prov.montirsportif.com/';
-    var title = document.title || 'MonTirSportif';
+  /* o (facultatif) : { url, titre, sujet, bouton, menu } pour partager un autre lien que celui de la page */
+  function build(o) {
+    o = o || {}; var url = o.url || location.href.split('#')[0];
+    if (location.protocol === 'file:' && !o.url) url = 'https://prov.montirsportif.com/';
+    var title = o.titre || document.title || 'MonTirSportif';
     var u = encodeURIComponent(url), t = encodeURIComponent(title);
     var links = [
-      [ico('mail'), 'E-mail', 'mailto:?subject=' + t + '&body=' + encodeURIComponent(title + '\n' + url)],
+      [ico('mail'), 'E-mail', 'mailto:?subject=' + (o.sujet ? encodeURIComponent(o.sujet) : t) + '&body=' + encodeURIComponent(title + '\n' + url)],
       [badge('f', '#1877f2'), 'Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + u],
       [badge('W', '#25d366'), 'WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(title + ' ' + url)],
       [badge('X', '#111'), 'X (Twitter)', 'https://twitter.com/intent/tweet?url=' + u + '&text=' + t],
@@ -52,11 +53,11 @@
     ];
     var wrap = document.createElement('span'); wrap.className = 'share-wrap';
     var btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'share-btn'; btn.innerHTML = ico('lien') + L('Partager le lien', 'Share the link');
+    btn.type = 'button'; btn.className = 'share-btn'; btn.innerHTML = ico('lien'); btn.appendChild(document.createTextNode(o.bouton || L('Partager le lien', 'Share the link')));
     btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
-    btn.title = L('Partager le lien de cette page : e-mail, réseaux sociaux, copie', 'Share this page by email or on social media');
+    btn.title = o.bouton ? o.bouton + ' : e-mail, réseaux sociaux, copie' : L('Partager le lien de cette page : e-mail, réseaux sociaux, copie', 'Share this page by email or on social media');
     var menu = document.createElement('div'); menu.className = 'share-menu'; menu.hidden = true; menu.setAttribute('role', 'menu');
-    menu.innerHTML = '<p class="share-t">' + L('Le lien de cette page', 'The link to this page') + '</p>';
+    menu.innerHTML = '<p class="share-t">' + (o.menu || L('Le lien de cette page', 'The link to this page')) + '</p>';
     if (navigator.share) {
       var n = document.createElement('button'); n.type = 'button'; n.innerHTML = '<i>' + ico('device') + '</i>' + L('Envoyer le lien dans une application…', 'Send the link with an app…');
       n.addEventListener('click', function () { navigator.share({ title: title, url: url }).catch(function () {}); close(); });
@@ -87,6 +88,8 @@
     wrap.appendChild(btn); wrap.appendChild(menu);
     return wrap;
   }
+
+  window.MTS_PARTAGE = build;
 
   function init() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-ico]'), function (b) { b.insertAdjacentHTML('afterbegin', ico(b.getAttribute('data-ico'))); });
