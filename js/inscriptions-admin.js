@@ -94,7 +94,8 @@ window.mtsInscAdmin = function (O) {
     zone.innerHTML = '<section data-mts-prive><p>Connecté : <b>' + esc(email) + '</b>. En tout : ' + pl(M.length, 'match') + ', ' + pl(S, 'série') + ', ' + pl(N, 'inscription') + '.</p>' +
       '<div class="ad-vues m-acts" role="group" aria-label="Que voulez-vous voir ?">' + [['matchs', 'Les matchs'], ['series', 'Les séries'], ['tireurs', 'Les tireurs']].map(function (v) { return '<button type="button" class="ics' + (v[0] === vue ? ' sur' : '') + '" data-vue="' + v[0] + '" aria-pressed="' + (v[0] === vue) + '">' + v[1] + '</button>'; }).join(' ') + ' <button type="button" class="ics" id="ad-act">Actualiser</button></div>' +
       '<form class="annonce ad-filtre" role="search"><label for="ad-q">Rechercher<input id="ad-q" type="search" autocomplete="off" value="' + esc(filtre.q) + '" aria-describedby="ad-qa"><small id="ad-qa">Match, club, ville, et pour les tireurs : nom, licence, e-mail…</small></label><label for="ad-e">Matchs<select id="ad-e">' + ETATS.map(function (e) { return '<option value="' + e[0] + '"' + (e[0] === filtre.etat ? ' selected' : '') + '>' + e[1] + '</option>'; }).join('') + '</select></label></form>' +
-      '<p id="ad-nb" role="status"></p><div id="ad-liste"></div></section>';
+      '<p id="ad-nb" role="status"></p><div id="ad-liste"></div></section><section id="ad-licences" class="np" data-mts-prive></section>';
+    if (window.MTS_LICENCES) window.MTS_LICENCES.panneau($('ad-licences'), O, demander);
     [].forEach.call(zone.querySelectorAll('[data-vue]'), function (b) { b.addEventListener('click', function () { vue = b.getAttribute('data-vue'); history.replaceState(null, '', '#' + vue); O.message(''); ensemble(); zone.querySelector('[data-vue="' + vue + '"]').focus(); }); });
     zone.querySelector('.ad-filtre').addEventListener('submit', function (e) { e.preventDefault(); });
     $('ad-q').addEventListener('input', function () { filtre.q = this.value.trim(); resultats(); });

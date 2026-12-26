@@ -72,6 +72,33 @@
     /* 1000 lignes au plus par lecture ; les clubs de Provence d'abord */
     function lire(deja) { return SB.get('clubs?select=numero_fftir,nom,abreviation,ville,adresse,code_postal,stands,site&order=abreviation.asc.nullslast,nom,numero_fftir&limit=1000&offset=' + deja.length).then(function (l) { deja = deja.concat(l); return l.length === 1000 ? lire(deja) : deja; }); }
     return lire([]).catch(function () { return []; }); }
+  /* licencié de la ligue : son prénom et sa catégorie se remplissent si la licence ET le nom correspondent (fonction insc-licence).
+     Un champ rempli à la main n'est jamais remplacé. Les valeurs reprises d'une première inscription comptent comme proposées. */
+  var AIDE_LIC = 'Licencié en Provence : tapez votre licence, puis votre nom. Le prénom et la catégorie se remplissent seuls.';
+  function brancherLicence(f, g) {
+    var E = f.elements, l = E.licence, n = E.nom, champs = [[E.prenom, 'prenom'], [E.categorie, 'categorie']], msg = f.querySelector('#lic-msg'), der = '', tour = 0;
+    function cle() { return l.value.replace(/\s/g, '') + '|' + n.value.trim().toLowerCase(); }
+    if (g.licence) der = cle();
+    champs.forEach(function (c) { if (g[c[1]]) c[0].dataset.auto = c[0].value; });
+    function poser(c, v) { if (c.value && c.dataset.auto !== c.value) return false; if (c.tagName === 'SELECT' && v && ![].some.call(c.options, function (o) { return o.value === v; })) return false; c.value = v; c.dataset.auto = c.value; return true; }
+    function chercher() {
+      var lic = l.value.replace(/\s/g, ''), k = cle(); if (k === der || !/^\d{7,9}$/.test(lic) || n.value.trim().length < 2) return;
+      der = k; var t = ++tour; msg.textContent = 'Recherche…';
+      fetch(SB.BASE.replace('rest/v1/', 'functions/v1/insc-licence'), { method: 'POST', headers: { apikey: SB.KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ licence: lic, nom: n.value.trim() }) })
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return { vide: true }; }).then(function (r) {
+          if (t !== tour || k !== cle()) return;
+          champs.forEach(function (c) { if (c[0].dataset.auto && c[0].value === c[0].dataset.auto) { c[0].value = ''; c[0].dataset.auto = ''; } });
+          if (r.vide) msg.textContent = 'Remplissez la suite du formulaire.';
+          else if (!r.trouve) msg.textContent = 'Licence et nom non trouvés ensemble. Vérifiez-les, ou remplissez la suite vous-même : c’est normal pour une autre ligue.';
+          else {
+            poser(E.prenom, r.prenom); var ok = poser(E.categorie, r.categorie) || E.categorie.value === r.categorie;
+            msg.textContent = ok ? 'Licence trouvée : vérifiez votre prénom et votre catégorie.' : E.categorie.value ? 'Licence trouvée : votre catégorie habituelle est « ' + r.categorie + ' ». Vérifiez celle que vous avez choisie.' : 'Licence trouvée. Votre catégorie, « ' + r.categorie + ' », n’est pas admise à ce match : contactez l’organisateur.';
+          }
+          f.dispatchEvent(new Event('change'));
+        });
+    }
+    l.addEventListener('change', chercher); n.addEventListener('change', chercher);
+  }
   /* champ « Club » : nom choisi dans la liste, code FFTir (7 chiffres) ou abréviation ; le code et l'abréviation sont remplacés par le nom.
      choisi(club) est appelé dès que le club est reconnu, sans attendre la sortie du champ ; choisi(null, plusieurs) quand il ne l'est pas. */
   function brancherClub(i, l, choisi) {
@@ -294,7 +321,7 @@
             (s.passee ? 'Passée' : r ? pl(r, 'place') + (r > 1 ? ' libres' : ' libre') + ' sur ' + s.places : 'Complet') + '</small></span></label>';
         }) + '</section>' + (!dispo ? '<p class="card">' + (m.inscriptible ? 'Toutes les séries sont complètes.' : 'Les inscriptions à ce match sont closes.') + ' Pour toute question, contactez l’organisateur.</p></form>' :
         '<section><h2>Vos informations</h2><div class="insc-champs">' +
-        champ('licence', 'Numéro de licence' + OBL, 'required minlength="5" maxlength="16" inputmode="numeric" autocomplete="off"', g.licence) +
+        champ('licence', 'Numéro de licence' + OBL, 'required minlength="5" maxlength="16" inputmode="numeric" autocomplete="off" aria-describedby="lic-msg"', g.licence) + '<p class="v-msg" id="lic-msg" role="status">' + AIDE_LIC + '</p>' +
         '<div class="row2">' + champ('nom', 'Nom' + OBL, 'required maxlength="80" autocomplete="family-name"', g.nom) + champ('prenom', 'Prénom' + OBL, 'required maxlength="80" autocomplete="given-name"', g.prenom) + '</div>' +
         champ('club', 'Club' + OBL, 'required minlength="2" maxlength="120" list="insc-clubs" autocomplete="off"', g.club, 'Tapez le nom, la ville ou le code FFTir du club (7 chiffres), ou écrivez son nom s’il n’est pas proposé.') + datalist(C) +
         champsVille(g, true) +
@@ -318,6 +345,7 @@
         $('f-filtre-msg').textContent = v ? pl(n, 'série') + ' pour cette épreuve.' : '';
       }
       if (fi) { fi.addEventListener('change', filtrer); filtrer(); }
+      if (dispo) brancherLicence(f, g);
       function serieChoisie() { return m.series.filter(function (x) { return x.id === coches(f, 'serie')[0]; })[0]; }
       function donnees() {
         var p = valeurs(f), s = serieChoisie();
@@ -325,7 +353,7 @@
         return p;
       }
       /* mêmes mises en forme que la base : nom en majuscules, licence sans espace, e-mail en minuscules */
-      if (dispo) recap(f, 'Valider mon inscription', ['La date et l’heure de votre accord sont enregistrées aussi.'], function () {
+      if (dispo) recap(f, 'Valider mon inscription', ['La date et l’heure de votre accord sont enregistrées aussi.', 'Dès que vous les tapez, votre licence et votre nom servent à chercher votre prénom et votre catégorie.'], function () {
         var p = donnees(), s = serieChoisie(), E = f.elements;
         return [['serie', 'Série', s && [le(s.jour) + ', ' + plage(s), entree(s)], 1], ['epreuve', 'Épreuve', p.epreuve, 1],
           ['licence', 'Licence', p.licence.replace(/[^0-9a-z]/gi, '').toUpperCase(), 1, E.licence], ['nom', 'Nom', p.nom.trim().toUpperCase(), 1, E.nom], ['prenom', 'Prénom', p.prenom.trim(), 1, E.prenom], ['club', 'Club', p.club.trim(), 1, E.club],
