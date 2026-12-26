@@ -10,7 +10,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Annuaire des clubs – Prov – MonTirSportif</title>
-<meta name="description" content="L’annuaire des clubs de tir sportif de Provence : ville, distances, disciplines, site, carte et itinéraire.">
+<meta name="description" content="L’annuaire des clubs de tir sportif, en Provence et dans toute la France : ville, distances, disciplines, carte et itinéraire.">
 <link rel="canonical" href="https://prov.montirsportif.com/clubs.html">
 <link rel="icon" type="image/png" href="img/picto-prov.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,7 +21,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MonTirSportif">
 <meta property="og:title" content="Annuaire des clubs – Prov – MonTirSportif">
-<meta property="og:description" content="L’annuaire des clubs de tir sportif de Provence : ville, distances, disciplines, site, carte et itinéraire.">
+<meta property="og:description" content="L’annuaire des clubs de tir sportif, en Provence et dans toute la France : ville, distances, disciplines, carte et itinéraire.">
 <meta property="og:url" content="https://prov.montirsportif.com/clubs.html">
 <meta property="og:image" content="https://prov.montirsportif.com/img/partage/matchs-en-provence.jpg">
 <meta property="og:image:width" content="1200">
@@ -33,9 +33,9 @@
 <link rel="stylesheet" href="css/site.css?v=20261221menu">
 <link rel="stylesheet" href="css/prov.css?v=20261225sombre">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MonTirSportif – Prov", "item": "https://prov.montirsportif.com/"}, {"@type": "ListItem", "position": 2, "name": "Annuaire des clubs", "item": "https://prov.montirsportif.com/clubs.html"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Annuaire des clubs", "description": "L’annuaire des clubs de tir sportif de Provence : ville, distances, disciplines, site, carte et itinéraire.", "inLanguage": "fr-FR", "mainEntityOfPage": "https://prov.montirsportif.com/clubs.html", "url": "https://prov.montirsportif.com/clubs.html", "image": "https://prov.montirsportif.com/img/partage/matchs-en-provence.jpg", "dateModified": "2026-12-26", "author": {"@type": "Organization", "name": "MonTirSportif", "url": "https://www.montirsportif.com/"}, "publisher": {"@type": "Organization", "name": "MonTirSportif", "url": "https://www.montirsportif.com/", "logo": {"@type": "ImageObject", "url": "https://prov.montirsportif.com/img/logo.png"}}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Annuaire des clubs", "description": "L’annuaire des clubs de tir sportif, en Provence et dans toute la France : ville, distances, disciplines, carte et itinéraire.", "inLanguage": "fr-FR", "mainEntityOfPage": "https://prov.montirsportif.com/clubs.html", "url": "https://prov.montirsportif.com/clubs.html", "image": "https://prov.montirsportif.com/img/partage/matchs-en-provence.jpg", "dateModified": "2026-12-26", "author": {"@type": "Organization", "name": "MonTirSportif", "url": "https://www.montirsportif.com/"}, "publisher": {"@type": "Organization", "name": "MonTirSportif", "url": "https://www.montirsportif.com/", "logo": {"@type": "ImageObject", "url": "https://prov.montirsportif.com/img/logo.png"}}}</script>
 <link rel="stylesheet" href="https://pistol.montirsportif.com/css/mts-commun.css">
-<link rel="stylesheet" href="css/clubs.css?v=1">
+<link rel="stylesheet" href="css/clubs.css?v=2">
 </head>
 <body>
 <a class="skip-link" href="#clubs">Aller au contenu</a>
@@ -45,13 +45,14 @@
 <div class="hero"><div><div class="actions"></div>
 <div class="kicker">Où pratiquer</div>
 <div class="hero-title"><h1>L’annuaire <em>des clubs</em></h1><img class="hero-logo" src="img/matchs-en-provence-logo.png" alt="Matchs en Provence" width="260" height="146"></div>
-<p class="lead">Trouvez un club de tir sportif en Provence : ville, distances, disciplines et itinéraire.</p>
+<p class="lead">Trouvez un club de tir sportif, en Provence ou ailleurs en France : ville, distances, disciplines et itinéraire.</p>
 <p class="voir"><b>Voir aussi</b> <a href="calendrier.html">Calendrier</a> <a href="classements.html#as-clubs">Participations des clubs</a></p>
 </div></div>
 <section id="chercher" class="first"><h2>Trouver un club</h2>
 <form id="clubs-form" role="search" aria-label="Rechercher un club">
 <label>Rechercher <input type="search" name="q" placeholder="Club, ville, code postal" autocomplete="off"></label>
-<label>Département <select name="dep"><option value="">Tous</option><option value="04">Alpes-de-Haute-Provence (04)</option><option value="05">Hautes-Alpes (05)</option><option value="13">Bouches-du-Rhône (13)</option><option value="84">Vaucluse (84)</option></select></label>
+<label>Ligue <select name="ligue"><option value="">Toute la France</option></select></label>
+<label>Département <select name="dep"><option value="">Tous</option></select></label>
 <label>Distance <select name="dist"><option value="">Toutes</option><option>10 m</option><option>25 m</option><option>50 m</option><option>100 m</option></select></label>
 <label>Discipline <select name="prat"><option value="">Toutes</option></select></label>
 </form>
@@ -62,11 +63,13 @@
 <p>Le repère est au stand quand son adresse est connue, sinon au centre de la ville.</p></div>
 </section>
 <section id="liste"><h2>Les clubs</h2><p id="clubs-nb" aria-live="polite"></p>
-<ul id="clubs-liste"><li>Chargement…</li></ul><noscript><p>Cette page a besoin de JavaScript.</p></noscript>
+<p><button type="button" class="cl-b2" id="clubs-france" hidden>Chercher dans toute la France</button></p>
+<ul id="clubs-liste"><li>Chargement…</li></ul>
+<p><button type="button" class="cl-b2" id="clubs-plus" hidden>Afficher plus de clubs</button></p><noscript><p>Cette page a besoin de JavaScript.</p></noscript>
 </section>
 <section id="a-savoir"><h2>Avant de vous déplacer</h2>
 <p>Certains clubs sont réservés aux membres d’une entreprise ou d’une administration. Contactez toujours le club avant de venir. Ses coordonnées et ses horaires sont sur sa fiche FFTir ou sur son site.</p>
-<p>Source : annuaire « Où pratiquer » de la Fédération française de tir, relevé le 26 décembre 2026, fiches de la ligue et sites des clubs. Fond de carte : IGN (Institut national de l’information géographique et forestière).</p>
+<p>Source : annuaire « Où pratiquer » de la Fédération française de tir, relevé en décembre 2026. Pour la Provence, aussi les fiches de la ligue et les sites des clubs. Fond de carte : IGN (Institut national de l’information géographique et forestière).</p>
 <p>Une erreur, un stand qui manque ? <a href="mailto:contact@MonTirSportif.fr?subject=Prov%20-%20annuaire%20des%20clubs">Écrivez-nous</a>.</p></section>
 <p class="haut-page"><a href="#top">↑ Haut de page</a></p>
 <p class="print-src" style="margin-top:8mm;font-size:9pt;color:#444">MonTirSportif – https://prov.montirsportif.com/clubs.html</p></main>
@@ -81,6 +84,6 @@
 <script src="js/search.js?v=20261223harmo" data-base=""></script>
 <script src="js/listen.js?v=20261223"></script>
 <script src="js/mts-ref.js?v=20261226clubs"></script>
-<script src="js/clubs.js?v=1"></script>
+<script src="js/clubs.js?v=2"></script>
 </body>
 </html>

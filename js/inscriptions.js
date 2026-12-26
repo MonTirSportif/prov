@@ -68,7 +68,10 @@
     if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copie')).then(fait, main); else main();
   });
 
-  function clubs() { return SB.get('clubs?select=nom,abreviation,ville,adresse,code_postal,stands,site&order=nom').catch(function () { return []; }); }
+  function clubs() { 
+    /* 1000 lignes au plus par lecture ; les clubs de Provence d'abord */
+    function lire(deja) { return SB.get('clubs?select=nom,abreviation,ville,adresse,code_postal,stands,site&order=abreviation.asc.nullslast,nom,numero_fftir&limit=1000&offset=' + deja.length).then(function (l) { deja = deja.concat(l); return l.length === 1000 ? lire(deja) : deja; }); }
+    return lire([]).catch(function () { return []; }); }
   function datalist(l) { return '<datalist id="insc-clubs">' + l.map(function (c) { return '<option value="' + esc(c.nom) + '">' + esc([c.abreviation, c.ville].filter(Boolean).join(' – ')) + '</option>'; }).join('') + '</datalist>'; }
   function champ(id, lib, attrs, v, aide) {
     return '<label for="f-' + id + '">' + lib + '<input id="f-' + id + '" name="' + id + '" ' + attrs + ' value="' + esc(v) + '"' + (aide ? ' aria-describedby="a-' + id + '"' : '') + '>' +
@@ -330,7 +333,7 @@
       /* heures proposées : la plus longue des épreuves choisies. Une heure tapée ou effacée à la main n'est plus touchée. */
       /* club connu de la base : son site et l'adresse de son stand sont proposés. Un champ rempli à la main n'est jamais remplacé. */
       var parClub = {}, fc = f.elements.club, fl = f.elements.lieu, fs = f.elements.site, fp = f.elements.code_postal, info = f.querySelector('#club-info'), zs = f.querySelector('#club-stands');
-      r[1].forEach(function (c) { parClub[c.nom] = c; });
+      r[1].forEach(function (c) { parClub[c.nom] = parClub.hasOwnProperty(c.nom) ? null : c; });  /* deux clubs du même nom : rien n'est proposé */
       function libre(i) { return !i.value || i.dataset.auto === i.value; }
       function poser(i, v) { if (libre(i)) i.value = i.dataset.auto = v || ''; }
       fc.addEventListener('change', function () {
