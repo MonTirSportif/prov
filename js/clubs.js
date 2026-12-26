@@ -1,0 +1,105 @@
+/* MonTirSportif – site Prov : annuaire des clubs de tir de Provence (clubs.html).
+   Tout est lu dans la table « clubs » de la base. Aucune personne, aucun téléphone, aucun e-mail.
+   Carte : Leaflet et Plan IGN, chargés après la liste ; la liste donne les mêmes informations. */
+(function () {
+  var SB = window.MTS_SB, zone = document.getElementById('clubs-liste'); if (!SB || !zone) return;
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function cle(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').replace(/\bste\b/g, 'sainte').replace(/\bst\b/g, 'saint').trim(); }
+  function pl(n, m) { return n + '\u00a0' + m + (n > 1 ? 's' : ''); }
+  /* villes de l'annuaire FFTir en capitales : écrites normalement */
+  function ville(v) {
+    return String(v || '').toLowerCase().replace(/\bste\b/g, 'sainte').replace(/\bst\b/g, 'saint').replace(/[a-zà-ÿ]+/g, function (m, i) {
+      return i && /^(de|des|du|la|le|les|en|et|sur|d|l)$/.test(m) ? m : m.charAt(0).toUpperCase() + m.slice(1);
+    });
+  }
+  var DEP = { '04': 'Alpes-de-Haute-Provence', '05': 'Hautes-Alpes', '13': 'Bouches-du-Rhône', '84': 'Vaucluse' };
+  var F = $('clubs-form'), C = [], moi = null, carte = null;
+  function lieux(c) { return c.stands || [{ nom: '', adresse: c.adresse, code_postal: c.code_postal, ville: c.ville }]; }
+  function maps(c, s) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([s.adresse || c.nom, [s.code_postal, s.ville].filter(Boolean).join(' ')].filter(Boolean).join(', ')); }
+  function km(c) {
+    if (!moi || typeof c.lat !== 'number') return null;
+    var r = Math.PI / 180, a = Math.pow(Math.sin((c.lat - moi[0]) * r / 2), 2) + Math.cos(c.lat * r) * Math.cos(moi[0] * r) * Math.pow(Math.sin((c.lon - moi[1]) * r / 2), 2);
+    return 12742 * Math.asin(Math.sqrt(a));
+  }
+  function fiche(c) {
+    var d = km(c), nv = ' <span class="cl-cache">(nouvel onglet)</span>', qui = '<span class="cl-cache"> : ' + esc(c.nom) + '</span>', L = lieux(c), P = c.distances.concat(c.pratiques);
+    return '<li class="card cl" id="club-' + esc(c.numero_fftir) + '" tabindex="-1"><h3>' + esc(c.nom) + (c.abreviation ? ' <span class="cl-ab">' + esc(c.abreviation) + '</span>' : '') + '</h3>' +
+      '<p class="cl-v"><b>' + (c.ville ? esc(ville(c.ville)) : 'Ville non renseignée') + '</b> · ' + esc(DEP[c.departement] || '') + ' (' + esc(c.departement) + ')' + (d === null ? '' : ' · à ' + (d < 1 ? 'moins de 1' : 'environ ' + Math.round(d)) + '\u00a0km' + (c.position_precise ? '' : ' (distance au centre de la ville)')) + '</p>' +
+      L.filter(function (s) { return s.adresse; }).map(function (s) { return '<p>' + (s.nom ? '<b>' + esc(s.nom) + ' :</b> ' : '') + esc(s.adresse) + ', ' + esc((s.code_postal || '') + ' ' + ville(s.ville)) + '</p>'; }).join('') +
+      (P.length ? '<ul class="cl-p" aria-label="Distances et disciplines">' + P.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p>Distances et disciplines non renseignées.</p>') +
+      '<p class="cl-acts">' + (/^https?:\/\//i.test(c.site || '') ? '<a class="cl-b" href="' + esc(c.site) + '" target="_blank" rel="noopener">Site du club' + qui + nv + '</a> ' : '') +
+      (c.ville ? L.map(function (s) { return '<a href="' + esc(maps(c, s)) + '" target="_blank" rel="noopener">Google Maps' + (s.nom ? ' : ' + esc(s.nom) : '') + qui + nv + '</a>'; }).join(' ') + ' ' : '') +
+      '<a href="https://www.fftir.org/ou-pratiquer/?club_num=' + esc(c.numero_fftir) + '" target="_blank" rel="noopener">Fiche FFTir' + qui + nv + '</a></p></li>';
+  }
+  function choisis() {
+    var mots = cle(F.q.value).split(' ').filter(Boolean), dep = F.dep.value, dist = F.dist.value, prat = F.prat.value;
+    return C.filter(function (c) {
+      return (!dep || c.departement === dep) && (!dist || c.distances.indexOf(dist) >= 0) && (!prat || c.pratiques.indexOf(prat) >= 0) && mots.every(function (m) { return c.cle.indexOf(m) >= 0; });
+    }).sort(function (a, b) {
+      if (moi) { var x = km(a), y = km(b); if (x !== y) return x === null ? 1 : y === null ? -1 : x - y; }
+      return a.nom.localeCompare(b.nom, 'fr');
+    });
+  }
+  function rendre() {
+    var l = choisis();
+    $('clubs-nb').textContent = l.length ? pl(l.length, 'club') + (moi ? ', du plus proche au plus loin' : '') + '.' : 'Aucun club ne correspond. Enlevez un critère.';
+    zone.innerHTML = l.map(fiche).join('');
+    if (carte) carte(l);
+  }
+  function options(s, l) { l.forEach(function (v) { var o = document.createElement('option'); o.value = o.textContent = v; s.appendChild(o); }); }
+
+  function creerCarte() {
+    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/leaflet-1.9.4.css'; document.head.appendChild(css);
+    return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'js/vendor/leaflet-1.9.4.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }).then(function () {
+      $('carte').hidden = false;
+      var L = window.L, calme = matchMedia('(prefers-reduced-motion:reduce)').matches, pins = null, ici = null, vus = [];
+      var m = L.map('clubs-carte', { scrollWheelZoom: false, zoomControl: false, zoomAnimation: !calme, fadeAnimation: !calme, markerZoomAnimation: !calme }).setView([43.95, 5.6], 8);
+      L.control.zoom({ position: 'bottomleft', zoomInTitle: 'Agrandir la carte', zoomOutTitle: 'Réduire la carte' }).addTo(m); m.attributionControl.setPrefix('');
+      L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}', { minZoom: 5, maxZoom: 18, attribution: '© IGN – Géoplateforme' }).addTo(m);
+      function cadrer() { if (vus.length) m.fitBounds(L.latLngBounds(vus), { padding: [40, 40], maxZoom: 13, animate: false }); }
+      $('carte-tout').addEventListener('click', cadrer);
+      $('clubs-carte').addEventListener('click', function (e) {
+        var a = e.target.closest('a[href^="#club-"]'); if (!a) return; e.preventDefault(); montrer(a.getAttribute('href').slice(1));
+      });
+      carte = function (l) {
+        var G = {}; if (pins) pins.remove(); pins = L.layerGroup().addTo(m); if (ici) ici.remove();
+        l.forEach(function (c) { if (typeof c.lat === 'number') { var k = c.lat.toFixed(3) + ',' + c.lon.toFixed(3); (G[k] = G[k] || []).push(c); } });
+        vus = Object.keys(G).map(function (k) {
+          var g = G[k], n = g.length, p = [g[0].lat, g[0].lon], nom = n > 1 ? n + ' clubs à ' + ville(g[0].ville) : g[0].nom + ', ' + ville(g[0].ville);
+          L.marker(p, { title: nom, alt: nom, icon: L.divIcon({ className: 'cl-pin', html: '<span aria-hidden="true"><b>' + (n > 1 ? n : '●') + '</b></span>', iconSize: [44, 44], iconAnchor: [22, 44], popupAnchor: [0, -42] }) })
+            .bindPopup('<p><b>' + esc(ville(g[0].ville)) + '</b></p><ul>' + g.map(function (c) { return '<li><a href="#club-' + esc(c.numero_fftir) + '">' + esc(c.nom) + '</a></li>'; }).join('') + '</ul>', { maxWidth: 260, maxHeight: 190, autoPanPadding: [12, 12] }).addTo(pins);
+          return p;
+        });
+        if (moi) { ici = L.circleMarker(moi, { radius: 9, color: '#fff', weight: 3, fillColor: '#1f5591', fillOpacity: 1 }).bindTooltip('Vous êtes ici').addTo(m); vus = vus.slice(0, 5).concat([moi]); }
+        cadrer();
+      };
+      carte(choisis());
+    }).catch(function () { $('carte').hidden = true; });
+  }
+  function montrer(id) {
+    var e = $(id); if (!e) return false;
+    [].forEach.call(zone.querySelectorAll('.vise'), function (x) { x.classList.remove('vise'); });
+    e.classList.add('vise'); e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); return true;
+  }
+  $('clubs-moi').addEventListener('click', function () {
+    var b = this, t = $('clubs-geo');
+    if (moi) { moi = null; b.textContent = 'Les clubs près de moi'; t.textContent = ''; rendre(); return; }
+    if (!navigator.geolocation) { t.textContent = 'Votre appareil ne donne pas sa position. Cherchez par ville.'; return; }
+    b.disabled = true; t.textContent = 'Recherche de votre position…';
+    navigator.geolocation.getCurrentPosition(function (p) {
+      b.disabled = false; moi = [p.coords.latitude, p.coords.longitude]; b.textContent = 'Revenir à l’ordre alphabétique';
+      t.textContent = 'Clubs classés par distance à vol d’oiseau. Votre position reste dans votre appareil.'; rendre();
+    }, function () { b.disabled = false; t.textContent = 'Position indisponible ou refusée. Cherchez plutôt par ville.'; }, { timeout: 10000, maximumAge: 300000 });
+  });
+  window.addEventListener('hashchange', function () { if (/^#club-\d+$/.test(location.hash)) montrer(location.hash.slice(1)); });
+  F.addEventListener('submit', function (e) { e.preventDefault(); });
+  F.addEventListener('input', rendre);
+  F.addEventListener('reset', function () { setTimeout(rendre, 0); });
+  SB.get('clubs?select=numero_fftir,nom,abreviation,departement,ville,code_postal,adresse,stands,site,distances,pratiques,lat,lon,position_precise&order=nom').then(function (l) {
+    C = l; var P = {};
+    C.forEach(function (c) { c.distances = c.distances || []; c.pratiques = c.pratiques || []; c.pratiques.forEach(function (p) { P[p] = 1; }); c.cle = cle([c.nom, c.abreviation, c.ville, c.code_postal, DEP[c.departement], c.numero_fftir].concat(lieux(c).map(function (s) { return s.adresse; })).join(' ')); });
+    options(F.prat, Object.keys(P).sort(function (a, b) { return a.localeCompare(b, 'fr'); }));
+    rendre(); creerCarte(); if (/^#club-\d+$/.test(location.hash)) montrer(location.hash.slice(1));
+  }).catch(function () { zone.innerHTML = '<li>La liste des clubs ne répond pas. Vérifiez le réseau et rechargez la page.</li>'; });
+})();
