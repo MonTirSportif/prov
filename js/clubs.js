@@ -6,7 +6,7 @@
 (function () {
   var SB = window.MTS_SB, app = document.getElementById('annuaire-clubs'); if (!SB || !app) return;
   /* adresse du site prov, d'où viennent ce programme, la carte et la page de correction */
-  var BASE = document.currentScript.src.replace(/js\/clubs\.js.*$/, ''), DEHORS = BASE.indexOf(location.origin + '/') !== 0, LIGUE = app.getAttribute('data-ligue') || '', VOULUE = new URLSearchParams(location.search).get('ligue') || ''; /* clubs.html?ligue=Lorraine */
+  var BASE = document.currentScript.src.replace(/js\/clubs\.js.*$/, ''), DEHORS = BASE.indexOf(location.origin + '/') !== 0, LIGUE = app.getAttribute('data-ligue') || '', URLP = new URLSearchParams(location.search), VOULUE = URLP.get('ligue') || '', VDEP = URLP.get('dep') || ''; /* clubs.html?ligue=Lorraine ou clubs.html?dep=06 */
   var EXT = DEHORS ? ' target="_blank" rel="noopener"' : '';
   app.innerHTML = [
     '<section id="chercher" class="first"><h2>Trouver un club</h2>',
@@ -166,7 +166,7 @@
     C.forEach(function (c) { c.distances = c.distances || []; c.pratiques = c.pratiques || []; c.pratiques.forEach(function (p) { P[p] = 1; }); c.cle = cle([c.nom, c.abreviation, c.ville, c.code_postal, DEP[c.departement], REG[c.departement], c.ligue, c.numero_fftir].concat(lieux(c).map(function (s) { return s.adresse; })).join(' ')); });
     C.forEach(function (c) { if (c.ligue) G[c.ligue] = 1; if (REG[c.departement]) H[REG[c.departement]] = 1; });
     options(F.region, Object.keys(H).sort(function (a, b) { return a.localeCompare(b, 'fr'); }));
-    options(F.ligue, Object.keys(G).sort(function (a, b) { return a.localeCompare(b, 'fr'); })); F.ligue.value = VOULUE && G[VOULUE] ? VOULUE : LIGUE; departements();
+    options(F.ligue, Object.keys(G).sort(function (a, b) { return a.localeCompare(b, 'fr'); })); F.ligue.value = VDEP && DEP[VDEP] ? '' : VOULUE && G[VOULUE] ? VOULUE : LIGUE; departements(); if (DEP[VDEP]) F.dep.value = VDEP;
     options(F.prat, Object.keys(P).sort(function (a, b) { return a.localeCompare(b, 'fr'); }));
     rendre(); creerCarte(); if (/^#club-\d+$/.test(location.hash)) montrer(location.hash.slice(1));
   }).catch(function () { zone.innerHTML = '<li>La liste des clubs ne répond pas. Vérifiez le réseau et rechargez la page.</li>'; });
