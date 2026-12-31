@@ -95,7 +95,7 @@
   /* licencié de la ligue : son prénom et sa catégorie se remplissent si la licence ET le nom correspondent (fonction insc-licence).
      Un champ rempli à la main n'est jamais remplacé. Les valeurs reprises d'une première inscription comptent comme proposées. */
   var AIDE_LIC = 'Licencié en Provence : tapez votre licence, puis votre nom. Le prénom, la catégorie et, si possible, le club se remplissent seuls.';
-  function brancherLicence(f, g) {
+  function brancherLicence(f, g, C) {
     var E = f.elements, l = E.licence, n = E.nom, champs = [[E.prenom, 'prenom'], [E.categorie, 'categorie']], msg = f.querySelector('#lic-msg'), der = '', tour = 0, connu = null;
     function cle() { return l.value.replace(/\s/g, '') + '|' + n.value.trim().toLowerCase(); }
     if (g.licence) der = cle();
@@ -126,9 +126,11 @@
           else {
             poser(E.prenom, r.prenom); var ok = poser(E.categorie, r.categorie) || E.categorie.value === r.categorie;
             msg.textContent = ok ? 'Licence trouvée : vérifiez votre prénom et votre catégorie.' : E.categorie.value ? 'Licence trouvée : votre catégorie habituelle est « ' + r.categorie + ' ». Vérifiez celle que vous avez choisie.' : 'Licence trouvée. Votre catégorie, « ' + r.categorie + ' », n’est pas admise à ce match : contactez l’organisateur.';
-            if (!connu) clubConnu(n.value, r.prenom || '').then(function (c) {
+            /* club de la liste ITAC (code FFTir ou nom), s'il est dans l'annuaire ; sinon celui des résultats publiés */
+            var itac = r.club && C.filter(function (c) { return c.numero_fftir === r.club || c.nom.toLowerCase() === r.club.toLowerCase(); });
+            if (!connu) (itac && itac.length === 1 ? Promise.resolve(itac[0].nom) : clubConnu(n.value, r.prenom || '').then(function (c) { return c || (r.club && !/^\d+$/.test(r.club) ? r.club : ''); })).then(function (c) {
               if (t !== tour || k !== cle() || connu) return;
-              if (poserClub(c)) { msg.textContent += ' Votre club est proposé d’après vos résultats publiés : vérifiez-le aussi.'; f.dispatchEvent(new Event('change')); }
+              if (poserClub(c)) { msg.textContent += ' Votre club est proposé aussi : vérifiez-le.'; f.dispatchEvent(new Event('change')); }
             });
           }
           f.dispatchEvent(new Event('change'));
@@ -388,7 +390,7 @@
         $('f-filtre-msg').textContent = v ? pl(n, 'série') + ' pour cette épreuve.' : '';
       }
       if (fi) { fi.addEventListener('change', filtrer); filtrer(); }
-      if (dispo) brancherLicence(f, g);
+      if (dispo) brancherLicence(f, g, C);
       /* une ou plusieurs séries : chacune donne une inscription à part, avec son propre lien */
       function choisies() { var c = coches(f, 'serie'); return m.series.filter(function (x) { return c.indexOf(x.id) >= 0; }); }
       function epreuve(s, p) { return s.epreuve || p.epreuve || ''; }
