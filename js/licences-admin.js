@@ -33,8 +33,7 @@
   function net(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   var COL = [['n licence'], ['civilite'], ['nom'], ['nom de jeune fille'], ['prenom'], ['categorie d age', 'categorie'], ['code categorie d age', 'code categorie'], ['saison'],
     /* club : son code FFTir de préférence, sinon son nom. Facultatif : sans lui, l'import se fait quand même et le signale. */
-    ['n club', 'n de club', 'n du club', 'numero club', 'numero de club', 'numero du club', 'code club', 'code du club', 'club n', 'n association', 'numero association', 'code association', 'n societe', 'n structure', 'code structure', 'numero structure', 'n affiliation', 'numero affiliation'],
-    ['club', 'nom club', 'nom du club', 'nom de club', 'libelle club', 'association', 'nom association', 'nom de l association', 'societe', 'nom societe', 'nom de la societe', 'structure', 'nom structure', 'nom de la structure', 'raison sociale']];
+    ['n de l association d appartenance'], ['association d appartenance']];
   function club(code, nom) { var n = code.replace(/\D/g, ''); if (n.length === 6) n = '0' + n; return n.length === 7 ? n : nom || ''; }
 
   async function lire(fichier, avance) {
