@@ -314,12 +314,12 @@
       zone.innerHTML = '<section><h2>Le match</h2><div class="card">' + (m.prive ? '<p><b>Match privé.</b> Il n’est pas dans la liste publique : gardez le lien de cette page.</p>' : '') + vueAffiche(m) + '<p><b>Organisateur :</b> ' + esc(m.club) + (m.site ? '<br>' + lienClub(m) : '') + '</p><p><b>Lieu :</b> ' + esc(ou(m)) + '<br>' + lienMaps(m) + '</p><p><b>Épreuves :</b> ' + m.epreuves.map(esc).join(', ') +
         '</p><p><b>Catégories :</b> ' + m.categories.map(esc).join(', ') + '</p>' + (m.limite ? '<p><b>Inscriptions jusqu’au :</b> ' + le(m.limite) + '</p>' : '') +
         (m.infos ? '<p class="insc-infos">' + esc(m.infos) + '</p>' : '') + '<p><b>Contact :</b> ' + esc(m.contact) + '</p></div></section>' +
-        '<form class="annonce" id="insc-form" data-mts-prive><section><h2>Choisir une série</h2>' + (E.length > 1 ? '<label for="f-filtre">Votre épreuve<select id="f-filtre"><option value="">Toutes les épreuves</option>' + E.map(function (x) { return '<option' + (x === g.epreuve ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label><p class="v-msg" id="f-filtre-msg" aria-live="polite"></p>' : '') + '<p>Chaque série correspond à une épreuve. L’heure en gras est celle du début du match'  + (m.series.some(function (s) { return s.fin; }) ? ', puis de la fin prévue' : '') + '.</p>' +
+        '<form class="annonce" id="insc-form" data-mts-prive><section><h2>Choisir une ou plusieurs séries</h2>' + (E.length > 1 ? '<label for="f-filtre">Votre épreuve<select id="f-filtre"><option value="">Toutes les épreuves</option>' + E.map(function (x) { return '<option' + (x === g.epreuve ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label><p class="v-msg" id="f-filtre-msg" aria-live="polite"></p>' : '') + '<p>Chaque série correspond à une épreuve. L’heure en gras est celle du début du match'  + (m.series.some(function (s) { return s.fin; }) ? ', puis de la fin prévue' : '') + '. Vous pouvez choisir plusieurs séries.</p>' +
         parJour(m.series, function (s) {
           var r = restantes(s), non = !m.inscriptible || s.passee || !r;
-          return '<label class="insc-serie' + (non ? ' non' : '') + '"><input type="radio" name="serie" value="' + s.id + '" required' + (non ? ' disabled' : '') + '><span><b>' + plage(s) + '</b>' + (s.epreuve ? '<em class="insc-ep">' + esc(s.epreuve) + '</em>' : '') + (s.entree ? '<small>' + entree(s) + '</small>' : '') + '<small>' +
+          return '<label class="insc-serie' + (non ? ' non' : '') + '"><input type="checkbox" name="serie" value="' + s.id + '"' + (non ? ' disabled' : '') + '><span><b>' + plage(s) + '</b>' + (s.epreuve ? '<em class="insc-ep">' + esc(s.epreuve) + '</em>' : '') + (s.entree ? '<small>' + entree(s) + '</small>' : '') + '<small>' +
             (s.passee ? 'Passée' : r ? pl(r, 'place') + (r > 1 ? ' libres' : ' libre') + ' sur ' + s.places : 'Complet') + '</small></span></label>';
-        }) + '</section>' + (!dispo ? '<p class="card">' + (m.inscriptible ? 'Toutes les séries sont complètes.' : 'Les inscriptions à ce match sont closes.') + ' Pour toute question, contactez l’organisateur.</p></form>' :
+        }) + '<p class="v-msg" id="f-series-msg" role="status" style="margin-top:.7rem;font-weight:700"></p></section>' + (!dispo ? '<p class="card">' + (m.inscriptible ? 'Toutes les séries sont complètes.' : 'Les inscriptions à ce match sont closes.') + ' Pour toute question, contactez l’organisateur.</p></form>' :
         '<section><h2>Vos informations</h2><div class="insc-champs">' +
         champ('licence', 'Numéro de licence' + OBL, 'required minlength="5" maxlength="16" inputmode="numeric" autocomplete="off" aria-describedby="lic-msg"', g.licence) + '<p class="v-msg" id="lic-msg" role="status">' + AIDE_LIC + '</p>' +
         '<div class="row2">' + champ('nom', 'Nom' + OBL, 'required maxlength="80" autocomplete="family-name"', g.nom) + champ('prenom', 'Prénom' + OBL, 'required maxlength="80" autocomplete="given-name"', g.prenom) + '</div>' +
@@ -339,47 +339,85 @@
         var v = fi.value, n = 0;
         [].forEach.call(f.querySelectorAll('.insc-serie'), function (l) {
           var i = l.querySelector('input'), s = m.series.filter(function (x) { return x.id === i.value; })[0], ok = !v || !s.epreuve || s.epreuve === v;
-          l.hidden = !ok; if (!ok) i.checked = false; else n++;
+          /* une série déjà cochée reste visible : on peut en ajouter dans une autre épreuve */
+          l.hidden = !ok && !i.checked; if (ok) n++;
         });
         [].forEach.call(f.querySelectorAll('.insc-series'), function (z) { var vide = !z.querySelector('.insc-serie:not([hidden])'); z.hidden = vide; z.previousElementSibling.hidden = vide; });
         $('f-filtre-msg').textContent = v ? pl(n, 'série') + ' pour cette épreuve.' : '';
       }
       if (fi) { fi.addEventListener('change', filtrer); filtrer(); }
       if (dispo) brancherLicence(f, g);
-      function serieChoisie() { return m.series.filter(function (x) { return x.id === coches(f, 'serie')[0]; })[0]; }
-      function donnees() {
-        var p = valeurs(f), s = serieChoisie();
-        p.serie = s && s.id; if (s && s.epreuve) p.epreuve = s.epreuve; p.accord = 'true'; p.etranger = coches(f, 'etranger').length ? 'true' : '';
-        return p;
+      /* une ou plusieurs séries : chacune donne une inscription à part, avec son propre lien */
+      function choisies() { var c = coches(f, 'serie'); return m.series.filter(function (x) { return c.indexOf(x.id) >= 0; }); }
+      function epreuve(s, p) { return s.epreuve || p.epreuve || ''; }
+      function donnees() { var p = valeurs(f); p.accord = 'true'; p.etranger = coches(f, 'etranger').length ? 'true' : ''; return p; }
+      /* deux séries à la même heure : prévenir, sans bloquer */
+      function verifierSeries() {
+        var c = choisies(), t = [], cases = [].slice.call(f.querySelectorAll('input[name=serie]'));
+        c.forEach(function (a, i) {
+          c.slice(i + 1).forEach(function (b) {
+            if (a.jour === b.jour && (a.debut === b.debut || (a.debut < b.debut ? a.fin && a.fin > b.debut : b.fin && b.fin > a.debut))) t.push(le(a.jour, true) + ', ' + h(a.debut) + ' et ' + h(b.debut));
+          });
+        });
+        var z = $('f-series-msg'), x = (c.length > 1 ? c.length + ' séries choisies.' : '') + (t.length ? ' Attention, des séries se chevauchent : ' + t.join(' ; ') + '.' : '');
+        if (z.textContent !== x) z.textContent = x;
+        cases.forEach(function (i) { i.setCustomValidity(''); });
+        var v = !c.length && cases.filter(function (i) { return !i.disabled && !i.closest('.insc-serie').hidden; })[0];
+        if (v) v.setCustomValidity('Choisissez au moins une série.');
       }
+      if (dispo) { f.addEventListener('change', verifierSeries); verifierSeries(); }
       /* mêmes mises en forme que la base : nom en majuscules, licence sans espace, e-mail en minuscules */
       if (dispo) recap(f, 'Valider mon inscription', ['La date et l’heure de votre accord sont enregistrées aussi.', 'Dès que vous les tapez, votre licence et votre nom servent à chercher votre prénom et votre catégorie.'], function () {
-        var p = donnees(), s = serieChoisie(), E = f.elements;
-        return [['serie', 'Série', s && [le(s.jour) + ', ' + plage(s), entree(s)], 1], ['epreuve', 'Épreuve', p.epreuve, 1],
+        var p = donnees(), c = choisies(), E = f.elements, seule = c.length === 1 && c[0];
+        return (c.length > 1 ? [['serie', 'Séries', c.map(function (s) { return le(s.jour) + ', ' + plage(s) + (epreuve(s, p) ? ' : ' + epreuve(s, p) : ''); }), 1]].concat(c.every(function (s) { return epreuve(s, p); }) ? [] : [['epreuve', 'Épreuve', '', 1]]) :
+          [['serie', 'Série', seule && [le(seule.jour) + ', ' + plage(seule), entree(seule)], 1], ['epreuve', 'Épreuve', seule ? epreuve(seule, p) : p.epreuve, 1]]).concat([
           ['licence', 'Licence', p.licence.replace(/[^0-9a-z]/gi, '').toUpperCase(), 1, E.licence], ['nom', 'Nom', p.nom.trim().toUpperCase(), 1, E.nom], ['prenom', 'Prénom', p.prenom.trim(), 1, E.prenom], ['club', 'Club', p.club.trim(), 1, E.club],
           ['ville', 'Ville', [p.etranger ? '' : p.code_postal, p.ville].filter(Boolean).join(' '), 1, p.etranger ? E.ville : E.code_postal], ['categorie', 'Catégorie', p.categorie, 1], ['email', 'E-mail', p.email.trim().toLowerCase(), 1, E.email], ['telephone', 'Téléphone', p.telephone.trim(), 0],
-          ['accord', 'Votre accord', coches(f, 'accord').length && 'Donné', 1]].concat(E.compte ? [['compte', 'Compte MonTirSportif', coches(f, 'compte').length ? 'À créer avec cet e-mail' : 'Non demandé', 0]] : []);
+          ['accord', 'Votre accord', coches(f, 'accord').length && 'Donné', 1]], E.compte ? [['compte', 'Compte MonTirSportif', coches(f, 'compte').length ? 'À créer avec cet e-mail' : 'Non demandé', 0]] : []);
       });
       f.addEventListener('submit', function (e) {
         e.preventDefault();
-        var veut = coches(f, 'compte').length > 0, s = serieChoisie(), p = donnees();
+        var veut = coches(f, 'compte').length > 0, c = choisies(), p = donnees(), faits = [], rates = [];
+        if (!c.length) { message('Choisissez au moins une série.'); return; }
         occuper(f.querySelector('[type=submit]'), function () {
-          return rpc('insc_inscrire', { p: p }).then(function (r) {
-            garde = p; confirmer(m, s, p, r.jeton, veut);
+          /* l'une après l'autre : une série refusée n'empêche pas les autres */
+          return c.reduce(function (suite, s) {
+            return suite.then(function () {
+              var q = Object.assign({}, p, { serie: s.id, epreuve: epreuve(s, p) });
+              return rpc('insc_inscrire', { p: q }).then(function (r) { faits.push({ s: s, p: q, jeton: r.jeton }); }, function (err) { rates.push({ s: s, p: q, raison: err.message }); });
+            });
+          }, Promise.resolve()).then(function () {
+            if (!faits.length) throw new Error(rates.map(function (r) { return (c.length > 1 ? nomSerie(r) + ' : ' : '') + r.raison; }).join(' '));
+            garde = Object.assign({}, p, { epreuve: c.length === 1 ? faits[0].p.epreuve : '' }); confirmer(m, faits, rates, p, veut);
           });
         });
       });
     }
-    function confirmer(m, s, p, jeton, veut) {
-      message('Inscription enregistrée : ' + p.prenom + ' ' + p.nom + ', ' + le(s.jour) + ' à ' + h(s.debut) + ', ' + p.epreuve + '.' + (s.entree ? ' ' + entree(s) + '.' : ''), true);
-      zone.innerHTML = '<section><h2>C’est fait</h2><p id="insc-mail" aria-live="polite">Envoi de l’e-mail de confirmation…</p>' +
+    function nomSerie(i) { return le(i.s.jour) + ' à ' + h(i.s.debut) + ', ' + i.p.epreuve; }
+    function confirmer(m, faits, rates, p, veut) {
+      var un = faits.length === 1, s = faits[0].s;
+      message((un ? 'Inscription enregistrée : ' : faits.length + ' inscriptions enregistrées : ') + p.prenom + ' ' + p.nom + ', ' + faits.map(nomSerie).join(' ; ') + '.' + (un && s.entree ? ' ' + entree(s) + '.' : '') +
+        (rates.length ? ' Attention : ' + pl(rates.length, 'série') + (rates.length > 1 ? ' n’ont pas été enregistrées' : ' n’a pas été enregistrée') + ', voir ci-dessous.' : ''), !rates.length);
+      zone.innerHTML = '<section><h2>' + (rates.length ? 'Inscription en partie enregistrée' : 'C’est fait') + '</h2>' +
+        (rates.length ? '<div class="card"><h3>Non enregistré</h3><ul>' + rates.map(function (r) { return '<li><b>' + esc(nomSerie(r)) + '</b> : ' + esc(r.raison) + '</li>'; }).join('') + '</ul></div>' : '') +
+        '<p id="insc-mail" aria-live="polite">' + (un ? 'Envoi de l’e-mail de confirmation…' : 'Envoi des e-mails de confirmation…') + '</p>' +
         (veut ? '<p id="insc-compte" aria-live="polite">Création de votre compte MonTirSportif…</p>' : '') +
-        blocLien('Votre lien de désinscription', 'Gardez ce lien : il sert à revoir votre inscription ou à vous désinscrire.', adresse('inscription-annuler.html#k=' + jeton)) +
+        (un ? '' : '<p>Chaque série a son propre lien : vous pouvez vous désinscrire de l’une et garder les autres.</p>') +
+        faits.map(function (i, n) {
+          return blocLien(un ? 'Votre lien de désinscription' : esc(nomSerie(i)), (!un && i.s.entree ? entree(i.s) + '. ' : '') + 'Gardez ce lien : il sert à revoir votre inscription ou à vous désinscrire' + (un ? '' : ' de cette série') + '.', adresse('inscription-annuler.html#k=' + i.jeton)) +
+            (un ? '' : '<div class="insc-part" id="insc-ag-' + n + '"></div>');
+        }).join('') +
         '<p class="m-acts"><button type="button" class="ics" id="insc-encore">Faire une autre inscription</button></p><div class="insc-part" id="insc-suite"></div></section>';
-      agenda({ titre: m.titre, lieu: m.lieu, code_postal: m.code_postal, ville: m.ville, epreuve: p.epreuve, jour: s.jour, entree: s.entree, debut: s.debut, fin: s.fin, contact: m.contact, match: m.id }, $('insc-suite'));
+      faits.forEach(function (i, n) {
+        agenda({ titre: m.titre, lieu: m.lieu, code_postal: m.code_postal, ville: m.ville, epreuve: i.p.epreuve, jour: i.s.jour, entree: i.s.entree, debut: i.s.debut, fin: i.s.fin, contact: m.contact, match: m.id }, $(un ? 'insc-suite' : 'insc-ag-' + n));
+      });
       if (!m.prive) partager(m, $('insc-suite'));
-      courriel('inscription', jeton).then(function (ok) {
-        $('insc-mail') && ($('insc-mail').textContent = ok ? 'Un e-mail de confirmation part à ' + p.email + '. Regardez aussi dans les courriers indésirables.' : 'L’e-mail de confirmation n’a pas pu partir, mais votre inscription est bien enregistrée. Copiez le lien ci-dessous.');
+      var partis = 0;
+      faits.reduce(function (suite, i) { return suite.then(function () { return courriel('inscription', i.jeton); }).then(function (ok) { if (ok) partis++; }); }, Promise.resolve()).then(function () {
+        var z = $('insc-mail'); if (!z) return;
+        if (un) z.textContent = partis ? 'Un e-mail de confirmation part à ' + p.email + '. Regardez aussi dans les courriers indésirables.' : 'L’e-mail de confirmation n’a pas pu partir, mais votre inscription est bien enregistrée. Copiez le lien ci-dessous.';
+        else z.textContent = partis === faits.length ? partis + ' e-mails de confirmation partent à ' + p.email + ', un par série. Regardez aussi dans les courriers indésirables.' :
+          (partis ? 'Seulement ' + pl(partis, 'e-mail') + ' de confirmation sur ' + faits.length + (partis > 1 ? ' ont pu partir' : ' a pu partir') : 'Les e-mails de confirmation n’ont pas pu partir') + ', mais vos ' + faits.length + ' inscriptions sont bien enregistrées. Copiez les liens ci-dessous.';
       });
       if (veut) compte(p.email).then(function (ok) {
         if (ok) compteFait = true;
