@@ -92,9 +92,9 @@
       var c = l.map(function (x) { return x.club; }).filter(function (x, i, t) { return x && t.indexOf(x) === i; }); return c.length === 1 ? c[0] : '';
     }).catch(function () { return ''; });
   }
-  /* licencié de la ligue : son prénom et sa catégorie se remplissent si la licence ET le nom correspondent (fonction insc-licence).
+  /* licencié de la ligue : son prénom et sa catégorie se remplissent si la licence ET le début du nom (2 lettres au moins) correspondent (fonction insc-licence).
      Un champ rempli à la main n'est jamais remplacé. Les valeurs reprises d'une première inscription comptent comme proposées. */
-  var AIDE_LIC = 'Licencié en Provence : tapez votre licence, puis votre nom. Le prénom, la catégorie et, si possible, le club se remplissent seuls.';
+  var AIDE_LIC = 'Licencié en Provence : tapez votre licence, puis les deux premières lettres de votre nom. Le nom, le prénom, la catégorie et, si possible, le club se remplissent seuls.';
   function brancherLicence(f, g, C) {
     var E = f.elements, l = E.licence, n = E.nom, champs = [[E.prenom, 'prenom'], [E.categorie, 'categorie']], msg = f.querySelector('#lic-msg'), der = '', tour = 0, connu = null;
     function cle() { return l.value.replace(/\s/g, '') + '|' + n.value.trim().toLowerCase(); }
@@ -114,12 +114,17 @@
       f.dispatchEvent(new Event('change')); if (s) chercher();
     }
     /* pendant la frappe : dire quoi faire, puis chercher après une pause, sans attendre la sortie du champ.
-       Deux recherches automatiques au plus par licence : la base limite les essais manqués. */
-    var pause = 0, autos = {};
+       Trois recherches automatiques sans résultat au plus par licence : la base limite les essais manqués. */
+    var pause = 0, autos = {}, dernier = '', RATE = 'Licence et nom non trouvés ensemble. Vérifiez-les, ou remplissez la suite vous-même : c’est normal pour une autre ligue.';
     function guider() {
-      clearTimeout(pause); var lic = l.value.replace(/\s/g, ''), ok = /^\d{8,9}$/.test(lic), nom = n.value.trim(); if (connu || cle() === der) return;
-      msg.textContent = !lic ? AIDE_LIC : !ok ? 'Tapez les 8 chiffres de votre licence.' : nom.length < 2 ? 'Tapez maintenant votre nom : le reste se remplira.' : 'Recherche dans un instant…';
-      if (ok && nom.length >= 2) pause = setTimeout(function () { if ((autos[lic] || 0) >= 2) { msg.textContent = 'Nom terminé ? Passez au champ suivant pour lancer la recherche.'; return; } autos[lic] = (autos[lic] || 0) + 1; chercher(true); }, 1200);
+      clearTimeout(pause); var lic = l.value.replace(/\s/g, ''), ok = /^\d{8,9}$/.test(lic), nom = n.value.trim(); if (connu) return;
+      /* nouvelle licence : le nom rempli pour la précédente s'en va */
+      if (cle() === der) { if (dernier) msg.textContent = dernier; return; }
+      if (this === l && n.dataset.rempli && n.dataset.rempli.toLowerCase() === n.value.trim().toLowerCase()) {
+        n.value = nom = n.dataset.rempli = ''; [E.prenom, E.categorie, E.club].forEach(function (c) { if (c.dataset.auto && c.value === c.dataset.auto) { c.value = ''; if (c.selectedIndex < 0) c.selectedIndex = 0; c.dataset.auto = ''; } });
+      }
+      msg.textContent = !lic ? AIDE_LIC : !ok ? 'Tapez les 8 chiffres de votre licence.' : nom.length < 2 ? 'Tapez maintenant les deux premières lettres de votre nom : le reste se remplira.' : 'Recherche dans un instant…';
+      if (ok && nom.length >= 2) pause = setTimeout(function () { if ((autos[lic] || 0) >= 3) { msg.textContent = 'Nom terminé ? Passez au champ suivant pour lancer la recherche.'; return; } chercher(true); }, 600);
     }
     function chercher(auto) {
       clearTimeout(pause); auto = auto === true;
@@ -129,21 +134,24 @@
         .then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return { vide: true }; }).then(function (r) {
           if (t !== tour || k !== cle()) return;
           champs.forEach(function (c) { if (c[0].dataset.auto && c[0].value === c[0].dataset.auto) { c[0].value = ''; c[0].dataset.auto = ''; } });
+          if (!r.trouve && auto) autos[lic] = (autos[lic] || 0) + 1;
           if (!r.trouve && connu) { poser(E.prenom, connu.prenom); poser(E.categorie, connu.categorie); msg.textContent = 'Vos informations gardées sur cet appareil sont remplies : vérifiez-les.'; }
           else if (r.vide) msg.textContent = 'Remplissez la suite du formulaire.';
           else if (!r.trouve && auto && document.activeElement === n) msg.textContent = 'Pas encore trouvé : terminez votre nom, puis passez au champ suivant.';
-          else if (!r.trouve) msg.textContent = 'Licence et nom non trouvés ensemble. Vérifiez-les, ou remplissez la suite vous-même : c’est normal pour une autre ligue.';
+          else if (!r.trouve) msg.textContent = RATE;
           else {
+            /* nom complété : la partie ajoutée est sélectionnée, pour que continuer à taper la remplace */
+            if (r.nom) { var tape = n.value.length, ici = document.activeElement === n; n.value = r.nom; n.dataset.auto = n.dataset.rempli = r.nom; der = k = cle(); if (ici && tape < r.nom.length) n.setSelectionRange(tape, r.nom.length); }
             poser(E.prenom, r.prenom); var ok = poser(E.categorie, r.categorie) || E.categorie.value === r.categorie;
-            msg.textContent = ok ? 'Licence trouvée : vérifiez votre prénom et votre catégorie.' : E.categorie.value ? 'Licence trouvée : votre catégorie habituelle est « ' + r.categorie + ' ». Vérifiez celle que vous avez choisie.' : 'Licence trouvée. Votre catégorie, « ' + r.categorie + ' », n’est pas admise à ce match : contactez l’organisateur.';
+            msg.textContent = ok ? 'Licence trouvée : vérifiez votre nom, votre prénom et votre catégorie.' : E.categorie.value ? 'Licence trouvée : votre catégorie habituelle est « ' + r.categorie + ' ». Vérifiez celle que vous avez choisie.' : 'Licence trouvée. Votre catégorie, « ' + r.categorie + ' », n’est pas admise à ce match : contactez l’organisateur.';
             /* club de la liste ITAC (code FFTir ou nom), s'il est dans l'annuaire ; sinon celui des résultats publiés */
             var itac = r.club && C.filter(function (c) { return c.numero_fftir === r.club || c.nom.toLowerCase() === r.club.toLowerCase(); });
             if (!connu) (itac && itac.length === 1 ? Promise.resolve(itac[0].nom) : clubConnu(n.value, r.prenom || '').then(function (c) { return c || (r.club && !/^\d+$/.test(r.club) ? r.club : ''); })).then(function (c) {
               if (t !== tour || k !== cle() || connu) return;
-              if (poserClub(c)) { msg.textContent += ' Votre club est proposé aussi : vérifiez-le.'; f.dispatchEvent(new Event('change')); }
+              if (poserClub(c)) { msg.textContent += ' Votre club est proposé aussi : vérifiez-le.'; dernier = msg.textContent; f.dispatchEvent(new Event('change')); }
             });
           }
-          f.dispatchEvent(new Event('change'));
+          dernier = msg.textContent; f.dispatchEvent(new Event('change'));
         });
     }
     if (g.licence) { connu = souvenirs()[numLic(g.licence)] || null; E.souvenir.checked = !!connu; }
@@ -152,6 +160,7 @@
     l.addEventListener('input', guider); n.addEventListener('input', guider);
     l.addEventListener('input', rappeler); l.addEventListener('change', rappeler);
     l.addEventListener('change', chercher); n.addEventListener('change', chercher);
+    n.addEventListener('change', function () { if (/^Pas encore/.test(msg.textContent)) msg.textContent = dernier = RATE; });
   }
   /* champ « Club » : nom choisi dans la liste, code FFTir (7 chiffres) ou abréviation ; le code et l'abréviation sont remplacés par le nom.
      choisi(club) est appelé dès que le club est reconnu, sans attendre la sortie du champ ; choisi(null, plusieurs) quand il ne l'est pas. */
@@ -422,7 +431,7 @@
       }
       if (dispo) { f.addEventListener('change', verifierSeries); verifierSeries(); }
       /* mêmes mises en forme que la base : nom en majuscules, licence sans espace, e-mail en minuscules */
-      if (dispo) recap(f, 'Valider mon inscription', ['La date et l’heure de votre accord sont enregistrées aussi.', 'Dès que vous les tapez, votre licence et votre nom servent à chercher votre prénom, votre catégorie et votre club.'], function () {
+      if (dispo) recap(f, 'Valider mon inscription', ['La date et l’heure de votre accord sont enregistrées aussi.', 'Dès que vous les tapez, votre licence et le début de votre nom servent à chercher votre nom, votre prénom, votre catégorie et votre club.'], function () {
         var p = donnees(), c = choisies(), E = f.elements, seule = c.length === 1 && c[0];
         return (c.length > 1 ? [['serie', 'Séries', c.map(function (s) { return le(s.jour) + ', ' + plage(s) + (epreuve(s, p) ? ' : ' + epreuve(s, p) : ''); }), 1]].concat(c.every(function (s) { return epreuve(s, p); }) ? [] : [['epreuve', 'Épreuve', '', 1]]) :
           [['serie', 'Série', seule && [le(seule.jour) + ', ' + plage(seule), entree(seule)], 1], ['epreuve', 'Épreuve', seule ? epreuve(seule, p) : p.epreuve, 1]]).concat([
