@@ -33,7 +33,7 @@
   function net(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   var COL = [['n licence'], ['civilite'], ['nom'], ['nom de jeune fille'], ['prenom'], ['categorie d age', 'categorie'], ['code categorie d age', 'code categorie'], ['saison'],
     /* club : son code FFTir de préférence, sinon son nom. Facultatif : sans lui, l'import se fait quand même et le signale. */
-    ['n de l association d appartenance'], ['association d appartenance']];
+    /^(n|no|num|numero|code)\b.*\bappartenance\b/, /^(?!(n|no|num|numero|code)\b).*\bappartenance\b/];
   function club(code, nom) { var n = code.replace(/\D/g, ''); if (n.length === 6) n = '0' + n; return n.length === 7 ? n : nom || ''; }
 
   async function lire(fichier, avance) {
@@ -52,7 +52,7 @@
       }
       if (!tete) {
         /* titre de colonne en double (club, puis tireur) : la première est celle du licencié */
-        var cols = Object.keys(r).sort(function (a, b) { return a.length - b.length || (a < b ? -1 : 1); }), t = COL.map(function (noms) { return cols.filter(function (c) { return noms.indexOf(net(r[c])) >= 0; })[0]; });
+        var cols = Object.keys(r).sort(function (a, b) { return a.length - b.length || (a < b ? -1 : 1); }), t = COL.map(function (noms) { return cols.filter(function (c) { return noms.test ? noms.test(net(r[c])) : noms.indexOf(net(r[c])) >= 0; })[0]; });
         var manque = ['N° licence', 'Civilité', 'Nom', 'Nom de jeune fille', 'Prénom', 'Catégorie', 'Code catégorie'].filter(function (_, i) { return !t[i]; });
         if (manque.length) throw err('Colonnes introuvables sur la première ligne : ' + manque.join(', ') + '.');
         tete = { c: t, utiles: {}, titres: cols.map(function (c) { return r[c]; }).filter(Boolean) }; t.forEach(function (c) { if (c) tete.utiles[c] = 1; }); return;
@@ -74,8 +74,8 @@
     function jour(t) { return new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); }
     function nb(n) { return n.toLocaleString('fr-FR'); }
     function dessiner(e) {
-      zone.innerHTML = '<h2>Les licenciés de la ligue</h2><p>' + (e.nombre ? '<b>' + nb(e.nombre) + ' licenciés</b>, saison ' + O.esc(e.saison) + ', importés le ' + jour(e.importe) + '. Ils seront effacés le ' + jour(e.effacer + 'T12:00:00') + '.' : 'Aucun fichier importé pour le moment.') + '</p>' +
-        '<p>Quand un tireur tape sa licence <b>et</b> son nom, son prénom, sa catégorie et son club se remplissent. La liste n’est jamais affichée.</p>' +
+      zone.innerHTML = '<h2>Les licenciés de la ligue</h2><p>' + (e.nombre ? '<b>' + nb(e.nombre) + ' licenciés</b>, saison ' + O.esc(e.saison) + (e.clubs === undefined ? '' : e.clubs ? ', dont ' + nb(e.clubs) + ' avec leur club' : ', <b>sans leur club</b> : importez à nouveau le fichier') + ', importés le ' + jour(e.importe) + '. Ils seront effacés le ' + jour(e.effacer + 'T12:00:00') + '.' : 'Aucun fichier importé pour le moment.') + '</p>' +
+        '<p>Quand un tireur tape sa licence <b>et</b> son nom, son prénom, sa catégorie et son club se remplissent. La liste n’est jamais affichée.</p><p><b>Tireur de test :</b> licence 99999999, nom TEST. Il est fictif et reste en place à chaque import.</p>' +
         '<div class="annonce"><label for="lic-f">Fichier Excel d’ITAC<input id="lic-f" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-describedby="lic-a"><small id="lic-a">Seuls la licence, la civilité, les noms, le prénom, la catégorie et le club sont envoyés. Le nouveau fichier remplace le précédent.</small></label></div>' +
         '<p class="v-msg" id="lic-m" role="status"></p><p class="m-acts"><button type="button" class="ics" id="lic-ok">Importer</button>' + (e.nombre ? ' <button type="button" class="ics" id="lic-non">Effacer la liste</button>' : '') + '</p>';
       var f = zone.querySelector('#lic-f'), m = zone.querySelector('#lic-m'), dire = function (t) { m.textContent = t; };
