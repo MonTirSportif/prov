@@ -27,10 +27,10 @@
         });
       }, function () { throw new Error('Pas de connexion. Vérifiez le réseau et réessayez.'); });
   }
-  /* e-mail : renvoie vrai seulement si le message est vraiment parti */
-  function courriel(type, jeton) {
-    return fetch(SB.BASE.replace('rest/v1/', 'functions/v1/insc-email'), { method: 'POST', headers: { apikey: SB.KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: type, jeton: jeton }) })
-      .then(function (r) { return r.json(); }).then(function (d) { return !!d.envoye; }).catch(function () { return false; });
+  /* e-mail unique du tireur : renvoie le nombre d'inscriptions qu'il contient, 0 s'il n'est pas parti */
+  function courriel(type, jetons) {
+    return fetch(SB.BASE.replace('rest/v1/', 'functions/v1/insc-email'), { method: 'POST', headers: { apikey: SB.KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(jetons.length === 1 ? { type: type, jeton: jetons[0] } : { type: type, jetons: jetons }) })
+      .then(function (r) { return r.json(); }).then(function (d) { return d.envoye ? d.nombre || 1 : 0; }).catch(function () { return 0; });
   }
   /* compte MonTirSportif (commun à tous les sites) : créé sans mot de passe si le tireur coche la case.
      Un lien de connexion part à son adresse ; s'il a déjà un compte, c'est ce compte qui s'ouvre. */
@@ -400,7 +400,7 @@
         (rates.length ? ' Attention : ' + pl(rates.length, 'série') + (rates.length > 1 ? ' n’ont pas été enregistrées' : ' n’a pas été enregistrée') + ', voir ci-dessous.' : ''), !rates.length);
       zone.innerHTML = '<section><h2>' + (rates.length ? 'Inscription en partie enregistrée' : 'C’est fait') + '</h2>' +
         (rates.length ? '<div class="card"><h3>Non enregistré</h3><ul>' + rates.map(function (r) { return '<li><b>' + esc(nomSerie(r)) + '</b> : ' + esc(r.raison) + '</li>'; }).join('') + '</ul></div>' : '') +
-        '<p id="insc-mail" aria-live="polite">' + (un ? 'Envoi de l’e-mail de confirmation…' : 'Envoi des e-mails de confirmation…') + '</p>' +
+        '<p id="insc-mail" aria-live="polite">' + 'Envoi de l’e-mail de confirmation…' + '</p>' +
         (veut ? '<p id="insc-compte" aria-live="polite">Création de votre compte MonTirSportif…</p>' : '') +
         (un ? '' : '<p>Chaque série a son propre lien : vous pouvez vous désinscrire de l’une et garder les autres.</p>') +
         faits.map(function (i, n) {
@@ -412,12 +412,10 @@
         agenda({ titre: m.titre, lieu: m.lieu, code_postal: m.code_postal, ville: m.ville, epreuve: i.p.epreuve, jour: i.s.jour, entree: i.s.entree, debut: i.s.debut, fin: i.s.fin, contact: m.contact, match: m.id }, $(un ? 'insc-suite' : 'insc-ag-' + n));
       });
       if (!m.prive) partager(m, $('insc-suite'));
-      var partis = 0;
-      faits.reduce(function (suite, i) { return suite.then(function () { return courriel('inscription', i.jeton); }).then(function (ok) { if (ok) partis++; }); }, Promise.resolve()).then(function () {
+      courriel('inscription', faits.map(function (i) { return i.jeton; })).then(function (n) {
         var z = $('insc-mail'); if (!z) return;
-        if (un) z.textContent = partis ? 'Un e-mail de confirmation part à ' + p.email + '. Regardez aussi dans les courriers indésirables.' : 'L’e-mail de confirmation n’a pas pu partir, mais votre inscription est bien enregistrée. Copiez le lien ci-dessous.';
-        else z.textContent = partis === faits.length ? partis + ' e-mails de confirmation partent à ' + p.email + ', un par série. Regardez aussi dans les courriers indésirables.' :
-          (partis ? 'Seulement ' + pl(partis, 'e-mail') + ' de confirmation sur ' + faits.length + (partis > 1 ? ' ont pu partir' : ' a pu partir') : 'Les e-mails de confirmation n’ont pas pu partir') + ', mais vos ' + faits.length + ' inscriptions sont bien enregistrées. Copiez les liens ci-dessous.';
+        z.textContent = n ? 'Un e-mail de confirmation part à ' + p.email + (un ? '' : n === faits.length ? ', avec toutes vos séries' : ', avec ' + pl(n, 'série') + ' sur ' + faits.length + '. Copiez aussi les liens ci-dessous') + '. Regardez aussi dans les courriers indésirables.' :
+          'L’e-mail de confirmation n’a pas pu partir, mais ' + (un ? 'votre inscription est bien enregistrée. Copiez le lien ci-dessous.' : 'vos inscriptions sont bien enregistrées. Copiez les liens ci-dessous.');
       });
       if (veut) compte(p.email).then(function (ok) {
         if (ok) compteFait = true;
