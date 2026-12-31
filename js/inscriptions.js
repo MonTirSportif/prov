@@ -113,7 +113,16 @@
       msg.textContent = s ? 'Vos informations gardées sur cet appareil sont remplies : vérifiez-les.' : AIDE_LIC;
       f.dispatchEvent(new Event('change')); if (s) chercher();
     }
-    function chercher() {
+    /* pendant la frappe : dire quoi faire, puis chercher après une pause, sans attendre la sortie du champ.
+       Deux recherches automatiques au plus par licence : la base limite les essais manqués. */
+    var pause = 0, autos = {};
+    function guider() {
+      clearTimeout(pause); var lic = l.value.replace(/\s/g, ''), ok = /^\d{8,9}$/.test(lic), nom = n.value.trim(); if (connu || cle() === der) return;
+      msg.textContent = !lic ? AIDE_LIC : !ok ? 'Tapez les 8 chiffres de votre licence.' : nom.length < 2 ? 'Tapez maintenant votre nom : le reste se remplira.' : 'Recherche dans un instant…';
+      if (ok && nom.length >= 2) pause = setTimeout(function () { if ((autos[lic] || 0) >= 2) { msg.textContent = 'Nom terminé ? Passez au champ suivant pour lancer la recherche.'; return; } autos[lic] = (autos[lic] || 0) + 1; chercher(true); }, 1200);
+    }
+    function chercher(auto) {
+      clearTimeout(pause); auto = auto === true;
       var lic = l.value.replace(/\s/g, ''), k = cle(); if (k === der || !/^\d{7,9}$/.test(lic) || n.value.trim().length < 2) return;
       der = k; var t = ++tour; msg.textContent = 'Recherche…';
       fetch(SB.BASE.replace('rest/v1/', 'functions/v1/insc-licence'), { method: 'POST', headers: { apikey: SB.KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ licence: lic, nom: n.value.trim() }) })
@@ -122,6 +131,7 @@
           champs.forEach(function (c) { if (c[0].dataset.auto && c[0].value === c[0].dataset.auto) { c[0].value = ''; c[0].dataset.auto = ''; } });
           if (!r.trouve && connu) { poser(E.prenom, connu.prenom); poser(E.categorie, connu.categorie); msg.textContent = 'Vos informations gardées sur cet appareil sont remplies : vérifiez-les.'; }
           else if (r.vide) msg.textContent = 'Remplissez la suite du formulaire.';
+          else if (!r.trouve && auto && document.activeElement === n) msg.textContent = 'Pas encore trouvé : terminez votre nom, puis passez au champ suivant.';
           else if (!r.trouve) msg.textContent = 'Licence et nom non trouvés ensemble. Vérifiez-les, ou remplissez la suite vous-même : c’est normal pour une autre ligue.';
           else {
             poser(E.prenom, r.prenom); var ok = poser(E.categorie, r.categorie) || E.categorie.value === r.categorie;
@@ -139,6 +149,7 @@
     if (g.licence) { connu = souvenirs()[numLic(g.licence)] || null; E.souvenir.checked = !!connu; }
     /* décocher efface tout de suite ce qui était gardé */
     E.souvenir.addEventListener('change', function () { if (!E.souvenir.checked) retenir(l.value, null); });
+    l.addEventListener('input', guider); n.addEventListener('input', guider);
     l.addEventListener('input', rappeler); l.addEventListener('change', rappeler);
     l.addEventListener('change', chercher); n.addEventListener('change', chercher);
   }
