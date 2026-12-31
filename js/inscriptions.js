@@ -72,15 +72,47 @@
     /* 1000 lignes au plus par lecture ; les clubs de Provence d'abord */
     function lire(deja) { return SB.get('clubs?select=numero_fftir,nom,abreviation,ville,adresse,code_postal,stands,site&order=abreviation.asc.nullslast,nom,numero_fftir&limit=1000&offset=' + deja.length).then(function (l) { deja = deja.concat(l); return l.length === 1000 ? lire(deja) : deja; }); }
     return lire([]).catch(function () { return []; }); }
+  /* mémoire facultative, sur l'appareil du tireur seulement : licence -> ses informations, un an au plus, 10 tireurs au plus */
+  var SOUV = 'mts-prov-tireurs', GARDES = ['nom', 'prenom', 'club', 'categorie', 'email', 'telephone', 'code_postal', 'ville', 'etranger'];
+  function numLic(v) { return String(v || '').replace(/[^0-9a-z]/gi, '').toUpperCase(); }
+  function souvenirs() {
+    var o = {}; try { o = JSON.parse(localStorage.getItem(SOUV)) || {}; } catch (e) {}
+    Object.keys(o).forEach(function (k) { if (!o[k] || !(Date.now() - o[k].le < 365 * 864e5)) delete o[k]; }); return o;
+  }
+  function retenir(lic, p) {
+    var o = souvenirs(), k = numLic(lic), v = { le: Date.now() }; if (!k) return;
+    if (p) { GARDES.forEach(function (c) { v[c] = p[c] || ''; }); o[k] = v; } else delete o[k];
+    Object.keys(o).sort(function (a, b) { return o[b].le - o[a].le; }).slice(10).forEach(function (x) { delete o[x]; });
+    try { if (Object.keys(o).length) localStorage.setItem(SOUV, JSON.stringify(o)); else localStorage.removeItem(SOUV); } catch (e) {}
+  }
+  /* club proposé d'après les résultats déjà publiés sur le site, seulement s'il n'y en a qu'un pour ce nom et ce prénom */
+  function clubConnu(nom, prenom) {
+    function q(t) { return encodeURIComponent(t.trim().replace(/[*%_"\\]/g, '')); }
+    return SB.get('resultats_publics?select=club&nom=ilike.' + q(nom) + '&prenom=ilike.' + q(prenom) + '&limit=200').then(function (l) {
+      var c = l.map(function (x) { return x.club; }).filter(function (x, i, t) { return x && t.indexOf(x) === i; }); return c.length === 1 ? c[0] : '';
+    }).catch(function () { return ''; });
+  }
   /* licencié de la ligue : son prénom et sa catégorie se remplissent si la licence ET le nom correspondent (fonction insc-licence).
      Un champ rempli à la main n'est jamais remplacé. Les valeurs reprises d'une première inscription comptent comme proposées. */
-  var AIDE_LIC = 'Licencié en Provence : tapez votre licence, puis votre nom. Le prénom et la catégorie se remplissent seuls.';
+  var AIDE_LIC = 'Licencié en Provence : tapez votre licence, puis votre nom. Le prénom, la catégorie et, si possible, le club se remplissent seuls.';
   function brancherLicence(f, g) {
-    var E = f.elements, l = E.licence, n = E.nom, champs = [[E.prenom, 'prenom'], [E.categorie, 'categorie']], msg = f.querySelector('#lic-msg'), der = '', tour = 0;
+    var E = f.elements, l = E.licence, n = E.nom, champs = [[E.prenom, 'prenom'], [E.categorie, 'categorie']], msg = f.querySelector('#lic-msg'), der = '', tour = 0, connu = null;
     function cle() { return l.value.replace(/\s/g, '') + '|' + n.value.trim().toLowerCase(); }
     if (g.licence) der = cle();
-    champs.forEach(function (c) { if (g[c[1]]) c[0].dataset.auto = c[0].value; });
+    ['nom', 'prenom', 'club', 'categorie', 'email', 'telephone', 'code_postal'].forEach(function (c) { if (g[c]) E[c].dataset.auto = E[c].value; });
     function poser(c, v) { if (c.value && c.dataset.auto !== c.value) return false; if (c.tagName === 'SELECT' && v && ![].some.call(c.options, function (o) { return o.value === v; })) return false; c.value = v; c.dataset.auto = c.value; return true; }
+    function poserClub(v) { if (v && poser(E.club, v)) { E.club.dispatchEvent(new Event('change', { bubbles: true })); E.club.dataset.auto = E.club.value; return true; } return false; }
+    /* licence déjà retenue sur cet appareil : tout le reste se remplit aussitôt */
+    function rappeler() {
+      var s = souvenirs()[numLic(l.value)] || null; if (!s && !connu) return; if (s && connu && s.le === connu.le) return;
+      var lieu = E.code_postal.value === (E.code_postal.dataset.auto || '');
+      connu = s; E.souvenir.checked = !!s;
+      ['nom', 'prenom', 'categorie', 'email', 'telephone'].forEach(function (c) { poser(E[c], s ? s[c] : ''); });
+      if (s) poserClub(s.club); else poser(E.club, '');
+      if (lieu) { E.etranger.checked = !!(s && s.etranger); E.code_postal.value = E.code_postal.dataset.auto = s && !s.etranger ? s.code_postal : ''; f.chercherVille(s ? s.ville : ''); }
+      msg.textContent = s ? 'Vos informations gardées sur cet appareil sont remplies : vérifiez-les.' : AIDE_LIC;
+      f.dispatchEvent(new Event('change')); if (s) chercher();
+    }
     function chercher() {
       var lic = l.value.replace(/\s/g, ''), k = cle(); if (k === der || !/^\d{7,9}$/.test(lic) || n.value.trim().length < 2) return;
       der = k; var t = ++tour; msg.textContent = 'Recherche…';
@@ -88,15 +120,24 @@
         .then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return { vide: true }; }).then(function (r) {
           if (t !== tour || k !== cle()) return;
           champs.forEach(function (c) { if (c[0].dataset.auto && c[0].value === c[0].dataset.auto) { c[0].value = ''; c[0].dataset.auto = ''; } });
-          if (r.vide) msg.textContent = 'Remplissez la suite du formulaire.';
+          if (!r.trouve && connu) { poser(E.prenom, connu.prenom); poser(E.categorie, connu.categorie); msg.textContent = 'Vos informations gardées sur cet appareil sont remplies : vérifiez-les.'; }
+          else if (r.vide) msg.textContent = 'Remplissez la suite du formulaire.';
           else if (!r.trouve) msg.textContent = 'Licence et nom non trouvés ensemble. Vérifiez-les, ou remplissez la suite vous-même : c’est normal pour une autre ligue.';
           else {
             poser(E.prenom, r.prenom); var ok = poser(E.categorie, r.categorie) || E.categorie.value === r.categorie;
             msg.textContent = ok ? 'Licence trouvée : vérifiez votre prénom et votre catégorie.' : E.categorie.value ? 'Licence trouvée : votre catégorie habituelle est « ' + r.categorie + ' ». Vérifiez celle que vous avez choisie.' : 'Licence trouvée. Votre catégorie, « ' + r.categorie + ' », n’est pas admise à ce match : contactez l’organisateur.';
+            if (!connu) clubConnu(n.value, r.prenom || '').then(function (c) {
+              if (t !== tour || k !== cle() || connu) return;
+              if (poserClub(c)) { msg.textContent += ' Votre club est proposé d’après vos résultats publiés : vérifiez-le aussi.'; f.dispatchEvent(new Event('change')); }
+            });
           }
           f.dispatchEvent(new Event('change'));
         });
     }
+    if (g.licence) { connu = souvenirs()[numLic(g.licence)] || null; E.souvenir.checked = !!connu; }
+    /* décocher efface tout de suite ce qui était gardé */
+    E.souvenir.addEventListener('change', function () { if (!E.souvenir.checked) retenir(l.value, null); });
+    l.addEventListener('input', rappeler); l.addEventListener('change', rappeler);
     l.addEventListener('change', chercher); n.addEventListener('change', chercher);
   }
   /* champ « Club » : nom choisi dans la liste, code FFTir (7 chiffres) ou abréviation ; le code et l'abréviation sont remplacés par le nom.
@@ -329,6 +370,7 @@
         (libreE ? '<label for="f-epreuve">Épreuve' + OBL + '<select id="f-epreuve" name="epreuve" required>' + opt(m.epreuves, g.epreuve) + '</select></label>' : '') + '</div>' +
         '<div class="row2">' + champ('email', 'E-mail' + OBL, 'type="email" required maxlength="160" autocomplete="email"', g.email) + champ('telephone', 'Téléphone (facultatif)', 'type="tel" maxlength="30" autocomplete="tel"', g.telephone) + '</div>' +
         '<label class="ck"><input type="checkbox" name="accord" value="1" required><span>J’accepte que ces informations soient enregistrées pour organiser ce match. Pour un mineur, je suis son responsable légal ou j’ai son accord.</span></label>' +
+        '<label class="ck"><input type="checkbox" name="souvenir" value="1"><span>Garder mes informations sur cet appareil (facultatif). La prochaine fois, taper ma licence remplira tout le formulaire. À éviter sur un ordinateur partagé. Décochez pour les effacer.</span></label>' +
         (compteFait ? '' : '<label class="ck"><input type="checkbox" name="compte" value="1"><span>Créer aussi mon compte MonTirSportif gratuit avec cet e-mail (facultatif). Il garde vos favoris et vos données d’entraînement sur tous vos appareils.</span></label>') +
         '<p class="insc-rgpd">Seuls l’organisateur et MonTirSportif, qui gère l’outil, voient vos informations. Elles sont effacées au plus tard un an après le match. Vous pouvez vous désinscrire à tout moment avec votre lien personnel. <a href="inscriptions.html#donnees">Vos données</a></p>' +
         '<p><button type="submit" class="dop-btn">Valider mon inscription</button></p></div></section></form>');
@@ -367,17 +409,17 @@
       }
       if (dispo) { f.addEventListener('change', verifierSeries); verifierSeries(); }
       /* mêmes mises en forme que la base : nom en majuscules, licence sans espace, e-mail en minuscules */
-      if (dispo) recap(f, 'Valider mon inscription', ['La date et l’heure de votre accord sont enregistrées aussi.', 'Dès que vous les tapez, votre licence et votre nom servent à chercher votre prénom et votre catégorie.'], function () {
+      if (dispo) recap(f, 'Valider mon inscription', ['La date et l’heure de votre accord sont enregistrées aussi.', 'Dès que vous les tapez, votre licence et votre nom servent à chercher votre prénom, votre catégorie et votre club.'], function () {
         var p = donnees(), c = choisies(), E = f.elements, seule = c.length === 1 && c[0];
         return (c.length > 1 ? [['serie', 'Séries', c.map(function (s) { return le(s.jour) + ', ' + plage(s) + (epreuve(s, p) ? ' : ' + epreuve(s, p) : ''); }), 1]].concat(c.every(function (s) { return epreuve(s, p); }) ? [] : [['epreuve', 'Épreuve', '', 1]]) :
           [['serie', 'Série', seule && [le(seule.jour) + ', ' + plage(seule), entree(seule)], 1], ['epreuve', 'Épreuve', seule ? epreuve(seule, p) : p.epreuve, 1]]).concat([
           ['licence', 'Licence', p.licence.replace(/[^0-9a-z]/gi, '').toUpperCase(), 1, E.licence], ['nom', 'Nom', p.nom.trim().toUpperCase(), 1, E.nom], ['prenom', 'Prénom', p.prenom.trim(), 1, E.prenom], ['club', 'Club', p.club.trim(), 1, E.club],
           ['ville', 'Ville', [p.etranger ? '' : p.code_postal, p.ville].filter(Boolean).join(' '), 1, p.etranger ? E.ville : E.code_postal], ['categorie', 'Catégorie', p.categorie, 1], ['email', 'E-mail', p.email.trim().toLowerCase(), 1, E.email], ['telephone', 'Téléphone', p.telephone.trim(), 0],
-          ['accord', 'Votre accord', coches(f, 'accord').length && 'Donné', 1]], E.compte ? [['compte', 'Compte MonTirSportif', coches(f, 'compte').length ? 'À créer avec cet e-mail' : 'Non demandé', 0]] : []);
+          ['accord', 'Votre accord', coches(f, 'accord').length && 'Donné', 1], ['souvenir', 'Gardé sur cet appareil', coches(f, 'souvenir').length ? 'Vos informations' : 'Non demandé', 0]], E.compte ? [['compte', 'Compte MonTirSportif', coches(f, 'compte').length ? 'À créer avec cet e-mail' : 'Non demandé', 0]] : []);
       });
       f.addEventListener('submit', function (e) {
         e.preventDefault();
-        var veut = coches(f, 'compte').length > 0, c = choisies(), p = donnees(), faits = [], rates = [];
+        var veut = coches(f, 'compte').length > 0, souv = coches(f, 'souvenir').length > 0, c = choisies(), p = donnees(), faits = [], rates = [];
         if (!c.length) { message('Choisissez au moins une série.'); return; }
         occuper(f.querySelector('[type=submit]'), function () {
           /* l'une après l'autre : une série refusée n'empêche pas les autres */
@@ -388,6 +430,7 @@
             });
           }, Promise.resolve()).then(function () {
             if (!faits.length) throw new Error(rates.map(function (r) { return (c.length > 1 ? nomSerie(r) + ' : ' : '') + r.raison; }).join(' '));
+            retenir(p.licence, souv ? p : null);
             garde = Object.assign({}, p, { epreuve: c.length === 1 ? faits[0].p.epreuve : '' }); confirmer(m, faits, rates, p, veut);
           });
         });
